@@ -136,6 +136,7 @@ Requirement IDs are stable and must be referenced in PRs, tests and the traceabi
 - **PAP-010** Public content updates shall require preview, authorized approval, mobile verification, button testing and a content-log entry.
 - **PAP-011** Critical staff workflows shall have printed one-page guides and observed usability tests using synthetic data with the intended role representative.
 - **PAP-012** Initial internal rollout shall support a controlled parallel paper/digital period and a reconciliation report before paper practices are changed or retired.
+- **PAP-013** Trusted senior staff shall receive respectful personalized workspaces and visible authorship of their recommendations, while titles, visual prominence and personalization remain separate from role-based authorization and final legal approval.
 
 ## Quality and usability
 
