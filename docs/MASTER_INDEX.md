@@ -62,7 +62,7 @@ Before editing, Codex must read:
 
 Codex must not invent missing policy. It must record unresolved questions in `19_DECISION_REGISTER.md` as **Needs Approval** and implement only approved defaults.
 
-For Dan's Desk, Codex must preserve visible authorship and respectful senior presentation while proving that personalization does not alter role, matter or approval permissions.
+For Dan's Desk, Codex must preserve visible authorship and respectful influential-associate presentation, support permission-scoped professional relationship/referral work and prove that personalization, influence and network membership do not alter contact, matter or approval permissions. Dan must never be collapsed into the separate secretary persona or Quick Desk.
 
 ## Documents
 
@@ -113,7 +113,8 @@ For Dan's Desk, Codex must preserve visible authorship and respectful senior pre
 - Physical and digital folder records must remain reconcilable.
 - The office does not adapt to BatallaOS. BatallaOS adapts to the office.
 - The interface must remain old-school, print-first, large-text, obvious, forgiving, and role-specific for Atty. Batalla, Dan Tejada, and the secretary.
-- Dan's trusted-senior presentation and recommendation authorship must be visible, but cannot grant permissions or replace Atty. Batalla's final legal decision.
+- Dan's trusted and influential associate presentation, professional/referral context and recommendation authorship must be visible, but cannot grant permissions, expose his wider network or replace Atty. Batalla's final legal decision; Dan is not the secretary.
+- The separate older, non-technology-oriented secretary receives a guided Quick Desk for intake, calls, scheduling, scanning, printing and folder handling.
 - Atty. Batalla must be able to print and read complete, organized matter packets regardless of thickness.
 - Public contact actions use only the canonical record in `30_VERIFIED_PUBLIC_CONTACT_DETAILS.md`; conflicting historical addresses or calling-card contact values must not reappear.
 - No Firebase, Firestore, Genkit, eMango, BarangayOS, barangay workflows, public document buckets, or client-side authorization.

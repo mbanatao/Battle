@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "project": "Batalla & Associates Law Office OS",
-  "current_state": "phase_1_foundation_epic_001_implemented_pending_external_ci_confirmation",
+  "current_state": "phase_1_foundation_epic_001_complete_phase_1a_and_epic_004_next",
   "stack": {
     "web": "Next.js",
     "database_auth_storage": "Supabase",
@@ -46,7 +46,9 @@
     "printable_critical_workflows",
     "physical_digital_reconciliation",
     "observed_staff_usability",
-    "personalization_without_permission_escalation"
+    "personalization_without_permission_escalation",
+    "dan_secretary_persona_separation",
+    "referral_provenance_without_access_escalation"
   ],
   "releases": [
     {
@@ -103,7 +105,7 @@
       "dependencies": ["EPIC-000"],
       "deliverables": ["Vitest", "Playwright", "Supabase RLS tests", "CI"],
       "acceptance": "docs/22_EPIC_ACCEPTANCE_CRITERIA.md",
-      "status": "implemented_pending_external_ci_confirmation"
+      "status": "complete"
     },
     {
       "id": "EPIC-002",
@@ -127,7 +129,9 @@
       "dependencies": ["EPIC-001"],
       "deliverables": [
         "role-specific homes",
-        "Dan's Desk trusted senior associate workspace",
+        "Dan's Desk trusted influential associate workspace",
+        "authorized professional relationship and referral follow-up",
+        "Dan and secretary persona separation tests",
         "attributed senior-associate recommendations",
         "personalization permission-separation tests",
         "print packet service",
@@ -143,7 +147,7 @@
       "id": "EPIC-010",
       "name": "Contact and organization CRM",
       "dependencies": ["EPIC-001", "EPIC-002", "EPIC-003", "EPIC-004"],
-      "deliverables": ["CRUD", "aliases", "relationships", "duplicates", "merge"],
+      "deliverables": ["CRUD", "aliases", "relationships", "referral attributions", "provenance", "duplicates", "merge"],
       "acceptance": "docs/22_EPIC_ACCEPTANCE_CRITERIA.md",
       "status": "planned"
     },
@@ -151,7 +155,7 @@
       "id": "EPIC-011",
       "name": "Structured intake",
       "dependencies": ["EPIC-010"],
-      "deliverables": ["intake workflow", "parties", "triage", "secretary Quick Desk", "printable intake packet"],
+      "deliverables": ["intake workflow", "parties", "triage", "referral attribution", "secretary Quick Desk", "printable intake packet"],
       "acceptance": "docs/22_EPIC_ACCEPTANCE_CRITERIA.md",
       "status": "planned"
     },

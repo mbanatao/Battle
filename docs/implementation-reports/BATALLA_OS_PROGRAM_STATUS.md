@@ -18,6 +18,7 @@ All delivery must preserve the 23 modules, Case Management Core, physical-folder
 - Canonical architecture: merged into `main`.
 - EPIC-001 quality, browser, migration, and RLS gates: externally verified green.
 - EPIC-002 membership hardening: draft implementation slice only; not the whole product and not complete.
+- EPIC-004 paper-first adoption, including the distinct Atty. Batalla, Dan and secretary experiences: planned and documented but not implemented.
 - Phase 1A inquiry → conflict review → consultation workflow: still incomplete in the repository and must be implemented as the first usable legal-office vertical slice.
 
 ## Execution correction
@@ -28,14 +29,18 @@ The next functional priority is the Phase 1A workflow:
 2. Separate public and internal references.
 3. Rate limiting and abuse controls.
 4. Staff intake detail and ownership.
-5. Prospective-client, adverse-party, organization, alias, and relationship capture.
-6. Conflict candidate search and visible reasons.
-7. Append-only lawyer decision with written reason.
-8. Controlled status transitions.
-9. Consultation scheduling only after clearance.
-10. Double-booking protection.
-11. Printable intake, conflict-review, and consultation packets.
-12. Executive Command Center decision queue.
-13. End-to-end validation, RLS, audit, error, and rollback tests.
+5. Prospective-client, adverse-party, organization, alias and relationship capture.
+6. Referral channel and authorized referrer/introducer attribution with provenance.
+7. Secretary Quick Desk for the separate older, non-technology-oriented secretary.
+8. Dan's Desk for a highly trusted and influential associate, including assigned reviews, attributed recommendations and permission-scoped relationship/referral follow-up—not clerical intake duties.
+9. Conflict candidate search and visible reasons.
+10. Separately attributed senior-associate recommendation where assigned.
+11. Append-only lawyer decision with written reason and final authority retained by the authorized lawyer.
+12. Controlled status transitions.
+13. Consultation scheduling only after clearance.
+14. Double-booking protection.
+15. Printable intake, conflict-review, recommendation and consultation packets.
+16. Executive Command Center decision queue.
+17. End-to-end validation, RLS, audit, persona-separation, network non-escalation, error and rollback tests.
 
 Security work may continue only as a supporting dependency. It must not displace the first usable office workflow.

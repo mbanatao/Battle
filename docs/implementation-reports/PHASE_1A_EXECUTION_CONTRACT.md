@@ -8,7 +8,7 @@ Deliver the first complete, usable BatallaOS legal-office workflow:
 
 This contract is subordinate to the BatallaOS master architecture and must preserve its print-first, case-centered, legally controlled design.
 
-Phase 1A is also the first adoption proof for the old-school office. It must work as a secretary-assisted, paper-compatible journey rather than requiring Atty. Batalla, Dan or support staff to navigate a generic software dashboard.
+Phase 1A is also the first adoption proof for the old-school office. It must work as a secretary-assisted, paper-compatible journey rather than requiring Atty. Batalla, Dan or support staff to navigate a generic software dashboard. Dan is a highly trusted and influential associate with a substantial professional/referral network, not the secretary; the older non-technology-oriented secretary remains a separate user with a separate Quick Desk.
 
 ## Required deliverables
 
@@ -19,8 +19,9 @@ Phase 1A is also the first adoption proof for the old-school office. It must wor
 - Secretary Quick Desk with New Client, Calls, Schedule, Print and Find Folder actions relevant to this journey.
 - Staff inquiry queue and inquiry detail screen.
 - Prospective-client, opposing-party, organization, alias, and related-party capture.
+- Referral channel and authorized referrer/introducer attribution with provenance, confidentiality and follow-up status.
 - Historical conflict candidate search with visible match reasons.
-- **Dan's Desk** when Dan is assigned: Reviews for Me, My Recommendations and Print My Packet using large text and plain language.
+- **Dan's Desk** when Dan is assigned: Reviews for Me, My Recommendations, Relationships & Referrals and Print My Packet using large text and plain language; no secretary Quick Desk as his default workflow.
 - A separately stored and visibly attributed **Dan's Recommendation** with revision history and status: Draft, Ready for Atty. Batalla, Returned for Clarification, Accepted, or Superseded.
 - The recommendation must never satisfy the final conflict-decision gate or imply that Dan's internal title changes his authorization.
 - Lawyer-only append-only final conflict decision: clear, block, or request more information.
@@ -33,7 +34,8 @@ Phase 1A is also the first adoption proof for the old-school office. It must wor
 - Executive Command Center entries for pending decisions, waiting clients, urgent consultations and who prepared each recommendation.
 - Cross-firm isolation, matter-safe authorization, immutable history, safe errors, and rollback plan.
 - Unit, integration, RLS/pgtap, and browser tests.
-- Negative tests proving Dan's personalized title and dashboard do not expose unassigned matters or grant the final lawyer-decision action.
+- Negative tests proving Dan's personalized title, professional influence, referral ownership and dashboard do not expose unauthorized contacts or matters or grant the final lawyer-decision action.
+- Persona-separation tests proving Dan is not routed through secretary intake/scan/folder tasks and the secretary is not routed through Dan's case/recommendation workspace.
 - Printed one-page guides for the secretary, Dan and Atty. Batalla portions of the journey.
 - Observed synthetic-data usability session and paper/digital reconciliation checklist before internal cutover.
 
@@ -84,8 +86,9 @@ The workflow is not complete because a form, table, migration or dashboard exist
 The pilot also fails when:
 
 - the secretary cannot complete intake and print instructions from the Quick Desk;
-- Dan cannot review, prepare a recommendation and print it using his one-page guide after initial orientation;
+- Dan is presented as secretary/support staff or cannot review, prepare a recommendation, follow an authorized referral and print using his one-page guide after initial orientation;
+- the secretary is forced to navigate Dan's cases, recommendations or relationship network to complete clerical work;
 - Atty. Batalla must inspect several screens to understand the client, conflict warning, Dan's recommendation and required decision;
 - the paper packet and digital record cannot be reconciled using the same identity;
-- personalized display names or titles change authorization behavior;
+- personalized display names, titles, professional influence, relationship strength or referral ownership change authorization behavior;
 - the office has no safe paper fallback and rollback procedure.

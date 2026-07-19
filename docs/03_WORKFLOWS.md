@@ -6,15 +6,18 @@
 2. System creates immutable original submission and audit event.
 3. Intake staff triages urgency and duplicate possibility.
 4. Staff creates or links a contact and opens a prospective-client intake.
-5. Staff records prospective client, adverse parties, related entities, summary, jurisdiction, deadlines and referral source.
+5. Staff records prospective client, adverse parties, related entities, summary, jurisdiction, deadlines, referral source and any authorized referring or introducing contact with provenance.
 6. Intake status moves `new -> triage -> awaiting_information -> ready_for_conflict_check` as applicable.
 7. No attorney-client relationship or legal advice is represented before engagement approval.
+
+When Dan makes or owns a professional introduction, the secretary or assigned intake staff still performs the clerical intake steps. Dan may see and follow the referral only within his approved contact, intake and matter permissions; his trust, influence or relationship to a person never grants access by itself.
 
 Failure rules:
 
 - Repeated submission uses idempotency and duplicate indicators.
 - Sensitive attachments are quarantined and not broadly visible.
 - Suspected emergency language is surfaced to staff; the system does not give emergency legal advice.
+- Referral and relationship notes are private operational data, not public biography content, and cannot be authorization inputs.
 
 ## WF-02 Conflict checking
 

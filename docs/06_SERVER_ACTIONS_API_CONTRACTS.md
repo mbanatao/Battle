@@ -78,8 +78,12 @@ Do not distinguish forbidden from nonexistent confidential objects in a way that
 - `updateContact`
 - `addContactAlias`
 - `createContactRelationship`
+- `recordReferralAttribution`
+- `updateReferralFollowUp`
 - `proposeContactMerge`
 - `approveContactMerge`
+
+Referral actions require source/provenance, confidentiality and permission scope. They may attribute an introduction to Dan or another authorized relationship owner, but must not add matter membership, reveal the owner's wider contact network or perform secretary intake actions implicitly.
 
 ### Matters
 

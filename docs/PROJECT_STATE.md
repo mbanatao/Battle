@@ -59,8 +59,9 @@ Required missing parts include:
 - database-backed rate limiting;
 - detailed intake screen and ownership;
 - adverse-party, organization, alias and relationship capture;
+- referral channel and authorized referrer/introducer attribution with provenance;
 - conflict candidate search and visible match reasons;
-- Dan's Desk with large-text assigned reviews, recommendations, hearings, knowledge and printing;
+- Dan's Desk with large-text assigned reviews, recommendations, authorized relationships/referrals, hearings, knowledge and printing, clearly distinct from the secretary Quick Desk;
 - visibly attributed Dan recommendation with revision/status history, separate from final lawyer decision;
 - lawyer-only append-only decisions;
 - controlled inquiry state transitions;
@@ -69,7 +70,7 @@ Required missing parts include:
 - printable intake, conflict, recommendation and consultation packets;
 - Executive Command Center decision and waiting-client queues;
 - complete validation, audit, RLS, browser and rollback evidence;
-- negative authorization proof that personalized titles and dashboards do not change matter access or approval authority.
+- negative authorization proof that personalized titles, professional influence, referral ownership and dashboards do not change contact/matter access or approval authority.
 
 ## Security work in progress
 
@@ -84,7 +85,7 @@ EPIC-002 membership hardening exists as a draft branch and remains incomplete. I
 - CMS: list foundation; no approval and publishing workflow.
 - Security: policy and test foundation; no complete user, MFA, device, session, export or incident UI.
 - Executive Command Center: only basic counts; not the required decision-centered managing-lawyer screen.
-- Dan's Desk: planned and documented; no personalized trusted-senior review, recommendation, knowledge or print workspace exists yet.
+- Dan's Desk: planned and documented; no personalized influential-associate review, recommendation, relationship/referral, knowledge or print workspace exists yet.
 - Paper-first adoption: planned under EPIC-004; printing, scanning, physical-folder tracking, one-page guides and observed staff pilot remain unimplemented.
 
 ## Not implemented yet

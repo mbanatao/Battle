@@ -27,6 +27,7 @@
 | DEC-021 | Canonical office contact details are: 1371 Capt. Apolinario Street, Barangay Bangkal, Makati City; landline 8186 0356; mobile 0968 184 1001; email lawbatalla@gmail.com. These replace conflicting historical contact references for BatallaOS publication and configuration. | Approved |
 | DEC-022 | The official public office name is **Batalla & Associates, Law & Business Offices**. This title-cased form is the canonical public display and replaces shortened or historical office-name variants. | Approved |
 | DEC-023 | The approved public service list is exactly: **Legal Consultation**; **Document Review and Preparation**; **Notarial and Document-Related Inquiries**; and **Civil and Other Legal Matters**. Broader or more specific practice-area claims and service descriptions require separate approval. | Approved |
+| DEC-024 | Dan Tejada is not the secretary or clerical-support persona. He is a highly trusted and influential associate with a substantial professional and referral network. BatallaOS shall recognize this through an associate-centered Dan's Desk, attributed recommendations and permission-scoped relationship/referral work; influence and network membership never expand authorization or become public claims without separate approval. The secretary remains a separate older, non-technology-oriented user with a guided Quick Desk. | Approved |
 
 ## Needs firm approval before implementation or public launch
 

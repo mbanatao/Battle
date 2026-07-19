@@ -82,7 +82,7 @@ No credential, biography, practice claim, result, award, or testimonial may be p
 
 Every inquiry records its source, campaign, date, conversion outcome, and attributable revenue when available.
 
-Supported sources include Facebook, search, referral, existing client, walk-in, lawyer referral, and seminar.
+Supported sources include Facebook, search, referral, existing client, walk-in, lawyer referral, and seminar. Where authorized, referral attribution records the referring or introducing contact, provenance, relationship owner and follow-up without making a private professional network public.
 
 ### 3. Client intake
 
@@ -277,16 +277,23 @@ Primary navigation:
 
 ### Dan Tejada
 
+Dan is a highly trusted and influential associate with a substantial professional and referral network. He is not the secretary, clerk or administrative support persona. His experience should recognize legal contribution, recommendations, professional relationships and introductions while keeping exact public title wording separately gated.
+
 Primary navigation:
 
 - Cases
 - Reviews
-- Tasks
+- Recommendations
+- Relationships & Referrals
 - Knowledge
 - Hearings
 - Print
 
+The relationship/referral area uses the shared permission-filtered contact and intake model. It records introducer/referrer provenance and follow-up, but does not expose Dan's wider network, create matter access from influence or turn relationship strength into authority.
+
 ### Secretary
+
+The secretary is a separate older, non-technology-oriented office user. Her interface prioritizes safe clerical completion and must not be confused with Dan's associate workspace.
 
 Primary navigation:
 
@@ -375,6 +382,7 @@ Firm
 
 - Office memory
 - Dan’s practice notes
+- Permission-scoped relationship and referral context contributed by Dan or other authorized staff
 - Batalla’s legal philosophy
 - Templates
 - SOPs

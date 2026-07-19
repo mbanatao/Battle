@@ -8,7 +8,7 @@ The source operational research supplied by the owner is internal-only. It may i
 
 ## Delivery principle
 
-BatallaOS must be introduced as a safer extension of the existing office routine, not as a replacement that requires Atty. Batalla, Dan Tejada or the secretary to become software specialists.
+BatallaOS must be introduced as a safer extension of the existing office routine, not as a replacement that requires Atty. Batalla, Dan Tejada or the secretary to become software specialists. These are three distinct personas: Atty. Batalla is the final legal authority, Dan is a highly trusted and influential associate with a substantial professional/referral network, and the secretary is a separate older non-technology-oriented clerical user.
 
 The first internal release must support a controlled parallel workflow:
 
@@ -32,7 +32,7 @@ EPIC-004 is an early cross-cutting foundation and a dependency of staff-facing l
 ### PR slice 1 — Role-specific navigation and usability primitives
 
 - Atty. Batalla home: Today, Cases, Hearings, Review, Print and Monthly Report.
-- **Dan's Desk:** Cases, Reviews, Tasks, Knowledge, Hearings and Print.
+- **Dan's Desk:** Cases, Reviews, Recommendations, Relationships & Referrals, Knowledge, Hearings and Print.
 - Secretary Quick Desk: New Client, Scan, Schedule, Print, Calls and Find Folder.
 - Large readable text, high contrast, plain language, visible primary action and visible next owner.
 - No icon-only critical actions, hover-only controls, technical IDs or dense generic dashboard.
@@ -40,16 +40,18 @@ EPIC-004 is an early cross-cutting foundation and a dependency of staff-facing l
 
 ### Dan's Desk recognition standard
 
-Dan is a trusted senior associate and must experience the system as a professional desk built around his contribution, not as a generic employee dashboard.
+Dan is a highly trusted and influential associate with a substantial professional and referral network. He must experience the system as a professional associate's desk built around his legal contribution, recommendations, relationships and introductions—not as a generic employee dashboard or secretary workstation.
 
 - Greet him by his familiar approved name and show the approved internal title prominently.
-- Put **My Cases**, **Reviews for Me**, **Recommendations I Prepared**, **Hearings**, **Knowledge Notes** and **Print My Packet** above secondary administration.
+- Put **My Cases**, **Reviews for Me**, **Recommendations I Prepared**, **Relationships & Referrals**, **Hearings**, **Knowledge Notes** and **Print My Packet** above secondary administration.
 - Label his authored review notes as **Dan's Recommendation** in the interface and printed packets.
 - Show the client, matter number, next action and whether Atty. Batalla has reviewed the recommendation.
 - Let Dan prepare, revise and print recommendations within his authorized matter scope without navigating technical configuration screens.
+- Let Dan follow authorized introductions and referrals with visible provenance, next action and related intake/matter status without exposing his wider private network.
+- Do not place New Client encoding, scanning, call logging or folder-finding in Dan's primary navigation; those belong to the separate secretary Quick Desk unless he deliberately performs a separately authorized task.
 - Use respectful, mature visual treatment; do not use childish badges, points, rankings or fake titles.
 - The black, gold and white calling-card treatment may inform internal visual accents. Its historical contact details must not be used; public contact actions use `30_VERIFIED_PUBLIC_CONTACT_DETAILS.md`.
-- Recognition must not grant broader matter access, conflict authority, approval rights or administrative permissions than the role matrix allows.
+- Recognition, professional influence, relationship strength and referral ownership must not grant broader contact/matter access, conflict authority, approval rights or administrative permissions than the role matrix allows.
 
 ### PR slice 2 — Print service and packet contract
 
@@ -81,7 +83,7 @@ Dan is a trusted senior associate and must experience the system as a profession
 ### PR slice 5 — Training and observed usability
 
 - Printed one-page guides for each role and each critical workflow.
-- A dedicated one-page **Dan's Desk Guide** covering opening a case, reviewing a packet, writing a recommendation, printing it and checking whether Atty. Batalla acted on it.
+- A dedicated one-page **Dan's Desk Guide** covering opening a case, reviewing a packet, writing a recommendation, following an authorized introduction/referral, printing and checking whether Atty. Batalla acted on the recommendation.
 - Synthetic practice scenarios for intake, conflict review, folder finding, scanning and printing.
 - Observed usability session with the intended role representative.
 - Record completion time, errors, assistance required and unresolved confusion.
@@ -96,14 +98,14 @@ Phase 1A must prove the following with synthetic data:
 2. The secretary can create or locate the inquiry from the Quick Desk without navigating the full system.
 3. The screen requests only the minimum first-contact information and warns against sending confidential documents too early.
 4. The secretary can print an intake checklist and a list of documents to bring.
-5. Staff can capture adverse parties and related entities with duplicate warnings.
+5. Staff can capture adverse parties, related entities, referral channel and any authorized referring/introducing contact with duplicate warnings and provenance.
 6. The reviewing lawyer receives a complete printed or on-screen conflict packet with visible match reasons.
 7. Dan can prepare and print a clearly attributed recommendation when assigned, without that recommendation becoming the final conflict decision.
 8. Only the authorized lawyer can record the append-only final decision and reason.
 9. Consultation scheduling remains blocked until the required clearance exists.
 10. The secretary can print the confirmed consultation packet.
 11. The Executive Command Center shows the decision, waiting client and next owner without requiring the lawyer to inspect several screens.
-12. Dan's Desk shows whether his recommendation is pending review, accepted, returned for clarification or superseded.
+12. Dan's Desk shows whether his recommendation is pending review, accepted, returned for clarification or superseded and lets him follow authorized introductions/referrals without exposing unrelated contacts.
 
 ## Public identity and content controls
 
@@ -142,14 +144,14 @@ Before launch, test the landline/mobile call links, email link and map destinati
 ## Required evidence before internal rollout
 
 - Role-specific screenshots with synthetic data.
-- Dan's Desk screenshot and printed recommendation packet with separate authorship and final-decision fields.
+- Dan's Desk screenshot showing the separate associate experience, authorized Relationships & Referrals area and printed recommendation packet with separate authorship and final-decision fields.
 - Sample intake, conflict, consultation, matter and hearing packets.
 - Packet completeness and page-number tests.
 - QR/folder-location positive and forbidden-access tests.
 - Scan retry/idempotency and wrong-matter tests.
 - Printed one-page guides.
 - Observed usability notes from Atty. Batalla, Dan or the secretary role representative.
-- Dan review-and-print task completed without technical assistance after initial orientation.
+- Dan review, authorized referral follow-up and print task completed without technical assistance after initial orientation.
 - Parallel paper/digital reconciliation report.
 - Rollback plan that permits the office to continue safely on paper.
 

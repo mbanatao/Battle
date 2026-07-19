@@ -37,6 +37,14 @@
 - `/dashboard/admin/audit`
 - `/dashboard/admin/settings`
 
+### Role-specific home variants
+
+- **Atty. Batalla:** decision-centered Executive Command Center.
+- **Dan:** associate-centered Dan's Desk with cases, reviews, recommendations, hearings, knowledge, authorized relationships/referrals and printing.
+- **Secretary:** separate Quick Desk for New Client, Scan, Schedule, Print, Calls and Find Folder.
+
+Dan's relationship/referral view is built from permission-filtered contacts, organizations, relationships and intake attribution. It is not a second contact database, a public directory or a source of authorization. The Secretary Quick Desk is not Dan's default navigation and Dan's Desk is not the secretary's workflow.
+
 ### Client portal routes
 
 Use a visually and technically separate route group:

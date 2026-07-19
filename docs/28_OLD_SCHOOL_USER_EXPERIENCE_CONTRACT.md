@@ -20,19 +20,20 @@ This is a binding product requirement, not a visual preference.
 
 ### Devey Dan V. Tejada (Dan)
 
-- Trusted senior associate and long-standing adviser to Atty. Batalla.
-- Older and not technology-oriented; the system must never make him feel junior to the software or dependent on technical staff for ordinary legal work.
-- Likely carries significant institutional memory, practical office knowledge and recommendations that should be visibly attributed to him.
-- His home experience is **Dan's Desk**, with large text and the primary choices: Cases, Reviews, Tasks, Knowledge, Hearings and Print.
+- Highly trusted and influential associate and long-standing adviser to Atty. Batalla, with a substantial professional and referral network.
+- He is not the secretary, clerk or administrative-support persona and must not be assigned a clerical Quick Desk as his default experience.
+- Carries significant institutional memory, practical office knowledge, professional relationships and recommendations that should be visibly attributed to him.
+- His home experience is **Dan's Desk**, with large text and the primary choices: Cases, Reviews, Recommendations, Relationships & Referrals, Knowledge, Hearings and Print.
 - The screen should greet him by name and display an approved internal title such as **Trusted Senior Associate**, subject to the firm's final title wording.
 - Recommendations prepared by him should visibly say **Dan's Recommendation**, show when they were prepared, and print clearly in review packets for Atty. Batalla.
 - Completed reviews, assigned cases and pending recommendations should be presented as professional responsibility and contribution—not as game points, childish badges or decorative rankings.
+- Authorized professional introductions and referrals should preserve provenance, follow-up and related intake/matter status without exposing his broader contact network or using influence as permission.
 - The existing black, gold and white calling-card style may guide his internal visual treatment, but card contact details and public title wording remain unverified until separately approved.
 - Personal recognition never changes authorization: matter access, conflict decisions, approvals and other legal authority remain controlled by the approved role and permission matrix.
 
 ### Secretary and support staff
 
-- Older and not technology-savvy.
+- The secretary is a separate older, non-technology-savvy office user; she is not Dan and Dan is not secretarial staff.
 - Encoding and complex interfaces create operational risk.
 - The secretary workflow must use clear single-purpose actions: New Client, Scan, Schedule, Print, Calls, and Find Folder.
 - The system must prevent mistakes through constrained choices, confirmation, previews, duplicate checks, and reversible drafts.
@@ -64,6 +65,7 @@ Technology must remain mostly invisible. The system should feel like a safer, fa
 17. The system must clearly identify who owns the next action.
 18. Training should be possible through printed one-page guides and on-screen examples.
 19. Role-specific dignity and recognition must be visible without creating false authority, public claims or broader confidential access.
+20. Dan's associate/network experience and the secretary's clerical Quick Desk must remain visibly and functionally separate.
 
 ## Print-first standard
 
@@ -95,6 +97,8 @@ A feature fails this contract when:
 - a thick file cannot be produced as a complete, organized, readable packet;
 - the system replaces judgment instead of supporting it;
 - Dan's recommendations lose authorship, are buried in a generic dashboard, or are presented as final lawyer approval;
+- Dan is presented as secretary/support staff, or his relationship network is exposed, ranked or treated as authority;
+- the secretary is forced through Dan's case/recommendation interface instead of her guided Quick Desk;
 - personalization grants permissions that the role and matter-access rules do not allow.
 
 Every epic must state how it complies with this contract before it can be marked complete.
