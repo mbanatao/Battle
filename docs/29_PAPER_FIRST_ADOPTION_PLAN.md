@@ -107,20 +107,21 @@ Phase 1A must prove the following with synthetic data:
 
 ## Public contact and content controls
 
-The following contact details are owner-confirmed and canonical:
+The following identity and contact details are owner-confirmed and canonical:
 
+- **Official office name:** Batalla & Associates, Law & Business Offices
 - **Address:** 1371 Capt. Apolinario Street, Barangay Bangkal, Makati City, Philippines
 - **Landline:** 8186 0356
 - **Mobile:** 0968 184 1001
 - **Email:** lawbatalla@gmail.com
 
-They are recorded in `30_VERIFIED_PUBLIC_CONTACT_DETAILS.md` and replace conflicting historical address, phone and email references.
+They are recorded in `30_VERIFIED_PUBLIC_CONTACT_DETAILS.md` and replace conflicting historical name, address, phone and email references.
 
-Public launch remains blocked only on the missing portions of the identity bundle:
+Public launch remains blocked on:
 
-- official public office name;
-- approved service list;
-- any public attorney/staff title or credential that has not separately passed verification.
+- the approved public service list;
+- any public attorney/staff title or credential that has not separately passed verification;
+- final legal/privacy copy and other release gates defined elsewhere.
 
 The first public experience should put these ordinary-language actions before secondary marketing content:
 
