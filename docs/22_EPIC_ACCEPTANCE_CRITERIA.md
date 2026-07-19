@@ -26,6 +26,18 @@ Each epic must satisfy the global Definition of Done plus the specific condition
 - Audit records cannot be updated/deleted through normal roles.
 - Sensitive payloads are redacted.
 
+### EPIC-004 Paper-first office adoption foundation
+
+- Atty. Batalla, Dan and secretary role homes expose only their primary ordinary-language actions.
+- Dan's Desk displays his approved internal name/title, assigned cases, reviews, recommendations, hearings, knowledge and print actions using a mature large-text treatment.
+- Recommendations authored by Dan remain visibly attributed in screen and print output, with status showing whether Atty. Batalla reviewed, returned, accepted or superseded them.
+- Personalization and title display do not grant extra matter access, conflict authority, approval rights or administration; negative authorization tests prove the separation.
+- Shared packet generation records page numbers, record identity, version date, confidentiality, preparer, reviewer and print timestamp.
+- Physical-folder check-out, return and relocation preserve append-only movement history and enforce authorization.
+- Scan sessions preview pages, confirm matter/classification, enter quarantine and remain retry-safe.
+- Printed one-page guides and observed synthetic-data usability sessions exist for the critical role journeys.
+- The Phase 1A pilot reconciles intake/consultation packets, digital records and paper references without technical IDs.
+
 ## Intake and legal core
 
 ### EPIC-010 Contact/organization CRM
@@ -41,6 +53,7 @@ Each epic must satisfy the global Definition of Done plus the specific condition
 - Intake records client/adverse parties, urgency, jurisdiction, owner and missing information.
 - Status transitions are enforced and audited.
 - Conversion is idempotent.
+- Secretary can complete the guided intake and print a privacy-safe intake checklist/packet without navigating unrelated modules.
 
 ### EPIC-012 Conflict checking
 
@@ -48,6 +61,8 @@ Each epic must satisfy the global Definition of Done plus the specific condition
 - Candidate reasons are visible.
 - Only authorized lawyer records append-only decision.
 - Matter opening is blocked without approved disposition.
+- Conflict packet is printable, includes visible candidate reasons and is complete enough for lawyer review off-screen.
+- An assigned Dan recommendation is a separately attributed draft/recommendation and cannot satisfy the final lawyer-decision gate by itself.
 
 ### EPIC-013 Engagement and matter opening
 
@@ -55,12 +70,14 @@ Each epic must satisfy the global Definition of Done plus the specific condition
 - Matter number is generated transactionally.
 - Conversion creates matter, parties, team and initial events atomically.
 - Retry cannot create duplicate matter.
+- Opening produces the approved matter/folder identity, printable folder cover and initial physical-folder location record.
 
 ### EPIC-014 Matter workspace
 
 - Overview, parties, team, chronology, notes and status history are operational.
 - Restricted titles/content do not leak.
 - Status/responsible lawyer/confidentiality changes require reason and audit.
+- Complete matter summary/chronology packet and authorized folder location are available from the workspace.
 
 ### EPIC-015 Tasks and concurrency
 
@@ -76,6 +93,7 @@ Each epic must satisfy the global Definition of Done plus the specific condition
 - Revision preserves prior value/reason.
 - Reminder instances are idempotent and escalated.
 - External calendar is not authoritative.
+- Daily agenda, deadline sheet and hearing-preparation packet print with owner, source and confirmation state.
 
 ### EPIC-021 Calendar integration
 
@@ -88,12 +106,14 @@ Each epic must satisfy the global Definition of Done plus the specific condition
 - Authorized upload, quarantine, scan state, immutable version, hash and signed download work.
 - Cross-firm/matter paths and guessed IDs fail.
 - New version does not overwrite old bytes.
+- Secretary scan flow confirms client/matter/document type, handles retries without duplication and links the digital version to the physical-folder identity.
 
 ### EPIC-023 Review/templates/generation
 
 - Document status approvals are enforced.
 - Template versions are immutable and approved.
 - Generated document records template/input snapshot and starts as draft.
+- Packet generator produces table of contents, continuous page numbers and auditable print metadata without manual PDF editing.
 
 ### EPIC-024 Evidence chain
 
@@ -171,6 +191,7 @@ Each epic must satisfy the global Definition of Done plus the specific condition
 - Definitions are documented.
 - Queries are permission-filtered and paginated/export-controlled.
 - Totals reconcile with source records.
+- Daily and monthly management reports have large-text printable versions understandable without dashboard navigation.
 
 ## Governance and AI
 
@@ -209,6 +230,7 @@ Each epic must satisfy the global Definition of Done plus the specific condition
 - Verified-content register is approved for every published claim.
 - Privacy/disclaimer/consent text has authorized review.
 - Accessibility, SEO metadata and public form protection pass.
+- Call, Message, Directions and Appointment actions are verified on a phone using the approved canonical office/contact bundle.
 
 ### EPIC-061 Data import
 
@@ -223,3 +245,5 @@ Each epic must satisfy the global Definition of Done plus the specific condition
 
 - Production environment, admin MFA, monitoring, backups, training, support ownership and rollback are confirmed.
 - No unresolved critical/high security issue.
+- Atty. Batalla, Dan and secretary role representatives complete the observed synthetic-data pilot, receive one-page guides and sign the paper/digital reconciliation checklist.
+- Printer, scanner, folder-label/QR and paper fallback procedures are verified before internal cutover.

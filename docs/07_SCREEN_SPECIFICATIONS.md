@@ -42,6 +42,31 @@ Widgets by permission:
 
 No cross-matter snippets without authorization.
 
+### Atty. Batalla Executive Command Center
+
+- Large-text questions and decisions rather than decorative widgets.
+- Primary actions: Today, Cases, Hearings, Review, Print and Monthly Report.
+- Shows what requires his decision, who prepared the recommendation, what clients are waiting and what deadline is urgent.
+- Printed summary must remain complete without opening another screen.
+
+### Dan's Desk
+
+- Header greets Dan by his approved familiar name and displays the approved internal title, defaulting in prototypes to **Trusted Senior Associate**.
+- Primary actions: My Cases, Reviews for Me, My Recommendations, Hearings, Knowledge and Print My Packet.
+- Each item shows client or matter identity, responsible lawyer, current status, due date and next action in large plain language.
+- Recommendations authored by Dan display **Dan's Recommendation**, preparation/revision time and one of: Draft, Ready for Atty. Batalla, Returned for Clarification, Accepted, or Superseded.
+- A separate final-decision area identifies the authorized lawyer and cannot be completed merely by saving Dan's recommendation.
+- Print preview shows Dan as preparer and the authorized lawyer as reviewer/decision-maker.
+- Mature black/gold/ivory accents may echo the firm's calling-card heritage; no contact detail or public title is copied from an unverified card.
+- No childish points, leaderboards, fake awards or decorative status claims.
+- The screen must not query or reveal matters beyond Dan's approved role and matter access.
+
+### Secretary Quick Desk
+
+- Six large single-purpose actions: New Client, Scan, Schedule, Print, Calls and Find Folder.
+- Guided steps, previews, duplicate warnings and ordinary-language recovery instructions.
+- No requirement to navigate the full dashboard for routine intake or paper-folder work.
+
 ### Unified inbox
 
 Tabs: inquiries, consultation requests, portal requests and unassigned communications. Bulk actions are limited, audited and never include sensitive status decisions.
@@ -56,7 +81,9 @@ List filters: status, owner, urgency, date and source. Detail includes original 
 - Candidate list grouped by contact, intake and matter.
 - Match reasons and source links, permission-safe.
 - Per-candidate disposition.
-- Overall decision form with required reasoning.
+- Optional assigned senior-associate recommendation with visible authorship and revision history.
+- Overall lawyer decision form with required reasoning.
+- Recommendation and final lawyer decision are separate records and visual sections.
 - Decision history cannot be edited in place.
 
 ### Contacts/organizations
@@ -173,4 +200,5 @@ A screen is not complete unless:
 - audit events are written;
 - tests cover success and forbidden cases;
 - empty/loading/error/permission states exist;
-- no placeholder buttons or false “coming soon” claims remain in the delivered epic.
+- no placeholder buttons or false “coming soon” claims remain in the delivered epic;
+- personalized titles or visual prominence do not expose additional data or bypass the permission model.

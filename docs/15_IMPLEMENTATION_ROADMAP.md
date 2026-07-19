@@ -25,6 +25,23 @@ Agents must implement in this order unless a recorded decision changes dependenc
 
 - Stable audit event service, request IDs, redacted diffs and audit viewer foundation.
 
+### EPIC-004 Paper-first office adoption foundation
+
+This is an early cross-cutting dependency for every staff-facing legal workflow. It is not a later usability enhancement.
+
+- Role-specific homes for Atty. Batalla, Dan and the secretary using large text, plain language and one dominant next action.
+- **Dan's Desk** for Devey Dan V. Tejada: My Cases, Reviews for Me, My Recommendations, Hearings, Knowledge and Print My Packet, with respectful trusted-senior presentation and visible recommendation authorship.
+- Atty. Batalla's Executive Command Center and secretary Quick Desk remain separate role experiences.
+- Shared print/packet generation with table of contents, page numbers, record identity, confidentiality, preparer/reviewer and print timestamp.
+- Physical-folder identity, labels/QR, cabinet/location, holder, checkout/return and movement history.
+- Single-purpose scan station with preview, controlled classification, quarantine, duplicate prevention and retry safety.
+- Printed one-page role guides and observed synthetic-data usability sessions.
+- A controlled parallel paper/digital pilot and reconciliation report before office routines are changed.
+- Personalization and internal title display must remain separate from database roles, matter access and final legal approval.
+- Detailed execution slices and evidence are defined in `29_PAPER_FIRST_ADOPTION_PLAN.md`.
+
+EPIC-004 may proceed in parallel with EPIC-002 and EPIC-003 after EPIC-001, but EPIC-010 and all staff-facing Release 1 work depend on the applicable EPIC-004 primitives.
+
 ## Release 1 — Intake and legal core
 
 ### EPIC-010 Contact/organization CRM
@@ -38,6 +55,7 @@ Agents must implement in this order unless a recorded decision changes dependenc
 ### EPIC-012 Conflict checking
 
 - Search terms, candidates, review and append-only lawyer decisions.
+- Assigned senior-associate recommendations remain separately attributed from final lawyer decisions.
 
 ### EPIC-013 Engagement and matter opening
 
@@ -174,6 +192,10 @@ Every epic must document:
 - tests and fixtures;
 - data migration/backfill;
 - security/privacy impact;
+- paper-first role fit and role-specific next actions;
+- printable outputs and paper/digital reconciliation where applicable;
+- personalization/recognition behavior and proof that it does not expand authorization;
+- observed usability evidence and one-page guides for affected old-school roles;
 - rollout/rollback;
 - screenshots with synthetic data;
 - unresolved risks.

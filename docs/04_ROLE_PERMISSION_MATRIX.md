@@ -33,6 +33,17 @@ A broad role never bypasses `highly_restricted` matter allowlists except through
 | Full export | Admin plus approval/AAL2 | Approve/AAL2 | Matter export only | Matter export if granted | No | No | Financial export | No |
 | View audit | Security metadata | Yes | Matter audit | Own/assigned matter audit | Own actions | Own/assigned actions | Financial audit | Own actions |
 
+## Personalized role presentation is not authorization
+
+Role-specific interfaces may recognize seniority, trust and responsibility without changing access control.
+
+- Dan Tejada's internal experience may display **Dan's Desk**, **Trusted Senior Associate** and clearly attributed **Dan's Recommendation** sections.
+- These labels improve dignity, adoption and accountability; they are not database roles and must never be used in RLS checks.
+- Dan receives only the capabilities of his approved firm role, matter membership, access level and any separately recorded reviewer designation.
+- His recommendation may be prepared, revised and printed within authorized matters, but it does not become a final conflict, engagement, filing or other lawyer decision unless the approved decision workflow records it.
+- No personalized dashboard may reveal unauthorized matter titles, counts, client names or activity snippets.
+- Public title wording remains subject to the verified-content approval process even when an internal display title is approved.
+
 ## Matter access levels
 
 ### Viewer
@@ -84,3 +95,4 @@ Portal permissions are per object, not equivalent to staff roles.
 - Every matter child policy calls an approved matter-access function or joins through explicit membership.
 - Portal policies use portal memberships and share tables, never staff membership.
 - Admin UI visibility cannot substitute for database enforcement.
+- Personalized names, titles, dashboard variants and visual prominence must never appear as authorization predicates.

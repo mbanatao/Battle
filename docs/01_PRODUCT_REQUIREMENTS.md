@@ -122,6 +122,22 @@ Requirement IDs are stable and must be referenced in PRs, tests and the traceabi
 - **AI-005** Prompt, model, source references, output, reviewer and disposition shall be auditable under an approved retention policy.
 - **AI-006** Uploaded or retrieved content shall be treated as untrusted and isolated from system instructions.
 
+## Paper-first office adoption
+
+- **PAP-001** BatallaOS shall adapt to the office's existing paper-first routine; critical users shall not be required to understand software terminology or technical identifiers.
+- **PAP-002** Atty. Batalla, Dan Tejada and the secretary shall receive role-specific home screens and primary actions rather than one dense generic dashboard.
+- **PAP-003** Staff-facing critical screens shall use plain language, large readable text, high contrast, obvious buttons and one clearly dominant next action.
+- **PAP-004** Every critical screen and printout shall identify the client or prospective client, matter or intake reference, responsible person, current status and next required action.
+- **PAP-005** Every critical legal-office workflow shall provide an authorized printable packet complete enough to review without reopening the application.
+- **PAP-006** Printed packets shall preserve page numbers, record identity, version date, confidentiality label, preparer, reviewer and print timestamp.
+- **PAP-007** Physical folders shall be linked to digital matters through configurable matter/folder identifiers, labels or QR codes, and auditable location/movement history.
+- **PAP-008** Scanning and staff-assisted encoding shall minimize typing through previews, templates, controlled choices and defaults while requiring review before final save.
+- **PAP-009** The public contact experience shall prioritize Call the Office, Send a Message, Get Directions and Request an Appointment, and shall request only a short privacy-safe initial summary.
+- **PAP-010** Public content updates shall require preview, authorized approval, mobile verification, button testing and a content-log entry.
+- **PAP-011** Critical staff workflows shall have printed one-page guides and observed usability tests using synthetic data with the intended role representative.
+- **PAP-012** Initial internal rollout shall support a controlled parallel paper/digital period and a reconciliation report before paper practices are changed or retired.
+- **PAP-013** Trusted senior staff shall receive respectful personalized workspaces and visible authorship of their recommendations, while titles, visual prominence and personalization remain separate from role-based authorization and final legal approval.
+
 ## Quality and usability
 
 - **NFR-001** Protected pages shall not expose confidential data in page source, logs, analytics or client caches beyond authorization.

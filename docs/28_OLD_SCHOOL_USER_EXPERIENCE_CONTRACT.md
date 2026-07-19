@@ -18,12 +18,17 @@ This is a binding product requirement, not a visual preference.
 - Must be able to review, annotate, approve, and print without navigating complex software.
 - His primary screen is the Executive Command Center: large text, simple decisions, clear ownership, and printable summaries.
 
-### Dan Tejada
+### Devey Dan V. Tejada (Dan)
 
-- Senior, trusted, old-school adviser/associate.
-- Not technology-oriented.
-- Likely carries significant institutional memory and practical office knowledge.
-- His interface must prioritize Cases, Reviews, Tasks, Knowledge, Hearings, and Print.
+- Trusted senior associate and long-standing adviser to Atty. Batalla.
+- Older and not technology-oriented; the system must never make him feel junior to the software or dependent on technical staff for ordinary legal work.
+- Likely carries significant institutional memory, practical office knowledge and recommendations that should be visibly attributed to him.
+- His home experience is **Dan's Desk**, with large text and the primary choices: Cases, Reviews, Tasks, Knowledge, Hearings and Print.
+- The screen should greet him by name and display an approved internal title such as **Trusted Senior Associate**, subject to the firm's final title wording.
+- Recommendations prepared by him should visibly say **Dan's Recommendation**, show when they were prepared, and print clearly in review packets for Atty. Batalla.
+- Completed reviews, assigned cases and pending recommendations should be presented as professional responsibility and contribution—not as game points, childish badges or decorative rankings.
+- The existing black, gold and white calling-card style may guide his internal visual treatment, but card contact details and public title wording remain unverified until separately approved.
+- Personal recognition never changes authorization: matter access, conflict decisions, approvals and other legal authority remain controlled by the approved role and permission matrix.
 
 ### Secretary and support staff
 
@@ -58,6 +63,7 @@ Technology must remain mostly invisible. The system should feel like a safer, fa
 16. No workflow may depend on users checking multiple screens to know whether work is complete.
 17. The system must clearly identify who owns the next action.
 18. Training should be possible through printed one-page guides and on-screen examples.
+19. Role-specific dignity and recognition must be visible without creating false authority, public claims or broader confidential access.
 
 ## Print-first standard
 
@@ -75,7 +81,7 @@ Atty. Batalla may choose to read a complete file on paper regardless of thicknes
 - physical folder covers and movement slips;
 - monthly management reports.
 
-Packet generation must preserve page numbers, matter identity, version dates, confidentiality labels, preparer, reviewer, and print timestamp.
+Packet generation must preserve page numbers, matter identity, version dates, confidentiality labels, preparer, reviewer and print timestamp. Where Dan prepared a recommendation, the packet must clearly attribute it to him without implying that it is Atty. Batalla's final legal decision.
 
 ## Acceptance test
 
@@ -87,6 +93,8 @@ A feature fails this contract when:
 - the interface hides ownership or next steps;
 - the workflow increases the chance of a legal or clerical mistake;
 - a thick file cannot be produced as a complete, organized, readable packet;
-- the system replaces judgment instead of supporting it.
+- the system replaces judgment instead of supporting it;
+- Dan's recommendations lose authorship, are buried in a generic dashboard, or are presented as final lawyer approval;
+- personalization grants permissions that the role and matter-access rules do not allow.
 
 Every epic must state how it complies with this contract before it can be marked complete.

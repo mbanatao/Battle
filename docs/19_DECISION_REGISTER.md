@@ -4,7 +4,7 @@
 
 | ID | Decision | Status |
 |---|---|---|
-| DEC-001 | Product is Batalla & Associates Law Office OS: public site plus private law-office operations. | Approved |
+| DEC-001 | Product is BatallaOS: the public site plus private operating system for **Batalla & Associates, Law & Business Offices**. | Approved |
 | DEC-002 | Stack is Next.js, Supabase, Vercel and GitHub. | Approved |
 | DEC-003 | Claude reviews architecture/security/workflows; Codex implements controlled tasks. | Approved |
 | DEC-004 | Firebase, Firestore, Genkit, eMango and unrelated BarangayOS modules are prohibited. | Approved |
@@ -21,14 +21,19 @@
 | DEC-015 | Client portal receives explicit object shares, never an internal-workspace mirror. | Approved |
 | DEC-016 | No feature is complete without UI, server operation, validation, RLS, audit, errors and tests. | Approved |
 | DEC-017 | Branding direction is deep charcoal/black/gold/ivory, premium legal authority, no cheap stock imagery or fake credentials. | Approved |
+| DEC-018 | Paper-first role workflows, complete printable packets and physical/digital folder reconciliation are release gates, not optional later enhancements. | Approved |
+| DEC-019 | Internal research packages may inform workflow and content verification but must not be published or committed as public content; only separately approved facts enter the verified-content register. | Approved |
+| DEC-020 | Dan Tejada is treated internally as a trusted senior associate with a personalized paper-first **Dan's Desk**, visible authorship of recommendations and respectful senior presentation; personalization never expands legal authority or confidential access beyond approved permissions. | Approved |
+| DEC-021 | Canonical office contact details are: 1371 Capt. Apolinario Street, Barangay Bangkal, Makati City; landline 8186 0356; mobile 0968 184 1001; email lawbatalla@gmail.com. These replace conflicting historical contact references for BatallaOS publication and configuration. | Approved |
+| DEC-022 | The official public office name is **Batalla & Associates, Law & Business Offices**. This title-cased form is the canonical public display and replaces shortened or historical office-name variants. | Approved |
+| DEC-023 | The approved public service list is exactly: **Legal Consultation**; **Document Review and Preparation**; **Notarial and Document-Related Inquiries**; and **Civil and Other Legal Matters**. Broader or more specific practice-area claims and service descriptions require separate approval. | Approved |
 
 ## Needs firm approval before implementation or public launch
 
 | ID | Decision needed | Default until approved |
 |---|---|---|
 | OPEN-001 | Exact public attorney name styling, title and credentials including IBP/PTR/MCLE details. | Do not publish. |
-| OPEN-002 | Official public office address, phone numbers and email. | Keep draft/unpublished. |
-| OPEN-003 | Approved practice areas and descriptions. | Hide practice-area claims. |
+| OPEN-003 | Broader or more specific practice areas and descriptions beyond the four public service headings approved in DEC-023. | Publish only the exact four approved headings; hide broader or more specific claims. |
 | OPEN-004 | Approved fee language and consultation charging policy. | Do not publish fee claims. |
 | OPEN-005 | Testimonials and case-result policy. | Do not publish. |
 | OPEN-006 | Final privacy notice, terms, disclaimer, intake consent and conflict language. | Use clearly labeled review drafts only. |
@@ -43,6 +48,10 @@
 | OPEN-015 | AI model/vendor and approved use cases. | Development agents only; no live client content. |
 | OPEN-016 | Backup retention and recovery objectives. | Provider defaults are not accepted as final policy. |
 | OPEN-017 | Whether firm admins may access matter contents by default. | Metadata only; explicit matter access. |
+| OPEN-019 | Physical-folder label format, cabinet/location codes, approved printer/scanner equipment and daily movement responsibility. | Keep configurable placeholders and use synthetic pilot records only. |
+| OPEN-020 | Named role representatives and acceptance schedule for Atty. Batalla, Dan and secretary usability sign-off. | No internal cutover until observed synthetic-data pilot and paper/digital reconciliation sign-off. |
+| OPEN-021 | Exact internal and public styling of Devey Dan V. Tejada's name and title, including whether the displayed title is Associate, Senior Associate or Trusted Senior Associate. | Internally use “Dan Tejada — Trusted Senior Associate” for prototypes; do not publish the title until the firm confirms it in writing. |
+| OPEN-022 | Final landline publication formatting, including whether to display the Metro Manila area code `(02)` and international form. | Display `8186 0356` as owner-provided until confirmed by a real phone test. |
 
 ## Decision process
 
