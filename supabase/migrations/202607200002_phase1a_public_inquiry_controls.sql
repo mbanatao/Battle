@@ -30,13 +30,15 @@ alter table public.inquiries
 
 update public.inquiries
 set
-  public_reference = 'INQ-' || upper(encode(gen_random_bytes(8), 'hex')),
+  public_reference = 'INQ-' || upper(encode(extensions.gen_random_bytes(8), 'hex')),
   consent_version = 'legacy-unversioned',
   idempotency_key = gen_random_uuid(),
   submission_request_id = gen_random_uuid();
 
 alter table public.inquiries
-  alter column public_reference set default ('INQ-' || upper(encode(gen_random_bytes(8), 'hex'))),
+  alter column public_reference set default (
+    'INQ-' || upper(encode(extensions.gen_random_bytes(8), 'hex'))
+  ),
   alter column public_reference set not null,
   alter column consent_version set default 'legacy-unversioned',
   alter column consent_version set not null,
@@ -263,7 +265,7 @@ begin
     );
   end if;
 
-  v_public_reference := 'INQ-' || upper(encode(gen_random_bytes(8), 'hex'));
+  v_public_reference := 'INQ-' || upper(encode(extensions.gen_random_bytes(8), 'hex'));
 
   insert into public.inquiries (
     firm_id,
