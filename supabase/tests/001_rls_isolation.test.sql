@@ -1,7 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(10);
+select plan(12);
 
 -- Synthetic identities only. These UUIDs and records do not identify real people or matters.
 insert into auth.users (
@@ -39,17 +39,19 @@ insert into public.firms (id, name, slug) values
   ('20000000-0000-0000-0000-000000000001', 'Synthetic Firm One', 'synthetic-firm-one'),
   ('20000000-0000-0000-0000-000000000002', 'Synthetic Firm Two', 'synthetic-firm-two');
 
-insert into public.firm_memberships (firm_id, user_id, role, status) values
+insert into public.firm_memberships (firm_id, user_id, role, workspace_profile, status) values
   (
     '20000000-0000-0000-0000-000000000001',
     '10000000-0000-0000-0000-000000000001',
     'associate',
+    'dan_desk',
     'active'
   ),
   (
     '20000000-0000-0000-0000-000000000002',
     '10000000-0000-0000-0000-000000000002',
     'partner',
+    'role_default',
     'active'
   );
 
@@ -138,6 +140,30 @@ select set_config(
 select ok(
   public.is_firm_member('20000000-0000-0000-0000-000000000001'),
   'associate is recognized as an active member of their own firm'
+);
+
+select is(
+  (
+    select workspace_profile::text
+    from public.firm_memberships
+    where user_id = '10000000-0000-0000-0000-000000000001'
+  ),
+  'dan_desk',
+  'associate can read their server-controlled workspace presentation'
+);
+
+update public.firm_memberships
+set workspace_profile = 'role_default'
+where user_id = '10000000-0000-0000-0000-000000000001';
+
+select is(
+  (
+    select workspace_profile::text
+    from public.firm_memberships
+    where user_id = '10000000-0000-0000-0000-000000000001'
+  ),
+  'dan_desk',
+  'associate cannot change their own workspace presentation'
 );
 
 select ok(

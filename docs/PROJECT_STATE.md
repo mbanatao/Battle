@@ -34,6 +34,7 @@ All 23 modules, the Case Management Core, physical/digital folder synchronizatio
 - Supabase local configuration and pgtap firm/matter isolation tests.
 - GitHub CI jobs for lint, strict TypeScript, unit tests, production build, local Supabase/RLS tests and Playwright.
 - Canonical BatallaOS master architecture and mandatory agent reading order.
+- EPIC-004 slice 1 role-home implementation: server-controlled Executive Command Center, Dan's Desk and Secretary Quick Desk presentations, persona-separated navigation, RLS-filtered counts and automated presentation/non-escalation tests. CI and observed usability evidence remain required.
 
 ## Verification status
 
@@ -61,7 +62,7 @@ Required missing parts include:
 - adverse-party, organization, alias and relationship capture;
 - referral channel and authorized referrer/introducer attribution with provenance;
 - conflict candidate search and visible match reasons;
-- Dan's Desk with large-text assigned reviews, recommendations, authorized relationships/referrals, hearings, knowledge and printing, clearly distinct from the secretary Quick Desk;
+- Data-backed Dan recommendations, permission-scoped relationships/referrals, hearings, knowledge and printing behind the new distinct Dan's Desk;
 - visibly attributed Dan recommendation with revision/status history, separate from final lawyer decision;
 - lawyer-only append-only decisions;
 - controlled inquiry state transitions;
@@ -84,9 +85,10 @@ EPIC-002 membership hardening exists as a draft branch and remains incomplete. I
 - Documents: schema and policy foundation; no upload/version/download/share UI.
 - CMS: list foundation; no approval and publishing workflow.
 - Security: policy and test foundation; no complete user, MFA, device, session, export or incident UI.
-- Executive Command Center: only basic counts; not the required decision-centered managing-lawyer screen.
-- Dan's Desk: planned and documented; no personalized influential-associate review, recommendation, relationship/referral, knowledge or print workspace exists yet.
-- Paper-first adoption: planned under EPIC-004; printing, scanning, physical-folder tracking, one-page guides and observed staff pilot remain unimplemented.
+- Executive Command Center: role-specific home and RLS-filtered attention counts are implemented; the final conflict-decision queue, hearing preparation, print packet and monthly report remain unimplemented.
+- Dan's Desk: role-specific presentation, assigned-case/work counts and persona-separated navigation are implemented; recommendation records, permission-scoped relationship/referral follow-up, knowledge, hearing and print workflows remain unimplemented.
+- Secretary Quick Desk: the separate guided home and intake/appointment entry points are implemented; scanning, call log, packet printing and physical-folder finding remain unimplemented.
+- Paper-first adoption: EPIC-004 slice 1 is implemented locally; printing, scanning, physical-folder tracking, one-page guides, observed staff pilot and paper/digital reconciliation remain unimplemented.
 
 ## Not implemented yet
 
