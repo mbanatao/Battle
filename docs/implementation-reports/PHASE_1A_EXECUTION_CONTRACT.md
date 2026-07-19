@@ -54,9 +54,20 @@ Every generated packet must show:
 
 ## Public content gate
 
-The public site and contact actions must not launch with guessed details. The office must approve in writing one canonical office name, address, phone, email and service list. The internal research package remains an internal verification source and is not production content.
+The following contact details are approved for implementation from `docs/30_VERIFIED_PUBLIC_CONTACT_DETAILS.md`:
 
-Calling-card imagery may inform the black/gold/white visual heritage, but names, titles and contact details taken from an old card are not automatically current public facts.
+- Address: **1371 Capt. Apolinario Street, Barangay Bangkal, Makati City, Philippines**
+- Landline: **8186 0356**
+- Mobile: **0968 184 1001**
+- Email: **lawbatalla@gmail.com**
+
+The public site and contact actions must use these values consistently and must not fall back to conflicting historical addresses or calling-card contact values.
+
+Public launch remains blocked until the office approves the exact public office name and approved service list, along with any professional title or credential shown publicly. The internal research package remains an internal verification source and is not production content.
+
+Before launch, verify on a real phone that the call action, email action and directions destination work. The final landline area-code/international formatting remains a small approval/test item; until then display the owner-provided `8186 0356`.
+
+Calling-card imagery may inform the black/gold/white visual heritage, but names and titles taken from an old card are not automatically current public facts.
 
 ## Definition of done
 
