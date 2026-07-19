@@ -10,10 +10,12 @@ The binding references are:
 
 - `docs/BATALLA_OS_MASTER_ARCHITECTURE.md`
 - `docs/27_BATALLA_OS_MASTER_ARCHITECTURE.md`
+- `docs/28_OLD_SCHOOL_USER_EXPERIENCE_CONTRACT.md`
+- `docs/29_PAPER_FIRST_ADOPTION_PLAN.md`
 - `docs/implementation-reports/BATALLA_OS_PROGRAM_STATUS.md`
 - `docs/implementation-reports/PHASE_1A_EXECUTION_CONTRACT.md`
 
-All 23 modules, the Case Management Core, physical/digital folder synchronization, print-first role-specific workflows, Executive Command Center, six-phase roadmap, strict legal approval, and controlled AI boundaries remain required.
+All 23 modules, the Case Management Core, physical/digital folder synchronization, print-first role-specific workflows, Executive Command Center, Dan's Desk, six-phase roadmap, strict legal approval, and controlled AI boundaries remain required.
 
 ## Implemented now
 
@@ -49,7 +51,7 @@ Externally verified in GitHub CI:
 
 The repository must next deliver this full workflow:
 
-`Public inquiry → staff review → party capture → conflict warning → lawyer decision → consultation scheduling`
+`Public inquiry → staff review → party capture → conflict warning → senior-associate recommendation where assigned → lawyer decision → consultation scheduling`
 
 Required missing parts include:
 
@@ -58,13 +60,16 @@ Required missing parts include:
 - detailed intake screen and ownership;
 - adverse-party, organization, alias and relationship capture;
 - conflict candidate search and visible match reasons;
+- Dan's Desk with large-text assigned reviews, recommendations, hearings, knowledge and printing;
+- visibly attributed Dan recommendation with revision/status history, separate from final lawyer decision;
 - lawyer-only append-only decisions;
 - controlled inquiry state transitions;
 - scheduling blocked until clearance;
 - lawyer double-booking protection;
-- printable intake, conflict and consultation packets;
+- printable intake, conflict, recommendation and consultation packets;
 - Executive Command Center decision and waiting-client queues;
-- complete validation, audit, RLS, browser and rollback evidence.
+- complete validation, audit, RLS, browser and rollback evidence;
+- negative authorization proof that personalized titles and dashboards do not change matter access or approval authority.
 
 ## Security work in progress
 
@@ -79,6 +84,8 @@ EPIC-002 membership hardening exists as a draft branch and remains incomplete. I
 - CMS: list foundation; no approval and publishing workflow.
 - Security: policy and test foundation; no complete user, MFA, device, session, export or incident UI.
 - Executive Command Center: only basic counts; not the required decision-centered managing-lawyer screen.
+- Dan's Desk: planned and documented; no personalized trusted-senior review, recommendation, knowledge or print workspace exists yet.
+- Paper-first adoption: planned under EPIC-004; printing, scanning, physical-folder tracking, one-page guides and observed staff pilot remain unimplemented.
 
 ## Not implemented yet
 
@@ -99,4 +106,4 @@ EPIC-002 membership hardening exists as a draft branch and remains incomplete. I
 
 The repository contains the BatallaOS construction manual, a tested technical foundation, and partial implementation slices.
 
-A form, table, schema, documentation page, dashboard card, or isolated security feature is not a completed BatallaOS module. Completion requires the end-to-end workflow, validation, authorization, audit behavior, printable output where applicable, error states, tests, documentation, deployment evidence, and safe rollback required by the repository Definition of Done.
+A form, table, schema, documentation page, dashboard card, personalized title or isolated security feature is not a completed BatallaOS module. Completion requires the end-to-end workflow, validation, authorization, audit behavior, printable output where applicable, observed role usability, error states, tests, documentation, deployment evidence, and safe rollback required by the repository Definition of Done.
