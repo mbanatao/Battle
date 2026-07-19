@@ -24,13 +24,13 @@
 | DEC-018 | Paper-first role workflows, complete printable packets and physical/digital folder reconciliation are release gates, not optional later enhancements. | Approved |
 | DEC-019 | Internal research packages may inform workflow and content verification but must not be published or committed as public content; only separately approved facts enter the verified-content register. | Approved |
 | DEC-020 | Dan Tejada is treated internally as a trusted senior associate with a personalized paper-first **Dan's Desk**, visible authorship of recommendations and respectful senior presentation; personalization never expands legal authority or confidential access beyond approved permissions. | Approved |
+| DEC-021 | Canonical office contact details are: 1371 Capt. Apolinario Street, Barangay Bangkal, Makati City; landline 8186 0356; mobile 0968 184 1001; email lawbatalla@gmail.com. These replace conflicting historical contact references for BatallaOS publication and configuration. | Approved |
 
 ## Needs firm approval before implementation or public launch
 
 | ID | Decision needed | Default until approved |
 |---|---|---|
 | OPEN-001 | Exact public attorney name styling, title and credentials including IBP/PTR/MCLE details. | Do not publish. |
-| OPEN-002 | Official public office address, phone numbers and email. | Keep draft/unpublished. |
 | OPEN-003 | Approved practice areas and descriptions. | Hide practice-area claims. |
 | OPEN-004 | Approved fee language and consultation charging policy. | Do not publish fee claims. |
 | OPEN-005 | Testimonials and case-result policy. | Do not publish. |
@@ -46,10 +46,11 @@
 | OPEN-015 | AI model/vendor and approved use cases. | Development agents only; no live client content. |
 | OPEN-016 | Backup retention and recovery objectives. | Provider defaults are not accepted as final policy. |
 | OPEN-017 | Whether firm admins may access matter contents by default. | Metadata only; explicit matter access. |
-| OPEN-018 | One written canonical public identity/contact bundle: office name, one address, primary phone, primary email and approved service list. | Keep conflicting or missing items draft and block public launch. |
+| OPEN-018 | Complete the canonical public identity bundle by confirming the official public office name and approved service list. Address, landline, mobile and email are resolved by DEC-021. | Keep office-name and service claims draft and block public launch until approved. |
 | OPEN-019 | Physical-folder label format, cabinet/location codes, approved printer/scanner equipment and daily movement responsibility. | Keep configurable placeholders and use synthetic pilot records only. |
 | OPEN-020 | Named role representatives and acceptance schedule for Atty. Batalla, Dan and secretary usability sign-off. | No internal cutover until observed synthetic-data pilot and paper/digital reconciliation sign-off. |
 | OPEN-021 | Exact internal and public styling of Devey Dan V. Tejada's name and title, including whether the displayed title is Associate, Senior Associate or Trusted Senior Associate. | Internally use “Dan Tejada — Trusted Senior Associate” for prototypes; do not publish the title or calling-card contact details until the firm confirms them in writing. |
+| OPEN-022 | Final landline publication formatting, including whether to display the Metro Manila area code `(02)` and international form. | Display `8186 0356` as owner-provided until confirmed by a real phone test. |
 
 ## Decision process
 
