@@ -21,6 +21,8 @@
 | DEC-015 | Client portal receives explicit object shares, never an internal-workspace mirror. | Approved |
 | DEC-016 | No feature is complete without UI, server operation, validation, RLS, audit, errors and tests. | Approved |
 | DEC-017 | Branding direction is deep charcoal/black/gold/ivory, premium legal authority, no cheap stock imagery or fake credentials. | Approved |
+| DEC-018 | Paper-first role workflows, complete printable packets and physical/digital folder reconciliation are release gates, not optional later enhancements. | Approved |
+| DEC-019 | Internal research packages may inform workflow and content verification but must not be published or committed as public content; only separately approved facts enter the verified-content register. | Approved |
 
 ## Needs firm approval before implementation or public launch
 
@@ -43,6 +45,9 @@
 | OPEN-015 | AI model/vendor and approved use cases. | Development agents only; no live client content. |
 | OPEN-016 | Backup retention and recovery objectives. | Provider defaults are not accepted as final policy. |
 | OPEN-017 | Whether firm admins may access matter contents by default. | Metadata only; explicit matter access. |
+| OPEN-018 | One written canonical public identity/contact bundle: office name, one address, primary phone, primary email and approved service list. | Keep conflicting or missing items draft and block public launch. |
+| OPEN-019 | Physical-folder label format, cabinet/location codes, approved printer/scanner equipment and daily movement responsibility. | Keep configurable placeholders and use synthetic pilot records only. |
+| OPEN-020 | Named role representatives and acceptance schedule for Atty. Batalla, Dan and secretary usability sign-off. | No internal cutover until observed synthetic-data pilot and paper/digital reconciliation sign-off. |
 
 ## Decision process
 
