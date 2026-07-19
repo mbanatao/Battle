@@ -104,6 +104,7 @@ For Dan's Desk, Codex must preserve visible authorship and respectful influentia
 | `implementation-reports/BATALLA_OS_PROGRAM_STATUS.md` | Program-level truth and current execution correction |
 | `implementation-reports/PHASE_1A_EXECUTION_CONTRACT.md` | Binding first usable legal-office workflow contract |
 | `implementation-reports/EPIC-001.md` | Exact delivery, verification, migration and remaining gate evidence |
+| `implementation-reports/EPIC-004_ROLE_HOMES.md` | Implementation truth, security impact, tests and remaining gates for EPIC-004 role-home slice 1 |
 | `BUILD_MANIFEST.json` | Machine-readable phases, epics, gates and prohibited shortcuts |
 
 ## Global non-negotiables

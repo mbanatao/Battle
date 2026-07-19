@@ -18,7 +18,7 @@ All delivery must preserve the 23 modules, Case Management Core, physical-folder
 - Canonical architecture: merged into `main`.
 - EPIC-001 quality, browser, migration, and RLS gates: externally verified green.
 - EPIC-002 membership hardening: draft implementation slice only; not the whole product and not complete.
-- EPIC-004 paper-first adoption, including the distinct Atty. Batalla, Dan and secretary experiences: planned and documented but not implemented.
+- EPIC-004 paper-first adoption: slice 1 now implements server-controlled distinct Atty. Batalla, Dan and secretary role homes with persona-separation and non-escalation tests. Printing, scanning, folders, recommendation/referral workflows, training and observed usability evidence remain incomplete.
 - Phase 1A inquiry → conflict review → consultation workflow: still incomplete in the repository and must be implemented as the first usable legal-office vertical slice.
 
 ## Execution correction

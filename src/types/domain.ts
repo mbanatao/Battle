@@ -8,6 +8,17 @@ export type MembershipRole =
   | 'billing'
   | 'external_collaborator';
 
+export type WorkspaceProfile =
+  | 'role_default'
+  | 'executive_command_center'
+  | 'dan_desk'
+  | 'secretary_quick_desk';
+
+export interface UserProfile {
+  id: string;
+  display_name: string | null;
+}
+
 export interface Firm {
   id: string;
   name: string;
@@ -20,6 +31,7 @@ export interface FirmMembership {
   firm_id: string;
   user_id: string;
   role: MembershipRole;
+  workspace_profile: WorkspaceProfile;
   status: 'active' | 'invited' | 'disabled';
   created_at: string;
 }
@@ -27,6 +39,7 @@ export interface FirmMembership {
 export interface FirmContext {
   userId: string;
   userEmail: string | null;
+  profile: UserProfile;
   firm: Firm;
   membership: FirmMembership;
 }
