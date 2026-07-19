@@ -45,19 +45,14 @@
     "paper_first_role_fit",
     "printable_critical_workflows",
     "physical_digital_reconciliation",
-    "observed_staff_usability"
+    "observed_staff_usability",
+    "personalization_without_permission_escalation"
   ],
   "releases": [
     {
       "id": "R0",
       "name": "Foundation",
-      "epics": [
-        "EPIC-000",
-        "EPIC-001",
-        "EPIC-002",
-        "EPIC-003",
-        "EPIC-004"
-      ]
+      "epics": ["EPIC-000", "EPIC-001", "EPIC-002", "EPIC-003", "EPIC-004"]
     },
     {
       "id": "R1",
@@ -130,7 +125,17 @@
       "id": "EPIC-004",
       "name": "Paper-first office adoption foundation",
       "dependencies": ["EPIC-001"],
-      "deliverables": ["role-specific homes", "print packet service", "physical folder registry", "scan station", "one-page guides", "observed usability pilot"],
+      "deliverables": [
+        "role-specific homes",
+        "Dan's Desk trusted senior associate workspace",
+        "attributed senior-associate recommendations",
+        "personalization permission-separation tests",
+        "print packet service",
+        "physical folder registry",
+        "scan station",
+        "one-page guides",
+        "observed usability pilot"
+      ],
       "acceptance": "docs/22_EPIC_ACCEPTANCE_CRITERIA.md",
       "status": "planned"
     },
@@ -154,7 +159,7 @@
       "id": "EPIC-012",
       "name": "Conflict checking",
       "dependencies": ["EPIC-010", "EPIC-011"],
-      "deliverables": ["search", "candidates", "lawyer decision", "printable conflict packet"],
+      "deliverables": ["search", "candidates", "senior-associate recommendation", "lawyer decision", "printable conflict packet"],
       "acceptance": "docs/22_EPIC_ACCEPTANCE_CRITERIA.md",
       "status": "planned"
     },
@@ -306,15 +311,15 @@
       "id": "EPIC-045",
       "name": "Reports",
       "dependencies": ["EPIC-020", "EPIC-043", "EPIC-044"],
-      "deliverables": ["operational reports", "financial reports", "large-text printable management reports"],
+      "deliverables": ["workload", "deadlines", "intake", "billing", "security reports", "printable management reports"],
       "acceptance": "docs/22_EPIC_ACCEPTANCE_CRITERIA.md",
       "status": "planned"
     },
     {
       "id": "EPIC-050",
       "name": "Retention and legal hold",
-      "dependencies": ["EPIC-022", "EPIC-014"],
-      "deliverables": ["retention", "holds", "disposition"],
+      "dependencies": ["EPIC-014", "EPIC-022"],
+      "deliverables": ["retention policies", "holds", "disposition"],
       "acceptance": "docs/22_EPIC_ACCEPTANCE_CRITERIA.md",
       "status": "planned"
     },
@@ -322,7 +327,7 @@
       "id": "EPIC-051",
       "name": "Exports and privacy requests",
       "dependencies": ["EPIC-003", "EPIC-050"],
-      "deliverables": ["export jobs", "approvals", "privacy workflows"],
+      "deliverables": ["export jobs", "privacy requests"],
       "acceptance": "docs/22_EPIC_ACCEPTANCE_CRITERIA.md",
       "status": "planned"
     },
@@ -330,15 +335,15 @@
       "id": "EPIC-052",
       "name": "Operational security",
       "dependencies": ["EPIC-002", "EPIC-003"],
-      "deliverables": ["incidents", "sessions", "health", "backups"],
+      "deliverables": ["incidents", "sessions", "integration health", "backup status"],
       "acceptance": "docs/22_EPIC_ACCEPTANCE_CRITERIA.md",
       "status": "planned"
     },
     {
       "id": "EPIC-053",
-      "name": "AI infrastructure and gate",
-      "dependencies": ["EPIC-022", "EPIC-003", "EPIC-052"],
-      "deliverables": ["kill switch", "matter retrieval", "audit", "human review"],
+      "name": "AI infrastructure",
+      "dependencies": ["EPIC-003", "EPIC-014", "EPIC-022", "EPIC-050", "EPIC-052"],
+      "deliverables": ["provider abstraction", "retrieval", "citations", "kill switch", "review"],
       "acceptance": "docs/22_EPIC_ACCEPTANCE_CRITERIA.md",
       "status": "planned"
     },
@@ -346,23 +351,23 @@
       "id": "EPIC-054",
       "name": "Approved AI use cases",
       "dependencies": ["EPIC-053"],
-      "deliverables": ["one use case at a time", "evaluation"],
+      "deliverables": ["one approved use case", "evaluation", "review metrics"],
       "acceptance": "docs/22_EPIC_ACCEPTANCE_CRITERIA.md",
       "status": "planned"
     },
     {
       "id": "EPIC-060",
       "name": "Public content verification and launch",
-      "dependencies": ["EPIC-001", "EPIC-002", "EPIC-004"],
-      "deliverables": ["verified content", "public launch", "phone-first contact actions", "canonical contact bundle"],
+      "dependencies": ["EPIC-003", "EPIC-004"],
+      "deliverables": ["verified content", "public launch", "phone-first contact actions"],
       "acceptance": "docs/22_EPIC_ACCEPTANCE_CRITERIA.md",
       "status": "planned"
     },
     {
       "id": "EPIC-061",
-      "name": "Data import tooling",
-      "dependencies": ["EPIC-010", "EPIC-013", "EPIC-022"],
-      "deliverables": ["mapping", "staging", "dedupe", "reconciliation"],
+      "name": "Data migration and import",
+      "dependencies": ["EPIC-010", "EPIC-014", "EPIC-022", "EPIC-040"],
+      "deliverables": ["source inventory", "mapping", "validation", "rollback"],
       "acceptance": "docs/22_EPIC_ACCEPTANCE_CRITERIA.md",
       "status": "planned"
     },
@@ -377,20 +382,10 @@
     {
       "id": "EPIC-063",
       "name": "Production cutover",
-      "dependencies": ["EPIC-060", "EPIC-061", "EPIC-062"],
-      "deliverables": ["environment", "training", "monitoring", "rollback", "role-observed pilot", "paper/digital reconciliation sign-off"],
+      "dependencies": ["EPIC-004", "EPIC-060", "EPIC-061", "EPIC-062"],
+      "deliverables": ["production configuration", "MFA onboarding", "monitoring", "training", "paper-digital pilot sign-off", "printer-scanner-folder readiness", "rollback"],
       "acceptance": "docs/22_EPIC_ACCEPTANCE_CRITERIA.md",
       "status": "planned"
     }
-  ],
-  "state_machines": "docs/23_STATE_MACHINES_AND_NUMBERING.md",
-  "configuration": "docs/24_CONFIGURATION_CATALOG.md",
-  "release_checklists": "docs/25_RELEASE_CHECKLISTS.md",
-  "verification": {
-    "local_passed": ["lint", "strict_typecheck", "vitest_8_tests", "next_production_build"],
-    "external_ci_required": ["supabase_pgtap_rls", "playwright_chromium"],
-    "next_epic_blocked_until": "EPIC-001 GitHub CI is fully green"
-  },
-  "paper_first_contract": "docs/28_OLD_SCHOOL_USER_EXPERIENCE_CONTRACT.md",
-  "paper_first_adoption_plan": "docs/29_PAPER_FIRST_ADOPTION_PLAN.md"
+  ]
 }
