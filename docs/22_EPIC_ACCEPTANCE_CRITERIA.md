@@ -29,6 +29,9 @@ Each epic must satisfy the global Definition of Done plus the specific condition
 ### EPIC-004 Paper-first office adoption foundation
 
 - Atty. Batalla, Dan and secretary role homes expose only their primary ordinary-language actions.
+- Dan's Desk displays his approved internal name/title, assigned cases, reviews, recommendations, hearings, knowledge and print actions using a mature large-text treatment.
+- Recommendations authored by Dan remain visibly attributed in screen and print output, with status showing whether Atty. Batalla reviewed, returned, accepted or superseded them.
+- Personalization and title display do not grant extra matter access, conflict authority, approval rights or administration; negative authorization tests prove the separation.
 - Shared packet generation records page numbers, record identity, version date, confidentiality, preparer, reviewer and print timestamp.
 - Physical-folder check-out, return and relocation preserve append-only movement history and enforce authorization.
 - Scan sessions preview pages, confirm matter/classification, enter quarantine and remain retry-safe.
@@ -59,6 +62,7 @@ Each epic must satisfy the global Definition of Done plus the specific condition
 - Only authorized lawyer records append-only decision.
 - Matter opening is blocked without approved disposition.
 - Conflict packet is printable, includes visible candidate reasons and is complete enough for lawyer review off-screen.
+- An assigned Dan recommendation is a separately attributed draft/recommendation and cannot satisfy the final lawyer-decision gate by itself.
 
 ### EPIC-013 Engagement and matter opening
 
