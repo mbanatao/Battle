@@ -2,8 +2,6 @@
 
 Agents must implement in this order unless a recorded decision changes dependencies. Each epic is delivered through focused PRs; no “build the whole app” mega-PR.
 
-Paper-first adoption is a release gate, not a later cosmetic enhancement. Every staff-facing epic must identify its role-specific journey, printable output, physical/digital reconciliation impact and observed usability evidence under `28_OLD_SCHOOL_USER_EXPERIENCE_CONTRACT.md` and `29_PAPER_FIRST_ADOPTION_PLAN.md`.
-
 ## Release 0 — Repository and quality foundation
 
 ### EPIC-000 Documentation and truth baseline — complete in this package
@@ -29,51 +27,53 @@ Paper-first adoption is a release gate, not a later cosmetic enhancement. Every 
 
 ### EPIC-004 Paper-first office adoption foundation
 
-- Role-specific homes for Atty. Batalla, Dan and the secretary.
-- Shared print/packet service and packet metadata standard.
-- Physical-folder registry, QR labels and movement history.
-- Assisted scan station with preview, classification, quarantine and retry safety.
-- Printed one-page guides and observed usability tests with synthetic scenarios.
-- Acceptance: the Phase 1A staff journey can run in parallel with paper, produces complete packets and can be reconciled without technical identifiers.
+This is an early cross-cutting dependency for every staff-facing legal workflow. It is not a later usability enhancement.
+
+- Role-specific homes for Atty. Batalla, Dan and the secretary using large text, plain language and one dominant next action.
+- **Dan's Desk** for Devey Dan V. Tejada: My Cases, Reviews for Me, My Recommendations, Hearings, Knowledge and Print My Packet, with respectful trusted-senior presentation and visible recommendation authorship.
+- Atty. Batalla's Executive Command Center and secretary Quick Desk remain separate role experiences.
+- Shared print/packet generation with table of contents, page numbers, record identity, confidentiality, preparer/reviewer and print timestamp.
+- Physical-folder identity, labels/QR, cabinet/location, holder, checkout/return and movement history.
+- Single-purpose scan station with preview, controlled classification, quarantine, duplicate prevention and retry safety.
+- Printed one-page role guides and observed synthetic-data usability sessions.
+- A controlled parallel paper/digital pilot and reconciliation report before office routines are changed.
+- Personalization and internal title display must remain separate from database roles, matter access and final legal approval.
+- Detailed execution slices and evidence are defined in `29_PAPER_FIRST_ADOPTION_PLAN.md`.
+
+EPIC-004 may proceed in parallel with EPIC-002 and EPIC-003 after EPIC-001, but EPIC-010 and all staff-facing Release 1 work depend on the applicable EPIC-004 primitives.
 
 ## Release 1 — Intake and legal core
 
 ### EPIC-010 Contact/organization CRM
 
 - Full CRUD, aliases, contact methods, addresses, relationships, duplicate detection and merge.
-- Staff-assisted capture with minimal typing and printable contact/relationship summary.
 
 ### EPIC-011 Structured intake
 
 - Inquiry conversion, intake detail, parties, urgency, missing information and ownership.
-- Secretary Quick Desk journey, short-summary privacy rule, intake checklist and printable intake packet.
 
 ### EPIC-012 Conflict checking
 
 - Search terms, candidates, review and append-only lawyer decisions.
-- Complete conflict-review packet with visible match reasons and lawyer decision page.
+- Assigned senior-associate recommendations remain separately attributed from final lawyer decisions.
 
 ### EPIC-013 Engagement and matter opening
 
 - Engagement record, opening checklist, atomic conversion and matter numbering.
-- Physical-folder cover/QR creation and initial folder-location record when a matter opens.
 
 ### EPIC-014 Matter workspace
 
 - Overview, parties, team/access, chronology, notes and status history.
-- Folder locator, complete matter packet and role-specific matter summary.
 
 ### EPIC-015 Tasks and optimistic concurrency
 
 - Task CRUD, assignments, reviewer, dependencies, revision and completion evidence.
-- Role-specific work lists and printable task/next-action sheets.
 
 ## Release 2 — Deadlines and documents
 
 ### EPIC-020 Events, deadlines and reminders
 
 - Confirmed deadline model, revisions, in-app notifications and escalation.
-- Printable daily agenda, deadline sheet and hearing-preparation packet.
 
 ### EPIC-021 Calendar integration foundation
 
@@ -82,12 +82,10 @@ Paper-first adoption is a release gate, not a later cosmetic enhancement. Every 
 ### EPIC-022 Private document vault
 
 - Upload session, quarantine, validation, versioning, signed download and metadata UI.
-- Secretary scan station and explicit link between scanned pages, digital version and physical folder.
 
 ### EPIC-023 Document review, templates and generation
 
 - Status approval, template versions, generation jobs and PDF output.
-- Reusable complete packet generation with table of contents, page numbering and print audit.
 
 ### EPIC-024 Evidence and chain of custody
 
@@ -140,7 +138,6 @@ Paper-first adoption is a release gate, not a later cosmetic enhancement. Every 
 ### EPIC-045 Reports
 
 - Workload, deadlines, intake, billing and security reports with definitions and permissions.
-- Large-text printable daily and monthly management reports for Atty. Batalla.
 
 ## Release 5 — Governance and controlled intelligence
 
@@ -169,7 +166,6 @@ Paper-first adoption is a release gate, not a later cosmetic enhancement. Every 
 ### EPIC-060 Public content verification and launch
 
 - Approved logo, attorney profile, office/contact details, practice areas and legal notices.
-- Phone-first homepage and written canonical approval of office name, one address, phone, email and service list.
 
 ### EPIC-061 Data migration/import tooling
 
@@ -182,7 +178,6 @@ Paper-first adoption is a release gate, not a later cosmetic enhancement. Every 
 ### EPIC-063 Production cutover
 
 - Supabase/Vercel configuration, admin onboarding, monitoring, training and rollback plan.
-- Role-observed pilot, printer/scanner verification, one-page guides and parallel paper/digital reconciliation sign-off.
 
 ## Epic execution template
 
@@ -197,7 +192,10 @@ Every epic must document:
 - tests and fixtures;
 - data migration/backfill;
 - security/privacy impact;
+- paper-first role fit and role-specific next actions;
+- printable outputs and paper/digital reconciliation where applicable;
+- personalization/recognition behavior and proof that it does not expand authorization;
+- observed usability evidence and one-page guides for affected old-school roles;
 - rollout/rollback;
 - screenshots with synthetic data;
-- unresolved risks;
-- paper-first role journey, printable output, folder/scan impact and observed usability evidence.
+- unresolved risks.
