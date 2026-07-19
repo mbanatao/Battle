@@ -23,6 +23,7 @@
 | DEC-017 | Branding direction is deep charcoal/black/gold/ivory, premium legal authority, no cheap stock imagery or fake credentials. | Approved |
 | DEC-018 | Paper-first role workflows, complete printable packets and physical/digital folder reconciliation are release gates, not optional later enhancements. | Approved |
 | DEC-019 | Internal research packages may inform workflow and content verification but must not be published or committed as public content; only separately approved facts enter the verified-content register. | Approved |
+| DEC-020 | Dan Tejada is treated internally as a trusted senior associate with a personalized paper-first **Dan's Desk**, visible authorship of recommendations and respectful senior presentation; personalization never expands legal authority or confidential access beyond approved permissions. | Approved |
 
 ## Needs firm approval before implementation or public launch
 
@@ -48,6 +49,7 @@
 | OPEN-018 | One written canonical public identity/contact bundle: office name, one address, primary phone, primary email and approved service list. | Keep conflicting or missing items draft and block public launch. |
 | OPEN-019 | Physical-folder label format, cabinet/location codes, approved printer/scanner equipment and daily movement responsibility. | Keep configurable placeholders and use synthetic pilot records only. |
 | OPEN-020 | Named role representatives and acceptance schedule for Atty. Batalla, Dan and secretary usability sign-off. | No internal cutover until observed synthetic-data pilot and paper/digital reconciliation sign-off. |
+| OPEN-021 | Exact internal and public styling of Devey Dan V. Tejada's name and title, including whether the displayed title is Associate, Senior Associate or Trusted Senior Associate. | Internally use “Dan Tejada — Trusted Senior Associate” for prototypes; do not publish the title or calling-card contact details until the firm confirms them in writing. |
 
 ## Decision process
 
