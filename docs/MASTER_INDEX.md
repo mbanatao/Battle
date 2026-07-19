@@ -100,7 +100,7 @@ For Dan's Desk, Codex must preserve visible authorship and respectful senior pre
 | `27_BATALLA_OS_MASTER_ARCHITECTURE.md` | Full canonical operating-system architecture, role experience, modules and command-center standard |
 | `28_OLD_SCHOOL_USER_EXPERIENCE_CONTRACT.md` | Binding requirement that BatallaOS adapt to non-tech-savvy, paper-first users and honor trusted senior contributors without changing permissions |
 | `29_PAPER_FIRST_ADOPTION_PLAN.md` | EPIC-004 execution slices for role homes, Dan's Desk, printing, scanning, physical folders, training and parallel adoption |
-| `30_VERIFIED_PUBLIC_CONTACT_DETAILS.md` | Owner-confirmed canonical address, landline, mobile and email for public contact actions and firm configuration |
+| `30_VERIFIED_PUBLIC_CONTACT_DETAILS.md` | Owner-confirmed canonical public identity, address, landline, mobile, email and exact four-service list for public content and firm configuration |
 | `implementation-reports/BATALLA_OS_PROGRAM_STATUS.md` | Program-level truth and current execution correction |
 | `implementation-reports/PHASE_1A_EXECUTION_CONTRACT.md` | Binding first usable legal-office workflow contract |
 | `implementation-reports/EPIC-001.md` | Exact delivery, verification, migration and remaining gate evidence |

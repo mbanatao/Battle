@@ -1,4 +1,4 @@
-# Verified Public Identity and Contact Details
+# Verified Public Identity, Contact and Service Details
 
 ## Status
 
@@ -18,6 +18,17 @@ The owner supplied the wording “Batalla associates, law & business offices.”
 - **Landline:** 8186 0356
 - **Mobile:** 0968 184 1001
 - **Email:** lawbatalla@gmail.com
+
+## Approved public services
+
+The following four service headings are owner-confirmed and approved for public use:
+
+1. Legal Consultation
+2. Document Review and Preparation
+3. Notarial and Document-Related Inquiries
+4. Civil and Other Legal Matters
+
+Use these headings exactly as written. Broader or more specific practice-area claims and service descriptions require separate written approval.
 
 ## Normalized system values
 
@@ -43,7 +54,7 @@ email: lawbatalla@gmail.com
 - `Send a Message` may use the mobile number only after the firm approves the messaging channel and account.
 - `Get Directions` must resolve to the canonical address above and be tested on a phone before launch.
 - Email links use `mailto:lawbatalla@gmail.com`.
-- This identity record does not approve an unverified service list, staff biography, professional credential, testimonial, case result or practice-area claim.
+- This record approves only the exact four public service headings above. It does not approve broader or more specific practice-area claims, service descriptions, staff biographies, professional credentials, testimonials or case-result claims; each requires separate written approval.
 
 ## Source handling
 
