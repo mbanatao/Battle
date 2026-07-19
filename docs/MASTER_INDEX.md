@@ -6,7 +6,7 @@ This directory is the binding construction manual for the Batalla & Associates L
 
 When sources disagree, use this order:
 
-1. Written decisions in `19_DECISION_REGISTER.md` marked **Approved**.
+1. Written decisions in `19_DECISION_REGISTER.md` marked **Approved**, including the canonical contact record in `30_VERIFIED_PUBLIC_CONTACT_DETAILS.md`.
 2. Security and privacy controls in `08_SECURITY_PRIVACY_COMPLIANCE.md`.
 3. Product behavior in `03_WORKFLOWS.md`, `04_ROLE_PERMISSION_MATRIX.md`, `07_SCREEN_SPECIFICATIONS.md`, and `28_OLD_SCHOOL_USER_EXPERIENCE_CONTRACT.md`.
 4. Data contracts in `05_DATA_MODEL_BLUEPRINT.md` and `06_SERVER_ACTIONS_API_CONTRACTS.md`.
@@ -28,17 +28,18 @@ Before proposing work, Claude must read:
 5. `28_OLD_SCHOOL_USER_EXPERIENCE_CONTRACT.md`
 6. `29_PAPER_FIRST_ADOPTION_PLAN.md`
 7. `19_DECISION_REGISTER.md`
-8. `04_ROLE_PERMISSION_MATRIX.md`
-9. `03_WORKFLOWS.md`
-10. `05_DATA_MODEL_BLUEPRINT.md`
-11. `08_SECURITY_PRIVACY_COMPLIANCE.md`
-12. `15_IMPLEMENTATION_ROADMAP.md`
-13. `16_DEFINITION_OF_DONE.md`
-14. `20_AGENT_OPERATING_SYSTEM.md`
-15. `22_EPIC_ACCEPTANCE_CRITERIA.md`
-16. `23_STATE_MACHINES_AND_NUMBERING.md`
-17. `implementation-reports/BATALLA_OS_PROGRAM_STATUS.md`
-18. `implementation-reports/PHASE_1A_EXECUTION_CONTRACT.md`
+8. `30_VERIFIED_PUBLIC_CONTACT_DETAILS.md` for public contact, directions or firm-configuration work
+9. `04_ROLE_PERMISSION_MATRIX.md`
+10. `03_WORKFLOWS.md`
+11. `05_DATA_MODEL_BLUEPRINT.md`
+12. `08_SECURITY_PRIVACY_COMPLIANCE.md`
+13. `15_IMPLEMENTATION_ROADMAP.md`
+14. `16_DEFINITION_OF_DONE.md`
+15. `20_AGENT_OPERATING_SYSTEM.md`
+16. `22_EPIC_ACCEPTANCE_CRITERIA.md`
+17. `23_STATE_MACHINES_AND_NUMBERING.md`
+18. `implementation-reports/BATALLA_OS_PROGRAM_STATUS.md`
+19. `implementation-reports/PHASE_1A_EXECUTION_CONTRACT.md`
 
 Claude then audits the repository against `21_TRACEABILITY_MATRIX.md` and recommends the next **unblocked** epic only.
 
@@ -52,11 +53,12 @@ Before editing, Codex must read:
 4. `27_BATALLA_OS_MASTER_ARCHITECTURE.md`
 5. `28_OLD_SCHOOL_USER_EXPERIENCE_CONTRACT.md`
 6. `29_PAPER_FIRST_ADOPTION_PLAN.md` for every staff-facing workflow, print, scan or physical-folder change
-7. `implementation-reports/BATALLA_OS_PROGRAM_STATUS.md`
-8. `implementation-reports/PHASE_1A_EXECUTION_CONTRACT.md` when working on intake, conflict review, consultation, Dan's Desk or the Executive Command Center
-9. The relevant workflow, screen, data, permission, security, and test sections
-10. `16_DEFINITION_OF_DONE.md`
-11. The current Supabase migrations
+7. `30_VERIFIED_PUBLIC_CONTACT_DETAILS.md` for public contact, directions or firm-configuration work
+8. `implementation-reports/BATALLA_OS_PROGRAM_STATUS.md`
+9. `implementation-reports/PHASE_1A_EXECUTION_CONTRACT.md` when working on intake, conflict review, consultation, Dan's Desk or the Executive Command Center
+10. The relevant workflow, screen, data, permission, security, and test sections
+11. `16_DEFINITION_OF_DONE.md`
+12. The current Supabase migrations
 
 Codex must not invent missing policy. It must record unresolved questions in `19_DECISION_REGISTER.md` as **Needs Approval** and implement only approved defaults.
 
@@ -98,6 +100,7 @@ For Dan's Desk, Codex must preserve visible authorship and respectful senior pre
 | `27_BATALLA_OS_MASTER_ARCHITECTURE.md` | Full canonical operating-system architecture, role experience, modules and command-center standard |
 | `28_OLD_SCHOOL_USER_EXPERIENCE_CONTRACT.md` | Binding requirement that BatallaOS adapt to non-tech-savvy, paper-first users and honor trusted senior contributors without changing permissions |
 | `29_PAPER_FIRST_ADOPTION_PLAN.md` | EPIC-004 execution slices for role homes, Dan's Desk, printing, scanning, physical folders, training and parallel adoption |
+| `30_VERIFIED_PUBLIC_CONTACT_DETAILS.md` | Owner-confirmed canonical address, landline, mobile and email for public contact actions and firm configuration |
 | `implementation-reports/BATALLA_OS_PROGRAM_STATUS.md` | Program-level truth and current execution correction |
 | `implementation-reports/PHASE_1A_EXECUTION_CONTRACT.md` | Binding first usable legal-office workflow contract |
 | `implementation-reports/EPIC-001.md` | Exact delivery, verification, migration and remaining gate evidence |
@@ -112,6 +115,7 @@ For Dan's Desk, Codex must preserve visible authorship and respectful senior pre
 - The interface must remain old-school, print-first, large-text, obvious, forgiving, and role-specific for Atty. Batalla, Dan Tejada, and the secretary.
 - Dan's trusted-senior presentation and recommendation authorship must be visible, but cannot grant permissions or replace Atty. Batalla's final legal decision.
 - Atty. Batalla must be able to print and read complete, organized matter packets regardless of thickness.
+- Public contact actions use only the canonical record in `30_VERIFIED_PUBLIC_CONTACT_DETAILS.md`; conflicting historical addresses or calling-card contact values must not reappear.
 - No Firebase, Firestore, Genkit, eMango, BarangayOS, barangay workflows, public document buckets, or client-side authorization.
 - No real client data, privileged communications, production logs, tokens, or database dumps in Claude or Codex prompts.
 - No feature is complete until its UI, server mutation, validation, RLS, audit event, error states, tests, documentation, printable output where applicable, and rollback path all exist.
