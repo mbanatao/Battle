@@ -32,10 +32,24 @@ EPIC-004 is an early cross-cutting foundation and a dependency of staff-facing l
 ### PR slice 1 — Role-specific navigation and usability primitives
 
 - Atty. Batalla home: Today, Cases, Hearings, Review, Print and Monthly Report.
-- Dan home: Cases, Reviews, Tasks, Knowledge, Hearings and Print.
+- **Dan's Desk:** Cases, Reviews, Tasks, Knowledge, Hearings and Print.
 - Secretary Quick Desk: New Client, Scan, Schedule, Print, Calls and Find Folder.
 - Large readable text, high contrast, plain language, visible primary action and visible next owner.
 - No icon-only critical actions, hover-only controls, technical IDs or dense generic dashboard.
+- Personalized display is driven by approved profile and role configuration, never hard-coded as an authorization shortcut.
+
+### Dan's Desk recognition standard
+
+Dan is a trusted senior associate and must experience the system as a professional desk built around his contribution, not as a generic employee dashboard.
+
+- Greet him by his familiar approved name and show the approved internal title prominently.
+- Put **My Cases**, **Reviews for Me**, **Recommendations I Prepared**, **Hearings**, **Knowledge Notes** and **Print My Packet** above secondary administration.
+- Label his authored review notes as **Dan's Recommendation** in the interface and printed packets.
+- Show the client, matter number, next action and whether Atty. Batalla has reviewed the recommendation.
+- Let Dan prepare, revise and print recommendations within his authorized matter scope without navigating technical configuration screens.
+- Use respectful, mature visual treatment; do not use childish badges, points, rankings or fake titles.
+- The black, gold and white calling-card treatment may inform internal visual accents. Do not copy its address, phone, email or public title into production content without verification.
+- Recognition must not grant broader matter access, conflict authority, approval rights or administrative permissions than the role matrix allows.
 
 ### PR slice 2 — Print service and packet contract
 
@@ -44,6 +58,7 @@ EPIC-004 is an early cross-cutting foundation and a dependency of staff-facing l
 - Packet table of contents and continuous page numbering.
 - Matter or intake identity on every page.
 - Version date, confidentiality label, preparer, reviewer and print timestamp.
+- Clear authorship for recommendations and a separate final-decision field for the authorized lawyer.
 - Audit event for generation and reprint.
 - Synthetic fixtures for thick multi-section packet tests.
 
@@ -66,10 +81,12 @@ EPIC-004 is an early cross-cutting foundation and a dependency of staff-facing l
 ### PR slice 5 — Training and observed usability
 
 - Printed one-page guides for each role and each critical workflow.
+- A dedicated one-page **Dan's Desk Guide** covering opening a case, reviewing a packet, writing a recommendation, printing it and checking whether Atty. Batalla acted on it.
 - Synthetic practice scenarios for intake, conflict review, folder finding, scanning and printing.
 - Observed usability session with the intended role representative.
 - Record completion time, errors, assistance required and unresolved confusion.
 - A workflow fails acceptance when the user must understand software terminology or check multiple screens to know what happens next.
+- Dan's Desk fails acceptance when he cannot complete a normal review-and-print journey using only the one-page guide after initial orientation.
 
 ## Phase 1A minimum adoption journey
 
@@ -81,10 +98,12 @@ Phase 1A must prove the following with synthetic data:
 4. The secretary can print an intake checklist and a list of documents to bring.
 5. Staff can capture adverse parties and related entities with duplicate warnings.
 6. The reviewing lawyer receives a complete printed or on-screen conflict packet with visible match reasons.
-7. Only the lawyer can record the append-only decision and reason.
-8. Consultation scheduling remains blocked until the required clearance exists.
-9. The secretary can print the confirmed consultation packet.
-10. The Executive Command Center shows the decision, waiting client and next owner without requiring the lawyer to inspect several screens.
+7. Dan can prepare and print a clearly attributed recommendation when assigned, without that recommendation becoming the final conflict decision.
+8. Only the authorized lawyer can record the append-only final decision and reason.
+9. Consultation scheduling remains blocked until the required clearance exists.
+10. The secretary can print the confirmed consultation packet.
+11. The Executive Command Center shows the decision, waiting client and next owner without requiring the lawyer to inspect several screens.
+12. Dan's Desk shows whether his recommendation is pending review, accepted, returned for clarification or superseded.
 
 ## Public contact and content controls
 
@@ -108,12 +127,14 @@ Content updates require preview, authorized approval, phone-size verification, b
 ## Required evidence before internal rollout
 
 - Role-specific screenshots with synthetic data.
+- Dan's Desk screenshot and printed recommendation packet with separate authorship and final-decision fields.
 - Sample intake, conflict, consultation, matter and hearing packets.
 - Packet completeness and page-number tests.
 - QR/folder-location positive and forbidden-access tests.
 - Scan retry/idempotency and wrong-matter tests.
 - Printed one-page guides.
 - Observed usability notes from Atty. Batalla, Dan or the secretary role representative.
+- Dan review-and-print task completed without technical assistance after initial orientation.
 - Parallel paper/digital reconciliation report.
 - Rollback plan that permits the office to continue safely on paper.
 
@@ -123,3 +144,4 @@ Content updates require preview, authorized approval, phone-size verification, b
 - Do not make OCR, AI, portal use or external integrations prerequisites for the first usable office workflow.
 - Do not publish internal research content, personal information or unverified contact/credential claims.
 - Do not remove paper until an authorized office decision approves a later transition.
+- Do not confuse personalized recognition with legal authority or confidential-data access.
