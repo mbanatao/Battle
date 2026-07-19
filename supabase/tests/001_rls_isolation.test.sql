@@ -1,7 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(12);
+select plan(25);
 
 -- Synthetic identities only. These UUIDs and records do not identify real people or matters.
 insert into auth.users (
@@ -37,7 +37,8 @@ insert into auth.users (
 
 insert into public.firms (id, name, slug) values
   ('20000000-0000-0000-0000-000000000001', 'Synthetic Firm One', 'synthetic-firm-one'),
-  ('20000000-0000-0000-0000-000000000002', 'Synthetic Firm Two', 'synthetic-firm-two');
+  ('20000000-0000-0000-0000-000000000002', 'Synthetic Firm Two', 'synthetic-firm-two'),
+  ('20000000-0000-0000-0000-000000000003', 'Synthetic Rate Limit Firm', 'synthetic-rate-limit-firm');
 
 insert into public.firm_memberships (firm_id, user_id, role, workspace_profile, status) values
   (
@@ -128,6 +129,235 @@ insert into public.matter_memberships (firm_id, matter_id, user_id, access_level
   'contributor'
 );
 
+select ok(
+  not has_function_privilege(
+    'anon',
+    'public.submit_public_inquiry(text,text,text,text,text,text,text,boolean,text,uuid,uuid,text)',
+    'EXECUTE'
+  ),
+  'anonymous callers cannot bypass the server route and execute the inquiry RPC directly'
+);
+
+select ok(
+  not has_function_privilege(
+    'authenticated',
+    'public.submit_public_inquiry(text,text,text,text,text,text,text,boolean,text,uuid,uuid,text)',
+    'EXECUTE'
+  ),
+  'authenticated callers cannot execute the service-only inquiry RPC directly'
+);
+
+select ok(
+  has_function_privilege(
+    'service_role',
+    'public.submit_public_inquiry(text,text,text,text,text,text,text,boolean,text,uuid,uuid,text)',
+    'EXECUTE'
+  ),
+  'the trusted server role can execute the inquiry RPC'
+);
+
+select ok(
+  not has_table_privilege('anon', 'private.public_submission_rate_limits', 'SELECT'),
+  'anonymous callers cannot read private rate-limit keys or counters'
+);
+
+set local role service_role;
+
+create temporary table public_submission_results (
+  attempt integer primary key,
+  result jsonb not null
+) on commit drop;
+
+insert into public_submission_results (attempt, result) values
+  (
+    1,
+    public.submit_public_inquiry(
+      'synthetic-rate-limit-firm',
+      'Synthetic Rate Prospect One',
+      'rate.prospect.one@example.test',
+      null,
+      'email',
+      'Synthetic rate inquiry one',
+      'Fictional inquiry content created only for rate-limit testing.',
+      true,
+      'inquiry-consent-review-v1',
+      '91000000-0000-4000-8000-000000000001',
+      '92000000-0000-4000-8000-000000000001',
+      repeat('b', 64)
+    )
+  ),
+  (
+    2,
+    public.submit_public_inquiry(
+      'synthetic-rate-limit-firm',
+      'Synthetic Rate Prospect One',
+      'rate.prospect.one@example.test',
+      null,
+      'email',
+      'Synthetic rate inquiry one',
+      'Fictional inquiry content created only for rate-limit testing.',
+      true,
+      'inquiry-consent-review-v1',
+      '91000000-0000-4000-8000-000000000001',
+      '92000000-0000-4000-8000-000000000002',
+      repeat('b', 64)
+    )
+  ),
+  (
+    3,
+    public.submit_public_inquiry(
+      'synthetic-rate-limit-firm',
+      'Synthetic Rate Prospect Two',
+      'rate.prospect.two@example.test',
+      null,
+      'email',
+      'Synthetic rate inquiry two',
+      'Fictional inquiry content created only for rate-limit testing.',
+      true,
+      'inquiry-consent-review-v1',
+      '91000000-0000-4000-8000-000000000002',
+      '92000000-0000-4000-8000-000000000003',
+      repeat('b', 64)
+    )
+  ),
+  (
+    4,
+    public.submit_public_inquiry(
+      'synthetic-rate-limit-firm',
+      'Synthetic Rate Prospect Three',
+      'rate.prospect.three@example.test',
+      null,
+      'email',
+      'Synthetic rate inquiry three',
+      'Fictional inquiry content created only for rate-limit testing.',
+      true,
+      'inquiry-consent-review-v1',
+      '91000000-0000-4000-8000-000000000003',
+      '92000000-0000-4000-8000-000000000004',
+      repeat('b', 64)
+    )
+  ),
+  (
+    5,
+    public.submit_public_inquiry(
+      'synthetic-rate-limit-firm',
+      'Synthetic Rate Prospect Four',
+      'rate.prospect.four@example.test',
+      null,
+      'email',
+      'Synthetic rate inquiry four',
+      'Fictional inquiry content created only for rate-limit testing.',
+      true,
+      'inquiry-consent-review-v1',
+      '91000000-0000-4000-8000-000000000004',
+      '92000000-0000-4000-8000-000000000005',
+      repeat('b', 64)
+    )
+  ),
+  (
+    6,
+    public.submit_public_inquiry(
+      'synthetic-rate-limit-firm',
+      'Synthetic Rate Prospect Five',
+      'rate.prospect.five@example.test',
+      null,
+      'email',
+      'Synthetic rate inquiry five',
+      'Fictional inquiry content created only for rate-limit testing.',
+      true,
+      'inquiry-consent-review-v1',
+      '91000000-0000-4000-8000-000000000005',
+      '92000000-0000-4000-8000-000000000006',
+      repeat('b', 64)
+    )
+  ),
+  (
+    7,
+    public.submit_public_inquiry(
+      'synthetic-rate-limit-firm',
+      'Synthetic Rate Prospect Six',
+      'rate.prospect.six@example.test',
+      null,
+      'email',
+      'Synthetic rate inquiry six',
+      'Fictional inquiry content created only for rate-limit testing.',
+      true,
+      'inquiry-consent-review-v1',
+      '91000000-0000-4000-8000-000000000006',
+      '92000000-0000-4000-8000-000000000007',
+      repeat('b', 64)
+    )
+  );
+
+reset role;
+
+select matches(
+  (select result ->> 'public_reference' from public_submission_results where attempt = 1),
+  '^INQ-[0-9A-F]{16}$',
+  'accepted public inquiry receives a random non-sequential public reference'
+);
+
+select is(
+  (select result ->> 'public_reference' from public_submission_results where attempt = 2),
+  (select result ->> 'public_reference' from public_submission_results where attempt = 1),
+  'an idempotent replay returns the original public reference'
+);
+
+select is(
+  (
+    select count(*)
+    from public.inquiries
+    where firm_id = '20000000-0000-0000-0000-000000000003'
+  ),
+  5::bigint,
+  'idempotent replay and blocked attempts do not create duplicate inquiries'
+);
+
+select is(
+  (select result ->> 'status' from public_submission_results where attempt = 7),
+  'rate_limited',
+  'the database blocks a sixth distinct submission inside the fixed window'
+);
+
+select is(
+  (
+    select request_count
+    from private.public_submission_rate_limits
+    where firm_id = '20000000-0000-0000-0000-000000000003'
+      and route = 'public_inquiry'
+      and source_key = repeat('b', 64)
+  ),
+  6,
+  'the private database counter records the capped blocked attempt'
+);
+
+select is(
+  (
+    select consent_version
+    from public.inquiries
+    where submission_request_id = '92000000-0000-4000-8000-000000000001'
+  ),
+  'inquiry-consent-review-v1',
+  'accepted inquiry records the exact review-draft consent version'
+);
+
+select is(
+  (
+    select metadata ->> 'request_id'
+    from public.audit_events
+    where entity_table = 'inquiries'
+      and entity_id = (
+        select id
+        from public.inquiries
+        where submission_request_id = '92000000-0000-4000-8000-000000000001'
+      )
+    order by id
+    limit 1
+  ),
+  '92000000-0000-4000-8000-000000000001',
+  'inquiry audit event carries the server request correlation ID without form contents'
+);
+
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000001', true);
 select set_config('request.jwt.claim.role', 'authenticated', true);
@@ -181,6 +411,31 @@ select is(
   (select count(*) from public.inquiries),
   1::bigint,
   'inquiry RLS blocks cross-firm prospect information'
+);
+
+select throws_ok(
+  $$
+    update public.inquiries
+    set full_name = 'Changed Synthetic Prospect'
+    where id = '30000000-0000-0000-0000-000000000001'
+  $$,
+  '23514',
+  'Original public inquiry fields are immutable.',
+  'staff cannot overwrite the original public submission'
+);
+
+update public.inquiries
+set status = 'reviewing'
+where id = '30000000-0000-0000-0000-000000000001';
+
+select is(
+  (
+    select status::text
+    from public.inquiries
+    where id = '30000000-0000-0000-0000-000000000001'
+  ),
+  'reviewing',
+  'authorized staff can still update operational inquiry fields'
 );
 
 select is(

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,12 +10,14 @@ import { Textarea } from '@/components/ui/textarea';
 interface SubmissionState {
   kind: 'idle' | 'submitting' | 'success' | 'error';
   message: string;
+  reference?: string;
 }
 
 const initialState: SubmissionState = { kind: 'idle', message: '' };
 
 export function InquiryForm() {
   const [state, setState] = useState<SubmissionState>(initialState);
+  const idempotencyKey = useRef<string | null>(null);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -35,23 +37,34 @@ export function InquiryForm() {
       website: formData.get('website'),
     };
 
+    idempotencyKey.current ??= crypto.randomUUID();
+
     try {
       const response = await fetch('/api/public/inquiries', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'Idempotency-Key': idempotencyKey.current,
+        },
         body: JSON.stringify(payload),
       });
-      const result = (await response.json()) as { message?: string };
+      const result = (await response.json()) as { message?: string; reference?: string };
 
       if (!response.ok) {
         throw new Error(result.message ?? 'The inquiry could not be submitted.');
       }
 
+      if (!result.reference) {
+        throw new Error('The office reference could not be confirmed. Please contact the office.');
+      }
+
       form.reset();
+      idempotencyKey.current = null;
       setState({
         kind: 'success',
         message:
-          'Your inquiry was received for office review. This acknowledgment does not create an attorney-client relationship.',
+          'Your inquiry was received for office review. Write down the reference below. This acknowledgment does not create an attorney-client relationship.',
+        reference: result.reference,
       });
     } catch (error) {
       setState({
@@ -127,6 +140,11 @@ export function InquiryForm() {
           }
         >
           {state.message}
+          {state.reference ? (
+            <p className="mt-3 font-mono text-base font-semibold text-foreground">
+              Inquiry reference: {state.reference}
+            </p>
+          ) : null}
         </div>
       ) : null}
 

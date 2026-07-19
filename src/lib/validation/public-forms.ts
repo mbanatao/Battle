@@ -7,17 +7,27 @@ const phoneSchema = z
   .optional()
   .transform((value) => value || null);
 
-export const inquirySchema = z.object({
-  firmSlug: z.string().trim().min(2).max(80),
-  fullName: z.string().trim().min(2).max(150),
-  email: z.string().trim().email().max(254),
-  phone: phoneSchema,
-  preferredContact: z.enum(['email', 'phone']),
-  subject: z.string().trim().min(3).max(200),
-  message: z.string().trim().min(20).max(5000),
-  consent: z.literal(true),
-  website: z.string().max(200).optional().default(''),
-});
+export const inquirySchema = z
+  .object({
+    firmSlug: z.string().trim().min(2).max(80),
+    fullName: z.string().trim().min(2).max(150),
+    email: z.string().trim().email().max(254),
+    phone: phoneSchema,
+    preferredContact: z.enum(['email', 'phone']),
+    subject: z.string().trim().min(3).max(200),
+    message: z.string().trim().min(20).max(5000),
+    consent: z.literal(true),
+    website: z.string().max(200).optional().default(''),
+  })
+  .superRefine((value, context) => {
+    if (value.preferredContact === 'phone' && !value.phone) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'A telephone number is required when telephone is preferred.',
+        path: ['phone'],
+      });
+    }
+  });
 
 export const consultationSchema = z.object({
   firmSlug: z.string().trim().min(2).max(80),

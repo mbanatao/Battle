@@ -23,10 +23,11 @@ npm run check:local
 ## Current executable coverage
 
 - `tests/unit/public-forms.test.ts` — Zod validation and normalization.
+- `tests/unit/public-submission.test.ts` — source-header selection, HMAC rate key behavior and secret-strength failure.
 - `tests/components/InquiryForm.test.tsx` — browser-facing inquiry form submission and non-engagement acknowledgment.
-- `tests/integration/public-inquiry-route.test.ts` — server route validation, honeypot handling, RPC contract and safe public errors.
+- `tests/integration/public-inquiry-route.test.ts` — server route validation, idempotency, public references, throttling, honeypot handling, service-only RPC contract and safe public errors.
 - `tests/e2e/public-site.spec.ts` — public-site smoke path and engagement disclaimer.
-- `supabase/tests/001_rls_isolation.test.sql` — firm and matter isolation using pgtap.
+- `supabase/tests/001_rls_isolation.test.sql` — firm/matter isolation plus inquiry RPC privilege, immutable-source, idempotency, consent-version, request-correlation and database-rate-limit assertions using pgtap.
 
 ## RLS mutation protection
 

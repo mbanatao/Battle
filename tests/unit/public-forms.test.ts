@@ -28,6 +28,19 @@ describe('public form validation', () => {
     expect(result.success).toBe(false);
   });
 
+  it('requires a telephone number when telephone is the preferred contact method', () => {
+    const result = inquirySchema.safeParse({
+      ...validInquiry,
+      preferredContact: 'phone',
+      phone: '',
+    });
+
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues.some((issue) => issue.path[0] === 'phone')).toBe(true);
+    }
+  });
+
   it('rejects consultation dates that are not ISO calendar dates', () => {
     const result = consultationSchema.safeParse({
       firmSlug: 'batalla-associates',

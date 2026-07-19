@@ -19,7 +19,7 @@ Every screen needs loading, empty, error, permission-denied and success states; 
 
 ### Inquiry form
 
-Fields: full name, email, phone, preferred contact, subject, message, consent checkbox, hidden honeypot. Show relationship disclaimer before submit. Confirmation must not imply acceptance.
+Fields: full name, email, phone, preferred contact, subject, message, consent checkbox, hidden honeypot. Show relationship disclaimer before submit. Confirmation must not imply acceptance and must present the random public inquiry reference in large, copyable/write-down text without presenting it as an internal intake or matter number.
 
 ### Consultation request
 

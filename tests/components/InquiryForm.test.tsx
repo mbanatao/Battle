@@ -11,10 +11,13 @@ describe('InquiryForm', () => {
   it('submits a synthetic inquiry and displays the legal acknowledgment', async () => {
     const user = userEvent.setup();
     const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ message: 'Inquiry received.' }), {
-        status: 201,
-        headers: { 'Content-Type': 'application/json' },
-      }),
+      new Response(
+        JSON.stringify({ message: 'Inquiry received.', reference: 'INQ-A1B2C3D4E5F60708' }),
+        {
+          status: 201,
+          headers: { 'Content-Type': 'application/json' },
+        },
+      ),
     );
     vi.stubGlobal('fetch', fetchMock);
 
@@ -34,6 +37,7 @@ describe('InquiryForm', () => {
     expect(await screen.findByRole('status')).toHaveTextContent(
       'This acknowledgment does not create an attorney-client relationship.',
     );
+    expect(screen.getByRole('status')).toHaveTextContent('Inquiry reference: INQ-A1B2C3D4E5F60708');
 
     const [url, options] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe('/api/public/inquiries');
@@ -43,5 +47,8 @@ describe('InquiryForm', () => {
       email: 'client@example.test',
       consent: true,
     });
+    expect(new Headers(options.headers).get('idempotency-key')).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
+    );
   });
 });
