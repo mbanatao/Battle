@@ -8,7 +8,7 @@ When sources disagree, use this order:
 
 1. Written decisions in `19_DECISION_REGISTER.md` marked **Approved**.
 2. Security and privacy controls in `08_SECURITY_PRIVACY_COMPLIANCE.md`.
-3. Product behavior in `03_WORKFLOWS.md`, `04_ROLE_PERMISSION_MATRIX.md`, `07_SCREEN_SPECIFICATIONS.md`, and `28_OLD_SCHOOL_USER_EXPERIENCE_CONTRACT.md`.
+3. Product behavior in `03_WORKFLOWS.md`, `04_ROLE_PERMISSION_MATRIX.md`, `07_SCREEN_SPECIFICATIONS.md`, `28_OLD_SCHOOL_USER_EXPERIENCE_CONTRACT.md`, and `29_PAPER_FIRST_ADOPTION_PLAN.md`.
 4. Data contracts in `05_DATA_MODEL_BLUEPRINT.md` and `06_SERVER_ACTIONS_API_CONTRACTS.md`.
 5. Delivery order in `15_IMPLEMENTATION_ROADMAP.md` and `BUILD_MANIFEST.json`.
 6. System intent and executive experience in `BATALLA_OS_MASTER_ARCHITECTURE.md` and `27_BATALLA_OS_MASTER_ARCHITECTURE.md`.
@@ -26,18 +26,19 @@ Before proposing work, Claude must read:
 3. `BATALLA_OS_MASTER_ARCHITECTURE.md`
 4. `27_BATALLA_OS_MASTER_ARCHITECTURE.md`
 5. `28_OLD_SCHOOL_USER_EXPERIENCE_CONTRACT.md`
-6. `19_DECISION_REGISTER.md`
-7. `04_ROLE_PERMISSION_MATRIX.md`
-8. `03_WORKFLOWS.md`
-9. `05_DATA_MODEL_BLUEPRINT.md`
-10. `08_SECURITY_PRIVACY_COMPLIANCE.md`
-11. `15_IMPLEMENTATION_ROADMAP.md`
-12. `16_DEFINITION_OF_DONE.md`
-13. `20_AGENT_OPERATING_SYSTEM.md`
-14. `22_EPIC_ACCEPTANCE_CRITERIA.md`
-15. `23_STATE_MACHINES_AND_NUMBERING.md`
-16. `implementation-reports/BATALLA_OS_PROGRAM_STATUS.md`
-17. `implementation-reports/PHASE_1A_EXECUTION_CONTRACT.md`
+6. `29_PAPER_FIRST_ADOPTION_PLAN.md`
+7. `19_DECISION_REGISTER.md`
+8. `04_ROLE_PERMISSION_MATRIX.md`
+9. `03_WORKFLOWS.md`
+10. `05_DATA_MODEL_BLUEPRINT.md`
+11. `08_SECURITY_PRIVACY_COMPLIANCE.md`
+12. `15_IMPLEMENTATION_ROADMAP.md`
+13. `16_DEFINITION_OF_DONE.md`
+14. `20_AGENT_OPERATING_SYSTEM.md`
+15. `22_EPIC_ACCEPTANCE_CRITERIA.md`
+16. `23_STATE_MACHINES_AND_NUMBERING.md`
+17. `implementation-reports/BATALLA_OS_PROGRAM_STATUS.md`
+18. `implementation-reports/PHASE_1A_EXECUTION_CONTRACT.md`
 
 Claude then audits the repository against `21_TRACEABILITY_MATRIX.md` and recommends the next **unblocked** epic only.
 
@@ -50,11 +51,12 @@ Before editing, Codex must read:
 3. `BATALLA_OS_MASTER_ARCHITECTURE.md`
 4. `27_BATALLA_OS_MASTER_ARCHITECTURE.md`
 5. `28_OLD_SCHOOL_USER_EXPERIENCE_CONTRACT.md`
-6. `implementation-reports/BATALLA_OS_PROGRAM_STATUS.md`
-7. `implementation-reports/PHASE_1A_EXECUTION_CONTRACT.md` when working on intake, conflict review, consultation, or the Executive Command Center
-8. The relevant workflow, screen, data, permission, security, and test sections
-9. `16_DEFINITION_OF_DONE.md`
-10. The current Supabase migrations
+6. `29_PAPER_FIRST_ADOPTION_PLAN.md`
+7. `implementation-reports/BATALLA_OS_PROGRAM_STATUS.md`
+8. `implementation-reports/PHASE_1A_EXECUTION_CONTRACT.md` when working on intake, conflict review, consultation, printing, scanning, folders, or the Executive Command Center
+9. The relevant workflow, screen, data, permission, security, and test sections
+10. `16_DEFINITION_OF_DONE.md`
+11. The current Supabase migrations
 
 Codex must not invent missing policy. It must record unresolved questions in `19_DECISION_REGISTER.md` as **Needs Approval** and implement only approved defaults.
 
@@ -93,6 +95,7 @@ Codex must not invent missing policy. It must record unresolved questions in `19
 | `BATALLA_OS_MASTER_ARCHITECTURE.md` | Stable canonical path for the BatallaOS mandate |
 | `27_BATALLA_OS_MASTER_ARCHITECTURE.md` | Full canonical operating-system architecture, role experience, modules and command-center standard |
 | `28_OLD_SCHOOL_USER_EXPERIENCE_CONTRACT.md` | Binding requirement that BatallaOS adapt to non-tech-savvy, paper-first users |
+| `29_PAPER_FIRST_ADOPTION_PLAN.md` | EPIC-004, print/scan/folder delivery slices, role pilot and adoption evidence |
 | `implementation-reports/BATALLA_OS_PROGRAM_STATUS.md` | Program-level truth and current execution correction |
 | `implementation-reports/PHASE_1A_EXECUTION_CONTRACT.md` | Binding first usable legal-office workflow contract |
 | `implementation-reports/EPIC-001.md` | Exact delivery, verification, migration and remaining gate evidence |
@@ -104,6 +107,7 @@ Codex must not invent missing policy. It must record unresolved questions in `19
 - Everything revolves around the Case Management Core.
 - Physical and digital folder records must remain reconcilable.
 - The office does not adapt to BatallaOS. BatallaOS adapts to the office.
+- EPIC-004 paper-first adoption, printing and physical-folder reconciliation are early dependencies for staff-facing workflows.
 - The interface must remain old-school, print-first, large-text, obvious, forgiving, and role-specific for Atty. Batalla, Dan Tejada, and the secretary.
 - Atty. Batalla must be able to print and read complete, organized matter packets regardless of thickness.
 - No Firebase, Firestore, Genkit, eMango, BarangayOS, barangay workflows, public document buckets, or client-side authorization.
