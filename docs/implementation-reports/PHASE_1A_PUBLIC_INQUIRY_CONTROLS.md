@@ -39,9 +39,18 @@ Local fast gates after implementation:
 - `npm run test:unit` — 6 files and 22 tests passed.
 - `npm run build` — passed after loading a workspace-only memory-telemetry shim because the container's Node runtime raises `ENOENT` from `process.memoryUsage()`; the repository build command and source were not modified.
 
-The pgtap suite now verifies RPC grants, private-table denial, reference format, idempotent replay, five-per-window enforcement, consent version, request correlation and original-submission immutability. Local execution is pending because the repository's pinned Supabase CLI binary exits with `SIGTRAP` in this workspace; required GitHub database CI must pass before merge.
+The pgtap suite verifies RPC grants, private-table denial, reference format, idempotent replay, five-per-window enforcement, consent version, request correlation and original-submission immutability. Local execution was unavailable because the repository's pinned Supabase CLI binary exits with `SIGTRAP` in this workspace.
 
-The Playwright journey is locally pending because Chromium is absent and the browser installer receives a zero-byte archive through the workspace network proxy. Required GitHub browser CI must pass before merge.
+The Playwright journey was also locally unavailable because Chromium is absent and the browser installer receives a zero-byte archive through the workspace network proxy.
+
+GitHub CI on commit `fe05b0f38a18b2276d099953c4124860acdc7a2e` supplied both missing gates:
+
+- lint, unit tests, production build and strict types — passed;
+- Supabase migrations and RLS tests — passed, `Files=1, Tests=25`, all successful;
+- Playwright public smoke test — passed;
+- Vercel preview deployment — passed.
+
+The first database run exposed an unqualified `pgcrypto` function inside the intentionally empty RPC `search_path`. Follow-up commit `fe05b0f` schema-qualified `extensions.gen_random_bytes`; the full migration and 25-assertion regression suite then passed.
 
 ## Rollout and rollback
 
