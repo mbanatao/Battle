@@ -54,16 +54,17 @@ Every generated packet must show:
 
 ## Public content gate
 
-The following contact details are approved for implementation from `docs/30_VERIFIED_PUBLIC_CONTACT_DETAILS.md`:
+The following identity and contact details are approved for implementation from `docs/30_VERIFIED_PUBLIC_CONTACT_DETAILS.md`:
 
+- Official office name: **Batalla & Associates, Law & Business Offices**
 - Address: **1371 Capt. Apolinario Street, Barangay Bangkal, Makati City, Philippines**
 - Landline: **8186 0356**
 - Mobile: **0968 184 1001**
 - Email: **lawbatalla@gmail.com**
 
-The public site and contact actions must use these values consistently and must not fall back to conflicting historical addresses or calling-card contact values.
+The public site and contact actions must use these values consistently and must not fall back to conflicting historical names, addresses or calling-card contact values.
 
-Public launch remains blocked until the office approves the exact public office name and approved service list, along with any professional title or credential shown publicly. The internal research package remains an internal verification source and is not production content.
+Public launch remains blocked until the office approves the service list, along with any professional title or credential shown publicly. The internal research package remains an internal verification source and is not production content.
 
 Before launch, verify on a real phone that the call action, email action and directions destination work. The final landline area-code/international formatting remains a small approval/test item; until then display the owner-provided `8186 0356`.
 
