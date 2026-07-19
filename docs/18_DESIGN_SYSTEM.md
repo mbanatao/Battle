@@ -49,16 +49,19 @@ These are implementation defaults, not final logo assets.
 
 ### Dan's Desk
 
-- Respectful, mature and visibly senior without implying executive or final-decision authority.
+- Respectful, mature and visibly senior, influential and well-connected without implying executive or final-decision authority.
 - Header uses the approved familiar name and internal title; prototype default is **Dan Tejada — Trusted Senior Associate**.
-- Primary areas: My Cases, Reviews for Me, My Recommendations, Hearings, Knowledge and Print My Packet.
+- Primary areas: My Cases, Reviews for Me, My Recommendations, Relationships & Referrals, Hearings, Knowledge and Print My Packet.
 - **Dan's Recommendation** displays visible authorship, preparation date, revision status and whether Atty. Batalla has reviewed it.
+- Relationship/referral cards emphasize who introduced whom, provenance, appropriate follow-up and authorized work status—not follower counts, popularity, network-size scores or decorative influence metrics.
 - Black/gold/ivory accents may be slightly more personal than the generic staff shell while remaining within the firm brand.
 - Do not use points, trophies, leaderboards, cartoon badges, fake awards or inflated titles.
 - Visual prominence must never reveal unauthorized matters or substitute for role/matter authorization.
+- Do not place secretary Quick Desk actions in Dan's primary navigation or visually collapse the associate and secretary personas.
 
 ### Secretary Quick Desk
 
+- A separate, patient and highly guided interface for an older user who is not technology-oriented.
 - Six large single-purpose actions: New Client, Scan, Schedule, Print, Calls and Find Folder.
 - Guided forms, previews and ordinary-language error recovery.
 - Minimal menu depth and minimal typing.

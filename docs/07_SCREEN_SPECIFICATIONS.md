@@ -52,17 +52,22 @@ No cross-matter snippets without authorization.
 ### Dan's Desk
 
 - Header greets Dan by his approved familiar name and displays the approved internal title, defaulting in prototypes to **Trusted Senior Associate**.
-- Primary actions: My Cases, Reviews for Me, My Recommendations, Hearings, Knowledge and Print My Packet.
+- The screen presents Dan as a highly trusted and influential associate with a substantial professional and referral network, never as secretary or clerical support.
+- Primary actions: My Cases, Reviews for Me, My Recommendations, Relationships & Referrals, Hearings, Knowledge and Print My Packet.
 - Each item shows client or matter identity, responsible lawyer, current status, due date and next action in large plain language.
 - Recommendations authored by Dan display **Dan's Recommendation**, preparation/revision time and one of: Draft, Ready for Atty. Batalla, Returned for Clarification, Accepted, or Superseded.
+- Relationships & Referrals shows only authorized professional contacts, introduction/referral provenance, follow-up status and the related intake or matter status the viewer may access.
+- Network size, influence, referral ownership or relationship strength never grants access and must not be presented as a public claim or vanity ranking.
 - A separate final-decision area identifies the authorized lawyer and cannot be completed merely by saving Dan's recommendation.
 - Print preview shows Dan as preparer and the authorized lawyer as reviewer/decision-maker.
 - Mature black/gold/ivory accents may echo the firm's calling-card heritage; no contact detail or public title is copied from an unverified card.
 - No childish points, leaderboards, fake awards or decorative status claims.
 - The screen must not query or reveal matters beyond Dan's approved role and matter access.
+- Secretary Quick Desk actions do not appear as Dan's primary workflow unless he is separately authorized and deliberately performing a specific task.
 
 ### Secretary Quick Desk
 
+- This is a separate experience for the older, non-technology-oriented secretary; it is not a reduced version of Dan's Desk and does not imply that Dan is secretarial staff.
 - Six large single-purpose actions: New Client, Scan, Schedule, Print, Calls and Find Folder.
 - Guided steps, previews, duplicate warnings and ordinary-language recovery instructions.
 - No requirement to navigate the full dashboard for routine intake or paper-folder work.
@@ -73,7 +78,7 @@ Tabs: inquiries, consultation requests, portal requests and unassigned communica
 
 ### Intake list and detail
 
-List filters: status, owner, urgency, date and source. Detail includes original submission, structured parties, missing information, conflict status, notes and next action. Conversion button appears only when gates pass.
+List filters: status, owner, urgency, date and source. Detail includes original submission, structured parties, missing information, conflict status, referral channel, authorized referrer/introducer attribution, notes and next action. Conversion button appears only when gates pass.
 
 ### Conflict review
 

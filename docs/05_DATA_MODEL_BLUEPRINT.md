@@ -87,7 +87,11 @@ Structured address, usage type, valid-from/to and source.
 
 ### `contact_relationships`
 
-Directed relationship type, start/end, notes and source; supports officer, director, employee, spouse, representative, subsidiary and parent relationships.
+Directed relationship type, start/end, notes, source, confidentiality and visibility scope; supports officer, director, employee, spouse, representative, subsidiary, parent, professional contact, referrer and introducer relationships.
+
+### `referral_attributions`
+
+Links an inquiry, intake or contact to a referral channel and optional referring/introducing contact. Stores relationship owner, source/provenance, confidentiality, permitted viewers, attribution date and follow-up status. A referral attribution is operational context only and must never grant contact, intake or matter access.
 
 ### `contact_merge_events`
 
@@ -97,7 +101,7 @@ Winning contact, merged contact, reviewer and mapping. References remain traceab
 
 ### `intakes`
 
-Source inquiry, prospective client contact, summary, urgency, jurisdiction, status, owner and decision timestamps.
+Source inquiry, prospective client contact, summary, urgency, jurisdiction, status, owner, referral channel and decision timestamps. Named referrers or introducers link through `referral_attributions` rather than unstructured public notes.
 
 ### `intake_parties`
 

@@ -8,12 +8,12 @@ Agents must implement in this order unless a recorded decision changes dependenc
 
 - Master blueprint, requirements, workflows, permissions, data model, screens, tests, roadmap and definition of done.
 
-### EPIC-001 Test infrastructure — implemented, external CI verification pending
+### EPIC-001 Test infrastructure — complete and externally verified
 
 - Vitest/RTL, Playwright and Supabase local pgtap harness are installed.
 - CI runs unit, build, RLS and browser smoke tests.
 - Local unit/component/server tests and production build pass.
-- Docker-backed RLS and Playwright browser execution must pass in GitHub CI before EPIC-001 is marked fully complete and EPIC-002 begins.
+- Docker-backed RLS and Playwright browser execution passed in GitHub CI; EPIC-001 is fully complete.
 - The isolation suite is mutation-sensitive: weakening tested read policies exposes extra synthetic rows and fails the expected-count assertions.
 
 ### EPIC-002 Auth, MFA and membership hardening
@@ -30,14 +30,14 @@ Agents must implement in this order unless a recorded decision changes dependenc
 This is an early cross-cutting dependency for every staff-facing legal workflow. It is not a later usability enhancement.
 
 - Role-specific homes for Atty. Batalla, Dan and the secretary using large text, plain language and one dominant next action.
-- **Dan's Desk** for Devey Dan V. Tejada: My Cases, Reviews for Me, My Recommendations, Hearings, Knowledge and Print My Packet, with respectful trusted-senior presentation and visible recommendation authorship.
-- Atty. Batalla's Executive Command Center and secretary Quick Desk remain separate role experiences.
+- **Dan's Desk** for Devey Dan V. Tejada: My Cases, Reviews for Me, My Recommendations, Relationships & Referrals, Hearings, Knowledge and Print My Packet, recognizing him as a highly trusted and influential associate with a substantial professional network and visible recommendation authorship.
+- Atty. Batalla's Executive Command Center, Dan's associate/network workspace and the older non-technology-oriented secretary's Quick Desk remain three separate role experiences; Dan is not secretarial staff.
 - Shared print/packet generation with table of contents, page numbers, record identity, confidentiality, preparer/reviewer and print timestamp.
 - Physical-folder identity, labels/QR, cabinet/location, holder, checkout/return and movement history.
 - Single-purpose scan station with preview, controlled classification, quarantine, duplicate prevention and retry safety.
 - Printed one-page role guides and observed synthetic-data usability sessions.
 - A controlled parallel paper/digital pilot and reconciliation report before office routines are changed.
-- Personalization and internal title display must remain separate from database roles, matter access and final legal approval.
+- Personalization, professional influence, referral ownership and internal title display must remain separate from database roles, matter access and final legal approval.
 - Detailed execution slices and evidence are defined in `29_PAPER_FIRST_ADOPTION_PLAN.md`.
 
 EPIC-004 may proceed in parallel with EPIC-002 and EPIC-003 after EPIC-001, but EPIC-010 and all staff-facing Release 1 work depend on the applicable EPIC-004 primitives.
@@ -46,11 +46,11 @@ EPIC-004 may proceed in parallel with EPIC-002 and EPIC-003 after EPIC-001, but 
 
 ### EPIC-010 Contact/organization CRM
 
-- Full CRUD, aliases, contact methods, addresses, relationships, duplicate detection and merge.
+- Full CRUD, aliases, contact methods, addresses, professional/referral/introducer relationships, provenance, duplicate detection and merge.
 
 ### EPIC-011 Structured intake
 
-- Inquiry conversion, intake detail, parties, urgency, missing information and ownership.
+- Inquiry conversion, intake detail, parties, urgency, missing information, referral attribution and ownership through the secretary-assisted workflow.
 
 ### EPIC-012 Conflict checking
 

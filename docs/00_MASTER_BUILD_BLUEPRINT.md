@@ -42,6 +42,13 @@ The system must reduce missed deadlines, lost instructions, duplicate records, u
 - `external_collaborator`: time-limited, explicit matter access.
 - `client_user`: portal-only access to explicitly shared objects; implemented as a separate portal membership model.
 
+### Confirmed office personas
+
+- **Atty. Batalla** is the managing-lawyer persona and retains final legal-decision authority.
+- **Dan Tejada** maps to an approved associate role. He is a highly trusted and influential associate with a substantial professional and referral network; he is not the secretary and must not be designed as clerical support.
+- **The secretary** is a separate older, non-technology-oriented office user whose work centers on assisted intake, calls, scheduling, scanning, printing and physical-folder handling.
+- Dan's trust, influence and professional relationships shape his internal experience but never create a database role, expand matter access, expose a private contact network or become an unverified public claim.
+
 ## 4. Operating defaults
 
 These defaults are approved until replaced in the decision register:

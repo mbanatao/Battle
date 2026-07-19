@@ -38,10 +38,14 @@ A broad role never bypasses `highly_restricted` matter allowlists except through
 Role-specific interfaces may recognize seniority, trust and responsibility without changing access control.
 
 - Dan Tejada's internal experience may display **Dan's Desk**, **Trusted Senior Associate** and clearly attributed **Dan's Recommendation** sections.
+- Dan is modeled as an associate persona, not as a legal secretary, clerk or administrative assistant. His default workspace must not assign secretary Quick Desk duties.
+- Dan's Desk may recognize his substantial professional and referral network through permission-filtered relationships, introductions and follow-up work.
 - These labels improve dignity, adoption and accountability; they are not database roles and must never be used in RLS checks.
 - Dan receives only the capabilities of his approved firm role, matter membership, access level and any separately recorded reviewer designation.
 - His recommendation may be prepared, revised and printed within authorized matters, but it does not become a final conflict, engagement, filing or other lawyer decision unless the approved decision workflow records it.
+- Professional influence, referral ownership, relationship strength and network membership must never appear in RLS, matter-access or approval predicates.
 - No personalized dashboard may reveal unauthorized matter titles, counts, client names or activity snippets.
+- The secretary remains a separate older, non-technology-oriented persona with only the legal-secretary capabilities and assigned access defined above; the secretary does not inherit Dan's contacts, recommendations or influence-based presentation.
 - Public title wording remains subject to the verified-content approval process even when an internal display title is approved.
 
 ## Matter access levels

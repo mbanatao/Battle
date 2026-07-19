@@ -29,9 +29,11 @@ Each epic must satisfy the global Definition of Done plus the specific condition
 ### EPIC-004 Paper-first office adoption foundation
 
 - Atty. Batalla, Dan and secretary role homes expose only their primary ordinary-language actions.
-- Dan's Desk displays his approved internal name/title, assigned cases, reviews, recommendations, hearings, knowledge and print actions using a mature large-text treatment.
+- Dan's Desk displays his approved internal name/title, assigned cases, reviews, recommendations, authorized relationships/referrals, hearings, knowledge and print actions using a mature large-text treatment that recognizes a highly trusted and influential associate.
+- Dan is never presented as secretary, clerk or administrative support; the older non-technology-oriented secretary receives a separate guided Quick Desk.
+- Relationship/referral views preserve introducer/referrer provenance and follow-up while hiding unauthorized contacts, intakes and matters.
 - Recommendations authored by Dan remain visibly attributed in screen and print output, with status showing whether Atty. Batalla reviewed, returned, accepted or superseded them.
-- Personalization and title display do not grant extra matter access, conflict authority, approval rights or administration; negative authorization tests prove the separation.
+- Personalization, title display, professional influence, referral ownership and network membership do not grant extra contact/matter access, conflict authority, approval rights or administration; negative authorization tests prove the separation.
 - Shared packet generation records page numbers, record identity, version date, confidentiality, preparer, reviewer and print timestamp.
 - Physical-folder check-out, return and relocation preserve append-only movement history and enforce authorization.
 - Scan sessions preview pages, confirm matter/classification, enter quarantine and remain retry-safe.
@@ -43,6 +45,7 @@ Each epic must satisfy the global Definition of Done plus the specific condition
 ### EPIC-010 Contact/organization CRM
 
 - Person and organization CRUD, aliases, contact methods, addresses and relationships work.
+- Professional/referrer/introducer relationships and referral attributions record provenance, confidentiality, relationship owner and follow-up without granting access.
 - Duplicate candidates display before create.
 - Approved merge preserves references/history.
 - Firm isolation tests pass.
@@ -51,6 +54,7 @@ Each epic must satisfy the global Definition of Done plus the specific condition
 
 - Inquiry converts without losing original submission.
 - Intake records client/adverse parties, urgency, jurisdiction, owner and missing information.
+- Secretary-assisted intake records the referral channel and any authorized referring/introducing contact without requiring Dan to perform clerical intake.
 - Status transitions are enforced and audited.
 - Conversion is idempotent.
 - Secretary can complete the guided intake and print a privacy-safe intake checklist/packet without navigating unrelated modules.

@@ -43,6 +43,7 @@ Requirement IDs are stable and must be referenced in PRs, tests and the traceabi
 - **CRM-004** Duplicate detection shall surface probable matches before creation.
 - **CRM-005** Merge shall preserve provenance and redirect references without destructive deletion.
 - **CRM-006** Contact notes shall support confidentiality classification and matter scope.
+- **CRM-007** Professional introductions and referrals shall preserve the referring or introducing contact, source, provenance, relationship owner and permission scope without using relationship influence as authorization.
 
 ## Matters
 
@@ -125,7 +126,7 @@ Requirement IDs are stable and must be referenced in PRs, tests and the traceabi
 ## Paper-first office adoption
 
 - **PAP-001** BatallaOS shall adapt to the office's existing paper-first routine; critical users shall not be required to understand software terminology or technical identifiers.
-- **PAP-002** Atty. Batalla, Dan Tejada and the secretary shall receive role-specific home screens and primary actions rather than one dense generic dashboard.
+- **PAP-002** Atty. Batalla, Dan Tejada and the secretary shall receive three distinct role-specific home screens and primary actions rather than one dense generic dashboard; Dan's associate workspace shall not be treated as a secretary or clerical workflow.
 - **PAP-003** Staff-facing critical screens shall use plain language, large readable text, high contrast, obvious buttons and one clearly dominant next action.
 - **PAP-004** Every critical screen and printout shall identify the client or prospective client, matter or intake reference, responsible person, current status and next required action.
 - **PAP-005** Every critical legal-office workflow shall provide an authorized printable packet complete enough to review without reopening the application.
@@ -137,6 +138,7 @@ Requirement IDs are stable and must be referenced in PRs, tests and the traceabi
 - **PAP-011** Critical staff workflows shall have printed one-page guides and observed usability tests using synthetic data with the intended role representative.
 - **PAP-012** Initial internal rollout shall support a controlled parallel paper/digital period and a reconciliation report before paper practices are changed or retired.
 - **PAP-013** Trusted senior staff shall receive respectful personalized workspaces and visible authorship of their recommendations, while titles, visual prominence and personalization remain separate from role-based authorization and final legal approval.
+- **PAP-014** Dan's internal experience shall recognize his confirmed position as a highly trusted and influential associate with a substantial professional and referral network, support permission-scoped relationship and referral work, and keep that role separate from the secretary's assisted clerical workflow.
 
 ## Quality and usability
 

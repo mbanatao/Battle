@@ -8,7 +8,7 @@ This is the minimum mapping. Each epic expands it with concrete test IDs.
 | Identity | IAM-001..008 | Login, users, security | memberships, membership_security, grants | cross-role, AAL2, revoke | 002 |
 | Intake | INT-001..002,007..008 | Inbox, intake detail | inquiries, intakes, intake_parties | conversion idempotency, permissions | 011 |
 | Conflict | INT-003..006 | Conflict review | conflict_* | candidate search, decision gates | 012 |
-| Contacts | CRM-001..006 | Contacts, organizations | contacts, details, relationships, merge | duplicate/merge/cross-firm | 010 |
+| Contacts | CRM-001..007 | Contacts, organizations, Relationships & Referrals | contacts, details, relationships, referral_attributions, merge | duplicate/merge/cross-firm, referral provenance, network non-escalation | 010 |
 | Matters | MAT-001..009 | Matter list/workspace | matters, parties, memberships, status events | matter isolation, stale version, transitions | 013-015 |
 | Calendar | CAL-001..007 | Tasks, calendar, deadline detail | tasks, deadlines, events, reminders | revision history, escalation, sync conflict | 015,020,021 |
 | Documents | DOC-001..009 | Vault, preview, templates | documents, versions, shares, evidence | path isolation, immutable version, revoked share | 022-025 |
@@ -16,5 +16,5 @@ This is the minimum mapping. Each epic expands it with concrete test IDs.
 | Billing | BIL-001..009 | Time, expenses, invoices | arrangements, entries, invoices, payments | decimal totals, immutable issue, reconciliation | 040-045 |
 | Security | SEC-001..010 | Audit, security, exports | audit, exports, holds, incidents | RLS matrix, export expiry, legal hold | 003,050-052 |
 | AI | AI-001..006 | AI review surface | AI jobs/audit references | prompt injection, matter scope, human approval | 053-054 |
-| Paper-first adoption | PAP-001..013 | Today, Dan's Desk, Reviews, Quick Desk, Scan, Print, Find Folder | profiles, memberships, matter_memberships, recommendations, physical_folders, folder_movements, scan_sessions, print_jobs, packet_versions | role usability, attributed recommendation/final-decision separation, permission non-escalation, packet completeness, QR authorization, scan retry, paper/digital reconciliation | 004 and every staff epic |
+| Paper-first adoption | PAP-001..014 | Today, Dan's Desk, Relationships & Referrals, Reviews, Quick Desk, Scan, Print, Find Folder | profiles, memberships, matter_memberships, recommendations, contacts, contact_relationships, referral_attributions, physical_folders, folder_movements, scan_sessions, print_jobs, packet_versions | Dan/secretary persona separation, role usability, referral provenance, network non-escalation, attributed recommendation/final-decision separation, permission non-escalation, packet completeness, QR authorization, scan retry, paper/digital reconciliation | 004 and every staff epic |
 | Quality | NFR-001..008 | All | All | `tests/unit`, `tests/components`, `tests/integration`, `tests/e2e`, `supabase/tests`, build | 001 onward |
