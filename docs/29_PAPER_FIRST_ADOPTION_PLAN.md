@@ -48,7 +48,7 @@ Dan is a trusted senior associate and must experience the system as a profession
 - Show the client, matter number, next action and whether Atty. Batalla has reviewed the recommendation.
 - Let Dan prepare, revise and print recommendations within his authorized matter scope without navigating technical configuration screens.
 - Use respectful, mature visual treatment; do not use childish badges, points, rankings or fake titles.
-- The black, gold and white calling-card treatment may inform internal visual accents. Do not copy its address, phone, email or public title into production content without verification.
+- The black, gold and white calling-card treatment may inform internal visual accents. Its historical contact details must not be used; public contact actions use `30_VERIFIED_PUBLIC_CONTACT_DETAILS.md`.
 - Recognition must not grant broader matter access, conflict authority, approval rights or administrative permissions than the role matrix allows.
 
 ### PR slice 2 — Print service and packet contract
@@ -107,13 +107,20 @@ Phase 1A must prove the following with synthetic data:
 
 ## Public contact and content controls
 
-The public launch remains blocked until the office confirms one written canonical bundle:
+The following contact details are owner-confirmed and canonical:
 
-- official office name;
-- one current office address;
-- primary phone number;
-- primary email address;
-- approved service list.
+- **Address:** 1371 Capt. Apolinario Street, Barangay Bangkal, Makati City, Philippines
+- **Landline:** 8186 0356
+- **Mobile:** 0968 184 1001
+- **Email:** lawbatalla@gmail.com
+
+They are recorded in `30_VERIFIED_PUBLIC_CONTACT_DETAILS.md` and replace conflicting historical address, phone and email references.
+
+Public launch remains blocked only on the missing portions of the identity bundle:
+
+- official public office name;
+- approved service list;
+- any public attorney/staff title or credential that has not separately passed verification.
 
 The first public experience should put these ordinary-language actions before secondary marketing content:
 
@@ -122,7 +129,7 @@ The first public experience should put these ordinary-language actions before se
 - Get Directions
 - Request an Appointment
 
-Content updates require preview, authorized approval, phone-size verification, button testing and a content-log entry.
+Before launch, test the landline/mobile call links, email link and map destination on a real phone. Content updates require preview, authorized approval, phone-size verification, button testing and a content-log entry.
 
 ## Required evidence before internal rollout
 
