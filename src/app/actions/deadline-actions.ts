@@ -1,8 +1,12 @@
 'use server';
 
-import { createClient } from '@/lib/supabase/server';
-import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
+import { z } from 'zod';
+import { createClient } from '@/lib/supabase/server';
+
+function errorMessage(error: unknown, fallback: string) {
+  return error instanceof Error && error.message ? error.message : fallback;
+}
 
 const CreateEventSchema = z.object({
   matterId: z.string().uuid(),
@@ -17,7 +21,7 @@ export async function createEvent(data: z.infer<typeof CreateEventSchema>) {
   try {
     const { matterId, title, startAt, endAt, eventType, location } = CreateEventSchema.parse(data);
     const supabase = await createClient();
-    
+
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { ok: false, message: 'Not authenticated' };
 
@@ -40,15 +44,15 @@ export async function createEvent(data: z.infer<typeof CreateEventSchema>) {
         end_at: endAt,
         event_type: eventType,
         location,
-        organizer_id: user.id
+        organizer_id: user.id,
       });
 
     if (error) throw error;
 
     revalidatePath(`/dashboard/matters/${matterId}/events`);
     return { ok: true };
-  } catch (err: any) {
-    return { ok: false, message: err.message || 'Failed to create event' };
+  } catch (error: unknown) {
+    return { ok: false, message: errorMessage(error, 'Failed to create event') };
   }
 }
 
@@ -63,7 +67,7 @@ export async function createDeadline(data: z.infer<typeof CreateDeadlineSchema>)
   try {
     const { matterId, title, dueDate, severity } = CreateDeadlineSchema.parse(data);
     const supabase = await createClient();
-    
+
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { ok: false, message: 'Not authenticated' };
 
@@ -83,15 +87,15 @@ export async function createDeadline(data: z.infer<typeof CreateDeadlineSchema>)
         matter_id: matterId,
         title,
         due_date: dueDate,
-        severity
+        severity,
       });
 
     if (error) throw error;
 
     revalidatePath(`/dashboard/matters/${matterId}/events`);
     return { ok: true };
-  } catch (err: any) {
-    return { ok: false, message: err.message || 'Failed to create deadline' };
+  } catch (error: unknown) {
+    return { ok: false, message: errorMessage(error, 'Failed to create deadline') };
   }
 }
 
@@ -108,7 +112,7 @@ export async function updateDeadlineConcurrently(data: z.infer<typeof UpdateDead
   try {
     const { deadlineId, matterId, expectedVersion, title, dueDate, reason } = UpdateDeadlineSchema.parse(data);
     const supabase = await createClient();
-    
+
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { ok: false, message: 'Not authenticated' };
 
@@ -128,14 +132,14 @@ export async function updateDeadlineConcurrently(data: z.infer<typeof UpdateDead
       p_title: title,
       p_due_date: dueDate,
       p_reason: reason,
-      p_actor_user_id: user.id
+      p_actor_user_id: user.id,
     });
 
     if (error) throw error;
 
     revalidatePath(`/dashboard/matters/${matterId}/events`);
     return { ok: true };
-  } catch (err: any) {
-    return { ok: false, message: err.message || 'Failed to update deadline' };
+  } catch (error: unknown) {
+    return { ok: false, message: errorMessage(error, 'Failed to update deadline') };
   }
 }
