@@ -3,27 +3,33 @@
 import { useState, useTransition } from 'react';
 import { requestSignature } from '@/app/actions/esign-actions';
 
-export function RequestSignatureForm({ matterId, availableDocs }: { matterId: string, availableDocs: any[] }) {
+type AvailableDocument = {
+  id: string;
+  file_name: string;
+  documents: { title: string | null } | null;
+};
+
+export function RequestSignatureForm({ matterId, availableDocs }: { matterId: string; availableDocs: AvailableDocument[] }) {
   const [isPending, startTransition] = useTransition();
   const [docVersionId, setDocVersionId] = useState('');
   const [signerName, setSignerName] = useState('');
   const [signerEmail, setSignerEmail] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
     startTransition(async () => {
-      const res = await requestSignature({ 
-        matterId, 
+      const result = await requestSignature({
+        matterId,
         documentVersionId: docVersionId,
         signerName,
-        signerEmail
+        signerEmail,
       });
-      if (res.ok) {
+      if (result.ok) {
         setDocVersionId('');
         setSignerName('');
         setSignerEmail('');
       } else {
-        alert(res.message);
+        alert(result.message);
       }
     });
   };
@@ -35,18 +41,20 @@ export function RequestSignatureForm({ matterId, availableDocs }: { matterId: st
         <select
           required
           value={docVersionId}
-          onChange={(e) => setDocVersionId(e.target.value)}
+          onChange={(event) => setDocVersionId(event.target.value)}
           className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm"
         >
           <option value="">Select a document...</option>
-          {availableDocs.map(doc => (
-            <option key={doc.id} value={doc.id}>{doc.documents?.title} - {doc.file_name}</option>
+          {availableDocs.map((document) => (
+            <option key={document.id} value={document.id}>
+              {document.documents?.title || 'Untitled document'} - {document.file_name}
+            </option>
           ))}
         </select>
       </div>
-      
-      <div className="border-t pt-3 mt-2">
-        <p className="text-xs font-semibold mb-2">Primary Signer</p>
+
+      <div className="mt-2 border-t pt-3">
+        <p className="mb-2 text-xs font-semibold">Primary Signer</p>
         <div className="grid gap-3">
           <div>
             <label className="text-xs font-medium text-muted-foreground">Name</label>
@@ -54,7 +62,7 @@ export function RequestSignatureForm({ matterId, availableDocs }: { matterId: st
               type="text"
               required
               value={signerName}
-              onChange={(e) => setSignerName(e.target.value)}
+              onChange={(event) => setSignerName(event.target.value)}
               className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm"
             />
           </div>
@@ -64,13 +72,13 @@ export function RequestSignatureForm({ matterId, availableDocs }: { matterId: st
               type="email"
               required
               value={signerEmail}
-              onChange={(e) => setSignerEmail(e.target.value)}
+              onChange={(event) => setSignerEmail(event.target.value)}
               className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm"
             />
           </div>
         </div>
       </div>
-      
+
       <button
         type="submit"
         disabled={isPending || !docVersionId || !signerName || !signerEmail}
