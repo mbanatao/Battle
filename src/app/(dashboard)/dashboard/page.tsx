@@ -16,7 +16,7 @@ async function getHomeSnapshot(
   const supabase = await createClient();
 
   if (workspace === 'dan_desk') {
-    const [matters, assignedWork] = await Promise.all([
+    const [matters, assignedWork, pendingReviews] = await Promise.all([
       supabase
         .from('matters')
         .select('id', { count: 'exact', head: true })
@@ -28,10 +28,15 @@ async function getHomeSnapshot(
         .eq('firm_id', firmId)
         .eq('assigned_to', userId)
         .in('status', ['open', 'in_progress', 'blocked']),
+      supabase
+        .from('intakes')
+        .select('id', { count: 'exact', head: true })
+        .eq('firm_id', firmId)
+        .eq('status', 'conflict_review'),
     ]);
 
     return {
-      hasDataError: Boolean(matters.error || assignedWork.error),
+      hasDataError: Boolean(matters.error || assignedWork.error || pendingReviews.error),
       metrics: [
         {
           key: 'my_open_cases',
@@ -44,6 +49,12 @@ async function getHomeSnapshot(
           label: 'Reviews for me',
           value: assignedWork.error ? null : (assignedWork.count ?? 0),
           description: 'Open work assigned directly to you.',
+        },
+        {
+          key: 'conflict_reviews',
+          label: 'Pending Conflict Checks',
+          value: pendingReviews.error ? null : (pendingReviews.count ?? 0),
+          description: 'Intakes waiting for your recommendation.',
         },
       ],
     };
@@ -82,7 +93,7 @@ async function getHomeSnapshot(
     };
   }
 
-  const [newInquiries, appointmentRequests, openMatters, urgentWork] = await Promise.all([
+  const [newInquiries, appointmentRequests, openMatters, urgentWork, pendingDecisions] = await Promise.all([
     supabase
       .from('inquiries')
       .select('id', { count: 'exact', head: true })
@@ -104,11 +115,16 @@ async function getHomeSnapshot(
       .eq('firm_id', firmId)
       .eq('status', 'open')
       .eq('priority', 'urgent'),
+    supabase
+      .from('intakes')
+      .select('id', { count: 'exact', head: true })
+      .eq('firm_id', firmId)
+      .eq('status', 'conflict_review'),
   ]);
 
   return {
     hasDataError: Boolean(
-      newInquiries.error || appointmentRequests.error || openMatters.error || urgentWork.error,
+      newInquiries.error || appointmentRequests.error || openMatters.error || urgentWork.error || pendingDecisions.error,
     ),
     metrics: [
       {
@@ -122,6 +138,12 @@ async function getHomeSnapshot(
         label: 'Appointment requests',
         value: appointmentRequests.error ? null : (appointmentRequests.count ?? 0),
         description: 'Requests still waiting for office confirmation.',
+      },
+      {
+        key: 'pending_decisions',
+        label: 'Pending Decisions',
+        value: pendingDecisions.error ? null : (pendingDecisions.count ?? 0),
+        description: 'Intakes waiting for conflict clearance.',
       },
       {
         key: 'open_matters',
