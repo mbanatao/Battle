@@ -2,8 +2,6 @@
 -- Introduces engagements, intake conversions, matter lifecycle fields, and
 -- a tenant-safe atomic intake-to-matter conversion.
 
-alter type public.intake_status add value if not exists 'converted';
-
 create type public.engagement_status as enum (
   'draft',
   'pending_signature',
@@ -26,7 +24,7 @@ create table public.engagements (
   updated_at timestamptz not null default now(),
   row_version bigint not null default 1,
   unique (id, firm_id),
-  foreign key (intake_id, firm_id) references public.intakes(id, firm_id) on delete set null
+  foreign key (intake_id, firm_id) references public.intakes(id, firm_id) on delete restrict
 );
 
 create unique index engagements_one_current_per_intake_idx
@@ -47,7 +45,7 @@ create table public.intake_conversions (
 );
 
 alter table public.matters
-  add column if not exists client_contact_id uuid references public.contacts(id) on delete restrict,
+  add column if not exists client_contact_id uuid,
   add column if not exists matter_type text,
   add column if not exists summary text,
   add column if not exists jurisdiction text,
@@ -58,6 +56,12 @@ alter table public.matters
   add column if not exists billing_arrangement_type text,
   add column if not exists close_reason text,
   add column if not exists row_version bigint not null default 1;
+
+alter table public.matters
+  add constraint matters_client_contact_firm_fk
+  foreign key (client_contact_id, firm_id)
+  references public.contacts(id, firm_id)
+  on delete restrict;
 
 create table public.matter_status_events (
   id uuid primary key default gen_random_uuid(),
@@ -170,6 +174,15 @@ begin
     raise exception 'Not authorized to open a matter';
   end if;
 
+  perform 1
+  from public.intakes
+  where id = p_intake_id and firm_id = p_firm_id
+  for update;
+
+  if not found then
+    raise exception 'Intake not found';
+  end if;
+
   select matter_id into v_existing_matter_id
   from public.intake_conversions
   where firm_id = p_firm_id and intake_id = p_intake_id;
@@ -184,7 +197,6 @@ begin
     where id = p_intake_id
       and firm_id = p_firm_id
       and status = 'consultation_scheduled'
-    for update
   ) then
     raise exception 'Intake must be consultation_scheduled before conversion';
   end if;
@@ -201,7 +213,8 @@ begin
   end if;
 
   if not exists (
-    select 1 from public.contacts
+    select 1
+    from public.contacts
     where id = p_client_contact_id and firm_id = p_firm_id
   ) then
     raise exception 'Client contact does not belong to this firm';
