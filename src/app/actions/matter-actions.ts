@@ -1,8 +1,12 @@
 'use server';
 
-import { createClient } from '@/lib/supabase/server';
-import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
+import { z } from 'zod';
+import { createClient } from '@/lib/supabase/server';
+
+function errorMessage(error: unknown, fallback: string) {
+  return error instanceof Error && error.message ? error.message : fallback;
+}
 
 const AddNoteSchema = z.object({
   matterId: z.string().uuid(),
@@ -14,7 +18,7 @@ export async function addMatterNote(data: z.infer<typeof AddNoteSchema>) {
   try {
     const { matterId, content, visibility } = AddNoteSchema.parse(data);
     const supabase = await createClient();
-    
+
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { ok: false, message: 'Not authenticated' };
 
@@ -34,15 +38,15 @@ export async function addMatterNote(data: z.infer<typeof AddNoteSchema>) {
         matter_id: matterId,
         author_id: user.id,
         content,
-        visibility
+        visibility,
       });
 
     if (error) throw error;
 
     revalidatePath(`/dashboard/matters/${matterId}`);
     return { ok: true };
-  } catch (err: any) {
-    return { ok: false, message: err.message || 'Failed to add note' };
+  } catch (error: unknown) {
+    return { ok: false, message: errorMessage(error, 'Failed to add note') };
   }
 }
 
@@ -57,7 +61,7 @@ export async function addChronologyEvent(data: z.infer<typeof AddChronologySchem
   try {
     const { matterId, occurredAt, title, facts } = AddChronologySchema.parse(data);
     const supabase = await createClient();
-    
+
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { ok: false, message: 'Not authenticated' };
 
@@ -78,14 +82,14 @@ export async function addChronologyEvent(data: z.infer<typeof AddChronologySchem
         occurred_at: occurredAt,
         title,
         facts,
-        author_id: user.id
+        author_id: user.id,
       });
 
     if (error) throw error;
 
     revalidatePath(`/dashboard/matters/${matterId}`);
     return { ok: true };
-  } catch (err: any) {
-    return { ok: false, message: err.message || 'Failed to add event' };
+  } catch (error: unknown) {
+    return { ok: false, message: errorMessage(error, 'Failed to add event') };
   }
 }
