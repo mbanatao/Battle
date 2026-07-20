@@ -16,7 +16,7 @@ const CreateEvidenceSchema = z.object({
 export async function createEvidence(data: z.infer<typeof CreateEvidenceSchema>) {
   try {
     const { matterId, identifier, description, source, acquiredAt, location } = CreateEvidenceSchema.parse(data);
-    const supabase = createClient();
+    const supabase = await createClient();
     
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { ok: false, message: 'Not authenticated' };
@@ -47,7 +47,6 @@ export async function createEvidence(data: z.infer<typeof CreateEvidenceSchema>)
 
     if (error) throw error;
 
-    // Log the initial custody event
     await supabase.from('evidence_custody_events').insert({
       firm_id: membership.firm_id,
       evidence_id: evidence.id,
