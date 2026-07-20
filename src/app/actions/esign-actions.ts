@@ -1,9 +1,9 @@
 'use server';
 
-import { createClient } from '@/lib/supabase/server';
-import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
+import { z } from 'zod';
 import { DocuSignService } from '@/lib/integrations/esign/docusign';
+import { createClient } from '@/lib/supabase/server';
 
 const RequestSignatureSchema = z.object({
   matterId: z.string().uuid(),
@@ -16,7 +16,7 @@ export async function requestSignature(data: z.infer<typeof RequestSignatureSche
   try {
     const { matterId, documentVersionId, signerName, signerEmail } = RequestSignatureSchema.parse(data);
     const supabase = await createClient();
-    
+
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { ok: false, message: 'Not authenticated' };
 
@@ -31,12 +31,17 @@ export async function requestSignature(data: z.infer<typeof RequestSignatureSche
 
     const docusign = new DocuSignService(membership.firm_id);
     const signers = [{ name: signerName, email: signerEmail, role: 'Signer' }];
-    
+
     await docusign.sendForSignature(documentVersionId, signers, user.id, matterId);
 
     revalidatePath(`/dashboard/matters/${matterId}/signatures`);
     return { ok: true };
-  } catch (err: any) {
-    return { ok: false, message: err.message || 'Failed to request signature' };
+  } catch (error: unknown) {
+    return {
+      ok: false,
+      message: error instanceof Error && error.message
+        ? error.message
+        : 'Failed to request signature',
+    };
   }
 }
