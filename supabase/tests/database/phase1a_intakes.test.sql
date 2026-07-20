@@ -1,6 +1,6 @@
 begin;
 
-select plan(24);
+select plan(23);
 
 -- Schema tests
 select has_table('public', 'intakes', 'Table intakes exists');
@@ -58,7 +58,6 @@ select results_eq(
   'intakes empty initially'
 );
 
--- Call convert function
 select lives_ok(
   $$ select public.convert_inquiry_to_intake('00000000-0000-0000-0000-000000000001'::uuid, '30000000-0000-0000-0000-000000000003'::uuid, '10000000-0000-0000-0000-000000000001'::uuid) $$,
   'convert_inquiry_to_intake succeeds'
