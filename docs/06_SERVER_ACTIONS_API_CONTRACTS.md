@@ -72,6 +72,21 @@ Do not distinguish forbidden from nonexistent confidential objects in a way that
 - `approveEngagement`
 - `convertIntakeToMatter`
 
+#### Implemented `createIntakeFromInquiry`
+
+The Phase 1A conversion action accepts only:
+
+- inquiry ID and caller-generated UUID idempotency key;
+- internal summary, jurisdiction and bounded urgency;
+- up to 20 missing-information items; and
+- up to 20 additional person/organization parties with optional contact details, alias, proposed role, potential-adversity flag and relationship note.
+
+It never accepts a client-supplied firm, actor, owner, internal reference, status or authorization claim. The server action strictly parses the form, resolves the signed-in active firm context, permits only the intake-team roles, generates a request UUID and calls `create_intake_from_inquiry`.
+
+The security-definer database function independently resolves `auth.uid()`, requires an active same-firm intake-team membership, locks the inquiry, and enforces idempotency. One transaction creates the prospective-client contact, intake, prospect party, any additional contacts/aliases/parties, immutable conversion record, inquiry assignment and request-correlated `intake.created` audit event. Any validation or database failure rolls the entire conversion back. Authenticated clients receive read access through RLS but cannot insert directly into the three intake tables.
+
+Success returns the intake UUID, random internal intake reference, linked public inquiry reference and a replay flag. Safe failures map to `FORBIDDEN`, `VALIDATION_FAILED`, `CONFLICT` or `INTERNAL_ERROR` with the request ID and without database details. This action does not perform duplicate merging, referral attribution, conflict search, engagement approval or matter opening.
+
 ### Contacts
 
 - `createContact`

@@ -1,7 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(25);
+select plan(47);
 
 -- Synthetic identities only. These UUIDs and records do not identify real people or matters.
 insert into auth.users (
@@ -77,6 +77,16 @@ insert into public.inquiries (
     'email',
     'Synthetic inquiry two',
     'Fictional inquiry content created only for automated RLS testing.',
+    now()
+  ),
+  (
+    '30000000-0000-0000-0000-000000000003',
+    '20000000-0000-0000-0000-000000000001',
+    'Synthetic Invalid Prospect',
+    'invalid.prospect@example.test',
+    'email',
+    'Synthetic rollback inquiry',
+    'Fictional inquiry content used to prove transactional rollback behavior.',
     now()
   );
 
@@ -159,6 +169,34 @@ select ok(
 select ok(
   not has_table_privilege('anon', 'private.public_submission_rate_limits', 'SELECT'),
   'anonymous callers cannot read private rate-limit keys or counters'
+);
+
+select ok(
+  not has_function_privilege(
+    'anon',
+    'public.create_intake_from_inquiry(uuid,text,text,public.intake_urgency,text[],jsonb,uuid,uuid)',
+    'EXECUTE'
+  ),
+  'anonymous callers cannot execute structured intake conversion'
+);
+
+select ok(
+  has_function_privilege(
+    'authenticated',
+    'public.create_intake_from_inquiry(uuid,text,text,public.intake_urgency,text[],jsonb,uuid,uuid)',
+    'EXECUTE'
+  ),
+  'authenticated staff may call the controlled structured intake RPC'
+);
+
+select ok(
+  not has_table_privilege('authenticated', 'public.intakes', 'INSERT'),
+  'authenticated clients cannot bypass the RPC with a direct intake insert'
+);
+
+select ok(
+  not has_table_privilege('authenticated', 'public.intake_parties', 'INSERT'),
+  'authenticated clients cannot bypass the RPC with a direct intake-party insert'
 );
 
 set local role service_role;
@@ -409,7 +447,7 @@ select is(
 
 select is(
   (select count(*) from public.inquiries),
-  1::bigint,
+  2::bigint,
   'inquiry RLS blocks cross-firm prospect information'
 );
 
@@ -442,6 +480,237 @@ select is(
   (select count(*) from public.contacts),
   1::bigint,
   'contact RLS blocks cross-firm contacts'
+);
+
+create temporary table intake_conversion_results (
+  attempt integer primary key,
+  result jsonb not null
+) on commit drop;
+
+insert into intake_conversion_results (attempt, result) values
+  (
+    1,
+    public.create_intake_from_inquiry(
+      '30000000-0000-0000-0000-000000000001',
+      'A fictional structured matter summary used only for database testing.',
+      'Synthetic City, Philippines',
+      'time_sensitive',
+      array['Exact fictional event date', 'Complete adverse-party address'],
+      '[
+        {
+          "contact_type": "organization",
+          "display_name": "Synthetic Adverse Organization",
+          "email": null,
+          "phone": null,
+          "alias": "Synthetic Adverse Org",
+          "proposed_role": "adverse_party",
+          "is_adverse": true,
+          "relationship_note": "Fictional organization used only for automated testing."
+        },
+        {
+          "contact_type": "person",
+          "display_name": "Synthetic Related Person",
+          "email": "related.person@example.test",
+          "phone": null,
+          "alias": null,
+          "proposed_role": "related_party",
+          "is_adverse": false,
+          "relationship_note": null
+        }
+      ]'::jsonb,
+      '93000000-0000-4000-8000-000000000001',
+      '94000000-0000-4000-8000-000000000001'
+    )
+  ),
+  (
+    2,
+    public.create_intake_from_inquiry(
+      '30000000-0000-0000-0000-000000000001',
+      'A fictional structured matter summary used only for database testing.',
+      'Synthetic City, Philippines',
+      'time_sensitive',
+      array['Exact fictional event date', 'Complete adverse-party address'],
+      '[]'::jsonb,
+      '93000000-0000-4000-8000-000000000001',
+      '94000000-0000-4000-8000-000000000002'
+    )
+  );
+
+select matches(
+  (select result ->> 'intake_reference' from intake_conversion_results where attempt = 1),
+  '^INT-[0-9A-F]{16}$',
+  'conversion creates a separate random internal intake reference'
+);
+
+select isnt(
+  (select result ->> 'intake_reference' from intake_conversion_results where attempt = 1),
+  (select result ->> 'public_reference' from intake_conversion_results where attempt = 1),
+  'internal intake reference never reuses the public inquiry reference'
+);
+
+select is(
+  (select result ->> 'intake_id' from intake_conversion_results where attempt = 2),
+  (select result ->> 'intake_id' from intake_conversion_results where attempt = 1),
+  'idempotent conversion replay returns the existing intake'
+);
+
+select throws_ok(
+  $$
+    select public.create_intake_from_inquiry(
+      '30000000-0000-0000-0000-000000000003',
+      'A fictional structured matter summary used only for database testing.',
+      'Synthetic City, Philippines',
+      'routine',
+      '{}'::text[],
+      '[]'::jsonb,
+      '93000000-0000-4000-8000-000000000001',
+      '94000000-0000-4000-8000-000000000004'
+    )
+  $$,
+  '22023',
+  'Idempotency key is already bound to another inquiry.',
+  'an idempotency key cannot be replayed against a different inquiry'
+);
+
+select is(
+  (select count(*) from public.intakes where source_inquiry_id = '30000000-0000-0000-0000-000000000001'),
+  1::bigint,
+  'replay does not duplicate the structured intake'
+);
+
+select is(
+  (
+    select contacts.display_name
+    from public.contacts as contacts
+    join public.intakes as intakes on intakes.prospective_client_contact_id = contacts.id
+    where intakes.source_inquiry_id = '30000000-0000-0000-0000-000000000001'
+  ),
+  'Synthetic Prospect One',
+  'conversion creates the prospective-client contact from the immutable inquiry'
+);
+
+select is(
+  (
+    select count(*)
+    from public.intake_parties as parties
+    join public.intakes as intakes on intakes.id = parties.intake_id
+    where intakes.source_inquiry_id = '30000000-0000-0000-0000-000000000001'
+  ),
+  3::bigint,
+  'conversion captures the prospect plus structured additional parties atomically'
+);
+
+select ok(
+  exists (
+    select 1
+    from public.intake_parties as parties
+    join public.contacts as contacts on contacts.id = parties.contact_id
+    where contacts.display_name = 'Synthetic Adverse Organization'
+      and parties.proposed_role = 'adverse_party'
+      and parties.is_adverse
+  ),
+  'structured adverse organization is marked for later conflict search'
+);
+
+select ok(
+  exists (
+    select 1
+    from public.contact_aliases as aliases
+    join public.contacts as contacts on contacts.id = aliases.contact_id
+    where contacts.display_name = 'Synthetic Adverse Organization'
+      and aliases.alias = 'Synthetic Adverse Org'
+  ),
+  'party alias is preserved as conflict-searchable contact data'
+);
+
+select is(
+  (
+    select owner_user_id
+    from public.intakes
+    where source_inquiry_id = '30000000-0000-0000-0000-000000000001'
+  ),
+  '10000000-0000-0000-0000-000000000001'::uuid,
+  'conversion assigns ownership from the authenticated staff identity'
+);
+
+select is(
+  (
+    select missing_information
+    from public.intakes
+    where source_inquiry_id = '30000000-0000-0000-0000-000000000001'
+  ),
+  array['Exact fictional event date', 'Complete adverse-party address']::text[],
+  'missing-information checklist is stored as bounded structured items'
+);
+
+select is(
+  (
+    select status::text
+    from public.inquiries
+    where id = '30000000-0000-0000-0000-000000000001'
+  ),
+  'reviewing',
+  'conversion keeps the inquiry operationally in staff review without changing source fields'
+);
+
+select is(
+  (
+    select metadata ->> 'request_id'
+    from public.audit_events
+    where event_type = 'intake.created'
+      and entity_id = (
+        select id
+        from public.intakes
+        where source_inquiry_id = '30000000-0000-0000-0000-000000000001'
+      )
+  ),
+  '94000000-0000-4000-8000-000000000001',
+  'intake creation audit event carries the server request correlation ID'
+);
+
+select throws_ok(
+  $$
+    select public.create_intake_from_inquiry(
+      '30000000-0000-0000-0000-000000000003',
+      'A fictional rollback summary used only for database transaction testing.',
+      'Synthetic City, Philippines',
+      'routine',
+      '{}'::text[],
+      '[{
+        "contact_type": "person",
+        "display_name": "X",
+        "email": null,
+        "phone": null,
+        "alias": null,
+        "proposed_role": "adverse_party",
+        "is_adverse": true,
+        "relationship_note": null
+      }]'::jsonb,
+      '93000000-0000-4000-8000-000000000003',
+      '94000000-0000-4000-8000-000000000003'
+    )
+  $$,
+  '22023',
+  'Invalid intake party.',
+  'invalid party input aborts the transactional conversion'
+);
+
+select is(
+  (select count(*) from public.intakes where source_inquiry_id = '30000000-0000-0000-0000-000000000003'),
+  0::bigint,
+  'failed conversion leaves no partial intake'
+);
+
+select is(
+  (select count(*) from public.contacts where display_name = 'Synthetic Invalid Prospect'),
+  0::bigint,
+  'failed conversion rolls back the prospect contact created earlier in the transaction'
+);
+
+select is(
+  (select count(*) from public.intake_conversions where inquiry_id = '30000000-0000-0000-0000-000000000003'),
+  0::bigint,
+  'failed conversion leaves no idempotency record'
 );
 
 select is(
@@ -487,6 +756,12 @@ select is(
   (select count(*) from public.matters),
   1::bigint,
   'partner sees matters only inside their own firm'
+);
+
+select is(
+  (select count(*) from public.intakes),
+  0::bigint,
+  'partner cannot read structured intakes from another firm'
 );
 
 select * from finish();

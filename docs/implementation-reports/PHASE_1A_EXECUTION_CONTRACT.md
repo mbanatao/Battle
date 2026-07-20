@@ -39,6 +39,20 @@ Phase 1A is also the first adoption proof for the old-school office. It must wor
 - Printed one-page guides for the secretary, Dan and Atty. Batalla portions of the journey.
 - Observed synthetic-data usability session and paper/digital reconciliation checklist before internal cutover.
 
+## Current implementation coverage
+
+The merged foundation and current structured-intake slice now provide:
+
+- public inquiry capture with a random public reference, consent-version record, immutable source fields, idempotency, request correlation, private database throttling and a silent honeypot;
+- distinct Atty. Batalla, Dan and secretary workspace presentations, with Dan treated as a trusted associate rather than the secretary and with presentation separated from authorization;
+- protected inquiry queue/detail and a three-step secretary-compatible conversion form;
+- a separate random internal intake reference that is explicitly not a matter number;
+- transactional/idempotent creation of the prospect contact, intake, prospect/additional parties, organizations, aliases, relationship notes, missing-information list and current staff owner;
+- protected, paginated intake list and intake detail with linked public identity and next-step guardrails; and
+- request-correlated audit insertion, RLS, direct-insert denial and safe server-action errors.
+
+This is a bounded portion of EPIC-011, not Phase 1A completion. Duplicate/existing-contact linking, formal referral attribution, triage/status actions, conflict search, Dan's separately attributed recommendation, lawyer decision, scheduling gates, printing, one-page guides, observed usability and paper/digital reconciliation remain required.
+
 ## Required Phase 1A packet identity
 
 Every generated packet must show:

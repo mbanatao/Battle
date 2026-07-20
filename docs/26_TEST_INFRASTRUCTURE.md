@@ -25,9 +25,12 @@ npm run check:local
 - `tests/unit/public-forms.test.ts` — Zod validation and normalization.
 - `tests/unit/public-submission.test.ts` — source-header selection, HMAC rate key behavior and secret-strength failure.
 - `tests/components/InquiryForm.test.tsx` — browser-facing inquiry form submission and non-engagement acknowledgment.
+- `tests/unit/intake-validation.test.ts` — strict structured-intake validation, normalization and bounded party/missing-information payloads.
+- `tests/components/IntakeConversionForm.test.tsx` — guided party capture, hidden transactional payload and success handoff.
+- `tests/integration/intake-conversion-action.test.ts` — server-derived identity/authorization, RPC contract, safe errors and idempotent replay result.
 - `tests/integration/public-inquiry-route.test.ts` — server route validation, idempotency, public references, throttling, honeypot handling, service-only RPC contract and safe public errors.
 - `tests/e2e/public-site.spec.ts` — public-site smoke path and engagement disclaimer.
-- `supabase/tests/001_rls_isolation.test.sql` — firm/matter isolation plus inquiry RPC privilege, immutable-source, idempotency, consent-version, request-correlation and database-rate-limit assertions using pgtap.
+- `supabase/tests/001_rls_isolation.test.sql` — 47 firm/matter/inquiry/intake assertions, including RPC privilege, direct-insert denial, immutable source/linkage, rate limiting, transaction rollback, idempotency key binding/replay, structured party/alias capture, owner derivation, request correlation and cross-firm intake isolation.
 
 ## RLS mutation protection
 

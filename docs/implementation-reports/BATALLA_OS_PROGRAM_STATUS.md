@@ -19,7 +19,8 @@ All delivery must preserve the 23 modules, Case Management Core, physical-folder
 - EPIC-001 quality, browser, migration, and RLS gates: externally verified green.
 - EPIC-002 membership hardening: draft implementation slice only; not the whole product and not complete.
 - EPIC-004 paper-first adoption: slice 1 now implements server-controlled distinct Atty. Batalla, Dan and secretary role homes with persona-separation and non-escalation tests. Printing, scanning, folders, recommendation/referral workflows, training and observed usability evidence remain incomplete.
-- Phase 1A public inquiry controls: the current implementation slice adds a random caller-facing reference, idempotent retries, consent-version capture, immutable original submissions, request correlation and a private database-backed rate limit. The separate internal intake reference begins with the later intake-conversion slice.
+- Phase 1A public inquiry controls: the merged implementation adds a random caller-facing reference, idempotent retries, consent-version capture, immutable original submissions, request correlation and a private database-backed rate limit.
+- Phase 1A structured-intake conversion: the current bounded slice adds protected inquiry review, a separate random internal intake reference, transactional/idempotent conversion, prospect/additional-party/organization/alias capture, current staff ownership, missing information and intake list/detail screens. It does not create a matter number or complete EPIC-011.
 - Phase 1A inquiry → conflict review → consultation workflow: still incomplete in the repository and must be implemented as the first usable legal-office vertical slice.
 
 ## Execution correction
@@ -27,10 +28,10 @@ All delivery must preserve the 23 modules, Case Management Core, physical-folder
 The next functional priority is the Phase 1A workflow:
 
 1. Public inquiry with privacy and engagement disclaimer.
-2. Random public reference is implemented; the separate internal intake/matter reference remains part of intake conversion.
+2. Random public and separate internal intake references are implemented; the internal reference is not a matter number, and matter numbering remains a later approved gate.
 3. Database-backed throttling and the silent honeypot are implemented for inquiries; deployment secrets and CI/database verification remain release gates.
-4. Staff intake detail and ownership.
-5. Prospective-client, adverse-party, organization, alias and relationship capture.
+4. Staff inquiry detail, guided conversion, intake list/detail and current ownership are implemented.
+5. Prospective-client, adverse-party, organization, alias and bounded relationship-note capture are implemented; duplicate/existing-contact linking and formal relationship records remain.
 6. Referral channel and authorized referrer/introducer attribution with provenance.
 7. Secretary Quick Desk for the separate older, non-technology-oriented secretary.
 8. Dan's Desk for a highly trusted and influential associate, including assigned reviews, attributed recommendations and permission-scoped relationship/referral follow-up—not clerical intake duties.

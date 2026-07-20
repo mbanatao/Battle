@@ -51,6 +51,7 @@ EPIC-004 may proceed in parallel with EPIC-002 and EPIC-003 after EPIC-001, but 
 ### EPIC-011 Structured intake
 
 - Inquiry conversion, intake detail, parties, urgency, missing information, referral attribution and ownership through the secretary-assisted workflow.
+- Current bounded slice implements protected inquiry review, transactional/idempotent conversion, a separate random internal intake reference, prospect/additional-party/organization/alias capture, missing information, current ownership and intake list/detail screens. Duplicate/existing-contact linking, formal referral attribution, triage/status actions, printable intake packet, browser/observed-usability evidence and the rest of the epic remain incomplete.
 
 ### EPIC-012 Conflict checking
 

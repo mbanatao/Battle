@@ -24,13 +24,14 @@ All 23 modules, the Case Management Core, physical/digital folder synchronizatio
 - Firm tenancy and membership roles.
 - Public inquiry and consultation request submission, including a random caller-facing inquiry reference, retry-safe idempotency, review-draft consent version, immutable original inquiry fields and request-correlated audit insertion.
 - Service-only inquiry mutation with a private database-backed five-per-15-minute source bucket keyed by a server-side HMAC; raw client addresses are not stored and the honeypot remains silent.
+- Bounded Phase 1A structured-intake conversion: protected inquiry detail, separate random internal intake reference, transactional/idempotent prospect and party/organization/alias capture, current staff ownership, missing-information capture, request-correlated audit, and protected intake list/detail screens.
 - Basic inquiry and consultation queues.
 - Basic CMS table and list screen.
 - Initial contact, matter, matter-member, party, task, document, document-version and audit schemas.
 - Initial RLS and private matter-document storage policies.
 - Explicit Data API grants constrained by RLS.
 - Vitest and React Testing Library configuration.
-- Unit validation tests, inquiry component test and public inquiry server-route integration tests.
+- Unit validation tests, inquiry/intake component tests and public-inquiry/structured-intake server integration tests.
 - Playwright public-site smoke test and configuration.
 - Supabase local configuration and pgtap firm/matter isolation tests.
 - GitHub CI jobs for lint, strict TypeScript, unit tests, production build, local Supabase/RLS tests and Playwright.
@@ -49,6 +50,8 @@ Externally verified in GitHub CI:
 - PostgreSQL pgtap/RLS suite.
 - Playwright public smoke test.
 
+The current structured-intake branch also passes local ESLint, strict TypeScript, all 34 Vitest unit/component/integration tests and the production build. Its 47-assertion Supabase/pgtap suite and Playwright gate still require GitHub CI because this workspace has no Docker or browser binary.
+
 ## Immediate functional priority: Phase 1A
 
 The repository must next deliver this full workflow:
@@ -57,10 +60,9 @@ The repository must next deliver this full workflow:
 
 Required missing parts include:
 
-- creation of the separate internal intake/matter reference and its link to the implemented random public inquiry reference;
-- detailed intake screen and ownership;
-- adverse-party, organization, alias and relationship capture;
-- referral channel and authorized referrer/introducer attribution with provenance;
+- duplicate indication and safe existing-contact linking before creating a new prospect/party contact;
+- structured deadline capture, formal relationship records and referral channel/referrer/introducer attribution with provenance;
+- staff actions for the enforced intake triage, missing-information and ready-for-conflict-check transitions;
 - conflict candidate search and visible match reasons;
 - Data-backed Dan recommendations, permission-scoped relationships/referrals, hearings, knowledge and printing behind the new distinct Dan's Desk;
 - visibly attributed Dan recommendation with revision/status history, separate from final lawyer decision;
@@ -87,14 +89,14 @@ EPIC-002 membership hardening exists as a draft branch and remains incomplete. I
 - Security: policy and test foundation; no complete user, MFA, device, session, export or incident UI.
 - Executive Command Center: role-specific home and RLS-filtered attention counts are implemented; the final conflict-decision queue, hearing preparation, print packet and monthly report remain unimplemented.
 - Dan's Desk: role-specific presentation, assigned-case/work counts and persona-separated navigation are implemented; recommendation records, permission-scoped relationship/referral follow-up, knowledge, hearing and print workflows remain unimplemented.
-- Secretary Quick Desk: the separate guided home and intake/appointment entry points are implemented; scanning, call log, packet printing and physical-folder finding remain unimplemented.
+- Secretary Quick Desk: the separate guided home, inquiry-to-intake conversion and appointment entry points are implemented; scanning, call log, packet printing, physical-folder finding and observed secretary usability remain unimplemented.
 - Paper-first adoption: EPIC-004 slice 1 is implemented locally; printing, scanning, physical-folder tracking, one-page guides, observed staff pilot and paper/digital reconciliation remain unimplemented.
 
 ## Not implemented yet
 
 - Complete auth invitation, activation, MFA enforcement, suspension, offboarding and immediate session revocation.
 - Complete cross-module audit/request-correlation service and audit viewer beyond the inquiry insertion correlation now implemented.
-- Complete structured intake and conflict checking.
+- Remaining structured-intake work (duplicate/contact linking, referral provenance, triage actions and printing) and complete conflict checking.
 - Matter workspace and matter-level team administration.
 - Physical folder QR/location/movement tracking.
 - Hearings, events, deadlines, reminders and office calendar.

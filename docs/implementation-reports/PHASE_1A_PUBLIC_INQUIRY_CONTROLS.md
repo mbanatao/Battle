@@ -4,7 +4,7 @@
 
 This focused Phase 1A slice implements roadmap items 2–3 at the public-inquiry boundary. It covers `PUB-003`, `PUB-004`, `PUB-005`, `SEC-002`, `SEC-003`, `SEC-005`, `SEC-009` and WF-01 steps 1–2.
 
-It does not complete EPIC-011, the full Phase 1A workflow or BatallaOS. Staff intake conversion, the separate internal intake/matter reference, party capture, conflict review, Dan's separately attributed recommendation, the lawyer's final decision, scheduling gates and printable packets remain later slices.
+It does not complete EPIC-011, the full Phase 1A workflow or BatallaOS. This slice itself stops at the immutable public-inquiry boundary. The follow-on structured-intake slice now supplies the separate internal intake reference and party capture; conflict review, Dan's separately attributed recommendation, the lawyer's final decision, scheduling gates and printable packets remain later slices.
 
 ## Implemented behavior
 
@@ -61,6 +61,6 @@ Rollback must treat the application and migration as a pair. Before any live inq
 ## Remaining gates and risks
 
 - Final privacy, disclaimer, intake consent and conflict language remain subject to `OPEN-006`; the current consent identifier is explicitly a review draft.
-- The internal office intake/matter reference does not yet exist and must be generated during structured intake conversion, then linked to this public reference.
+- The follow-on structured-intake slice now generates a separate internal intake reference linked to this public reference. Matter numbering remains a distinct unresolved gate and is never inferred from either value.
 - Threshold configuration is currently the documented engineering default of five attempts per 15 minutes. Operational monitoring must validate it before public launch.
 - Deployment secrets, GitHub database CI, browser verification and the broader Phase 1A workflow remain required.

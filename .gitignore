@@ -8,6 +8,9 @@ node_modules/
 .next/
 dist/
 build/
+*.tsbuildinfo
+playwright-report/
+test-results/
 
 # Secrets
 .env

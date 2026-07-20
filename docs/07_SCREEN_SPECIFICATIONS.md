@@ -78,7 +78,15 @@ Tabs: inquiries, consultation requests, portal requests and unassigned communica
 
 ### Intake list and detail
 
-List filters: status, owner, urgency, date and source. Detail includes original submission, structured parties, missing information, conflict status, referral channel, authorized referrer/introducer attribution, notes and next action. Conversion button appears only when gates pass.
+Implemented bounded slice:
+
+- The inquiry queue links each random public reference and subject to a protected inquiry detail.
+- Inquiry detail displays the immutable original submission and consent record, clearly separates the public and internal identities, and shows either the linked intake or a three-step structured conversion form.
+- The conversion form captures office summary, jurisdiction, urgency, additional people/organizations, aliases, contact details, proposed roles, potential adversity, relationship notes and one-item-per-line missing information. The signed-in authorized staff member becomes the owner; no title, personalization or relationship is accepted as an authorization input.
+- The intake list is paginated at 50 records and shows reference, prospect, urgency, status, owner and creation time.
+- Intake detail shows the prospect, source inquiry, summary, ownership, additional parties, aliases/contact details, missing information and the next controlled step. It explicitly states that the record is not a matter number, conflict clearance or engagement approval.
+
+Remaining EPIC-011 work includes duplicate detection and existing-contact linking, referral channel and authorized referrer/introducer provenance, editable triage/status actions, filters by status/owner/urgency/date/source and the printable intake checklist/packet. Conflict status and decision surfaces belong to EPIC-012.
 
 ### Conflict review
 

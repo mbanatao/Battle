@@ -217,6 +217,14 @@ const standardActions: WorkspaceAction[] = [
     availability: 'available',
   },
   {
+    key: 'intakes',
+    label: 'Intakes',
+    description: 'Open structured prospective-client records and see who owns the next step.',
+    icon: 'new_client',
+    href: '/dashboard/intakes',
+    availability: 'available',
+  },
+  {
     key: 'consultations',
     label: 'Consultations',
     description: 'Review consultation requests and their present status.',

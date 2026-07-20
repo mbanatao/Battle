@@ -47,13 +47,63 @@ export interface FirmContext {
 export interface InquiryRow {
   id: string;
   firm_id: string;
+  public_reference: string;
   full_name: string;
   email: string;
   phone: string | null;
   preferred_contact: 'email' | 'phone';
   subject: string;
   message: string;
+  consent_version: string;
   status: 'new' | 'reviewing' | 'conflict_check' | 'accepted' | 'declined' | 'closed';
+  created_at: string;
+}
+
+export type IntakeStatus =
+  | 'new'
+  | 'triage'
+  | 'awaiting_information'
+  | 'ready_for_conflict_check'
+  | 'conflict_review'
+  | 'cleared'
+  | 'conditional'
+  | 'conflicted'
+  | 'deferred'
+  | 'engagement_pending'
+  | 'approved'
+  | 'converted'
+  | 'declined'
+  | 'closed';
+
+export type IntakeUrgency = 'routine' | 'time_sensitive' | 'urgent';
+
+export interface IntakeRow {
+  id: string;
+  firm_id: string;
+  source_inquiry_id: string;
+  intake_reference: string;
+  prospective_client_contact_id: string;
+  summary: string;
+  jurisdiction: string;
+  urgency: IntakeUrgency;
+  status: IntakeStatus;
+  owner_user_id: string;
+  owner_display_name: string;
+  missing_information: string[];
+  source_channel: 'public_inquiry';
+  row_version: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface IntakePartyRow {
+  id: string;
+  firm_id: string;
+  intake_id: string;
+  contact_id: string;
+  proposed_role: string;
+  is_adverse: boolean;
+  relationship_note: string | null;
   created_at: string;
 }
 

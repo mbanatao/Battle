@@ -38,6 +38,9 @@ archived_at timestamptz null
 - `tasks`
 - `documents`
 - `document_versions`
+- `intakes`
+- `intake_parties`
+- `intake_conversions`
 
 These tables must be migrated additively toward the target model; do not rewrite production migration history.
 
@@ -109,11 +112,17 @@ Firm, route, server-generated source HMAC, fixed-window start, capped request co
 
 ### `intakes`
 
-Source inquiry, prospective client contact, summary, urgency, jurisdiction, status, owner, referral channel and decision timestamps. Named referrers or introducers link through `referral_attributions` rather than unstructured public notes.
+Implemented by `20260720110542_phase1a_structured_intake.sql` as the one-to-one structured record created from an immutable public inquiry. It stores a random `INT-` plus 16-hex internal intake reference, prospective-client contact, summary, urgency, jurisdiction, status, current owner, missing-information items, source channel, creation request ID and row version. The internal intake reference is neither the public inquiry reference nor a matter number. A same-firm active intake-team membership is required for the owner, and conversion identity fields are immutable.
+
+The current source channel is deliberately limited to `public_inquiry`. Named referrers, introducers, provenance and follow-up must later link through `referral_attributions` rather than being inferred from a personalized workspace, influence or unstructured public notes.
 
 ### `intake_parties`
 
-Contact, proposed role, adverse flag and relationship note.
+Implemented as same-firm links between an intake and contacts, with proposed role, potential-adversity flag and bounded relationship note. Conversion always creates the prospective-client party and may atomically add people or organizations. Captured aliases remain normalized in `contact_aliases` for later conflict search.
+
+### `intake_conversions`
+
+Implemented as the immutable inquiry-to-intake transaction record. It binds firm, inquiry, intake, caller-generated idempotency key, server-generated request ID and actor. A key cannot be replayed for another inquiry; a retry for the same inquiry returns the existing intake. Matter opening is a separate future transaction and must not repurpose this record or treat the intake reference as a matter number.
 
 ### `conflict_checks`
 
@@ -138,10 +147,6 @@ Append-only overall decision version, disposition, conditions/waiver reference, 
 ### `engagements`
 
 Engagement type, scope, terms version, signature state, approved by and effective dates.
-
-### `intake_conversions`
-
-Idempotency key and linked created matter.
 
 ## Matters
 
