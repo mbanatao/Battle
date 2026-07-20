@@ -13,7 +13,7 @@ const CreateFolderSchema = z.object({
 export async function createFolder(data: z.infer<typeof CreateFolderSchema>) {
   try {
     const { matterId, name, parentId } = CreateFolderSchema.parse(data);
-    const supabase = createClient();
+    const supabase = await createClient();
     
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { ok: false, message: 'Not authenticated' };
