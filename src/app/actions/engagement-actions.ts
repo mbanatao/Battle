@@ -13,7 +13,7 @@ const CreateEngagementSchema = z.object({
 export async function createEngagement(data: z.infer<typeof CreateEngagementSchema>) {
   try {
     const { intakeId, engagementType, scopeOfWork } = CreateEngagementSchema.parse(data);
-    const supabase = createClient();
+    const supabase = await createClient();
     
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { ok: false, message: 'Not authenticated' };
@@ -56,7 +56,7 @@ const ConvertIntakeSchema = z.object({
 export async function convertIntakeToMatter(data: z.infer<typeof ConvertIntakeSchema>) {
   try {
     const { intakeId, matterNumber, title, responsibleLawyerId, clientContactId } = ConvertIntakeSchema.parse(data);
-    const supabase = createClient();
+    const supabase = await createClient();
     
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { ok: false, message: 'Not authenticated' };
