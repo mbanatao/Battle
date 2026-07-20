@@ -653,8 +653,8 @@ select is(
   'conversion keeps the inquiry operationally in staff review without changing source fields'
 );
 
--- Audit rows are admin-only through RLS, so inspect the internal event as the test service role.
-set local role service_role;
+-- Audit rows are admin-only through RLS, so inspect the internal event as the test database owner.
+reset role;
 
 select is(
   (
