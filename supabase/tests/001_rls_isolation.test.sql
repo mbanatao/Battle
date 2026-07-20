@@ -653,6 +653,9 @@ select is(
   'conversion keeps the inquiry operationally in staff review without changing source fields'
 );
 
+-- Audit rows are admin-only through RLS, so inspect the internal event as the test service role.
+set local role service_role;
+
 select is(
   (
     select metadata ->> 'request_id'
@@ -667,6 +670,8 @@ select is(
   '94000000-0000-4000-8000-000000000001',
   'intake creation audit event carries the server request correlation ID'
 );
+
+set local role authenticated;
 
 select throws_ok(
   $$
