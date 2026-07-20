@@ -15,7 +15,7 @@ const RequestSignatureSchema = z.object({
 export async function requestSignature(data: z.infer<typeof RequestSignatureSchema>) {
   try {
     const { matterId, documentVersionId, signerName, signerEmail } = RequestSignatureSchema.parse(data);
-    const supabase = createClient();
+    const supabase = await createClient();
     
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { ok: false, message: 'Not authenticated' };
