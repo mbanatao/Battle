@@ -164,6 +164,8 @@ Updates to matters, tasks, documents, billing configuration and other mutable re
 
 Public submissions, intake conversion, uploads, invoice issuance, payments and notification dispatch use caller-generated idempotency keys stored with result references.
 
+For public inquiries, the Next.js route validates the UUID `Idempotency-Key`, derives a source HMAC with a server-only secret, generates a request ID and calls the service-role-only `submit_public_inquiry` function. A first acceptance returns HTTP `201` with the random public reference; a replay returns HTTP `200` with the same reference; a database limit returns HTTP `429` with `Retry-After`. All responses are `no-store`, and public errors never expose database details or the source signal.
+
 ## Audit event naming
 
 Use stable dotted names:

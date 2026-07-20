@@ -62,6 +62,7 @@ Classification affects access, search, sharing, logging, exports and retention.
 - Strict server-side validation.
 - CSRF-safe mutation patterns and same-site cookies.
 - Rate limits by route, identity and risk signal.
+- Public inquiry throttling uses a trusted server route, a server-secret HMAC of the forwarded source address and an atomic private database counter. Raw source addresses are not persisted, and the mutation function is not executable by anonymous/authenticated Data API roles.
 - Security headers: CSP, HSTS, frame restrictions, MIME sniffing protection and referrer policy.
 - No unsafe HTML rendering without sanitization.
 - File preview sandboxing.

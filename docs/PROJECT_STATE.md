@@ -22,7 +22,8 @@ All 23 modules, the Case Management Core, physical/digital folder synchronizatio
 - Next.js public website shell and protected dashboard shell.
 - Supabase SSR authentication foundation.
 - Firm tenancy and membership roles.
-- Public inquiry and consultation request submission.
+- Public inquiry and consultation request submission, including a random caller-facing inquiry reference, retry-safe idempotency, review-draft consent version, immutable original inquiry fields and request-correlated audit insertion.
+- Service-only inquiry mutation with a private database-backed five-per-15-minute source bucket keyed by a server-side HMAC; raw client addresses are not stored and the honeypot remains silent.
 - Basic inquiry and consultation queues.
 - Basic CMS table and list screen.
 - Initial contact, matter, matter-member, party, task, document, document-version and audit schemas.
@@ -56,8 +57,7 @@ The repository must next deliver this full workflow:
 
 Required missing parts include:
 
-- separate public and internal references;
-- database-backed rate limiting;
+- creation of the separate internal intake/matter reference and its link to the implemented random public inquiry reference;
 - detailed intake screen and ownership;
 - adverse-party, organization, alias and relationship capture;
 - referral channel and authorized referrer/introducer attribution with provenance;
@@ -93,7 +93,7 @@ EPIC-002 membership hardening exists as a draft branch and remains incomplete. I
 ## Not implemented yet
 
 - Complete auth invitation, activation, MFA enforcement, suspension, offboarding and immediate session revocation.
-- Stable audit/request-correlation service and audit viewer.
+- Complete cross-module audit/request-correlation service and audit viewer beyond the inquiry insertion correlation now implemented.
 - Complete structured intake and conflict checking.
 - Matter workspace and matter-level team administration.
 - Physical folder QR/location/movement tracking.

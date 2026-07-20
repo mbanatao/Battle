@@ -19,6 +19,7 @@ All delivery must preserve the 23 modules, Case Management Core, physical-folder
 - EPIC-001 quality, browser, migration, and RLS gates: externally verified green.
 - EPIC-002 membership hardening: draft implementation slice only; not the whole product and not complete.
 - EPIC-004 paper-first adoption: slice 1 now implements server-controlled distinct Atty. Batalla, Dan and secretary role homes with persona-separation and non-escalation tests. Printing, scanning, folders, recommendation/referral workflows, training and observed usability evidence remain incomplete.
+- Phase 1A public inquiry controls: the current implementation slice adds a random caller-facing reference, idempotent retries, consent-version capture, immutable original submissions, request correlation and a private database-backed rate limit. The separate internal intake reference begins with the later intake-conversion slice.
 - Phase 1A inquiry → conflict review → consultation workflow: still incomplete in the repository and must be implemented as the first usable legal-office vertical slice.
 
 ## Execution correction
@@ -26,8 +27,8 @@ All delivery must preserve the 23 modules, Case Management Core, physical-folder
 The next functional priority is the Phase 1A workflow:
 
 1. Public inquiry with privacy and engagement disclaimer.
-2. Separate public and internal references.
-3. Rate limiting and abuse controls.
+2. Random public reference is implemented; the separate internal intake/matter reference remains part of intake conversion.
+3. Database-backed throttling and the silent honeypot are implemented for inquiries; deployment secrets and CI/database verification remain release gates.
 4. Staff intake detail and ownership.
 5. Prospective-client, adverse-party, organization, alias and relationship capture.
 6. Referral channel and authorized referrer/introducer attribution with provenance.

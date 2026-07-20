@@ -4,7 +4,7 @@ This is the minimum mapping. Each epic expands it with concrete test IDs.
 
 | Module | Requirements | Primary screens | Core tables | Mandatory tests | Epic |
 |---|---|---|---|---|---|
-| Public/CMS | PUB-001..008, PAP-009..010 | Public pages, content admin | site_content, privacy_consents, content_versions | form abuse, draft leakage, approval, phone-button/mobile check | 060 / existing foundation |
+| Public/CMS | PUB-001..008, PAP-009..010 | Public pages, inquiry reference acknowledgment, content admin | inquiries, private public-submission rate limits, site_content, privacy_consents, content_versions | `public-submission.test.ts`, `public-inquiry-route.test.ts`, `InquiryForm.test.tsx`, `001_rls_isolation.test.sql`; form abuse, idempotency, consent version, immutable source, draft leakage, approval, phone-button/mobile check | 060 / 011 foundation |
 | Identity | IAM-001..008 | Login, users, security | memberships, membership_security, grants | cross-role, AAL2, revoke | 002 |
 | Intake | INT-001..002,007..008 | Inbox, intake detail | inquiries, intakes, intake_parties | conversion idempotency, permissions | 011 |
 | Conflict | INT-003..006 | Conflict review | conflict_* | candidate search, decision gates | 012 |

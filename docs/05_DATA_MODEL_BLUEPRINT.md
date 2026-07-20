@@ -99,6 +99,14 @@ Winning contact, merged contact, reviewer and mapping. References remain traceab
 
 ## Intake and conflicts
 
+### Extend `inquiries`
+
+Store a random non-sequential public reference, exact consent version/timestamp, caller-generated idempotency key and server-generated request correlation ID. The original public identity/contact/message/consent/reference fields are immutable; status and assignment remain separately controlled operational fields. The public reference is never reused as the later internal intake or matter number.
+
+### `private.public_submission_rate_limits`
+
+Firm, route, server-generated source HMAC, fixed-window start, capped request count and update time. The private table has RLS enabled, is unavailable to public/authenticated Data API callers and stores no raw client address.
+
 ### `intakes`
 
 Source inquiry, prospective client contact, summary, urgency, jurisdiction, status, owner, referral channel and decision timestamps. Named referrers or introducers link through `referral_attributions` rather than unstructured public notes.
