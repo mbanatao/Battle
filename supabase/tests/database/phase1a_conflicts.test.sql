@@ -1,6 +1,6 @@
 begin;
 
-select plan(20);
+select plan(19);
 
 -- Schema tests
 select has_table('public', 'conflict_checks', 'Table conflict_checks exists');
@@ -79,7 +79,7 @@ select lives_ok(
 
 -- Test Associate Conflict Decisions RLS (Should Fail)
 select throws_ok(
-  $$ insert into public.conflict_decisions (firm_id, intake_id, check_id, disposition, lawyer_id) 
+  $$ insert into public.conflict_decisions (firm_id, intake_id, check_id, disposition, lawyer_id)
      select '00000000-0000-0000-0000-000000000001', '50000000-0000-0000-0000-000000000005', id, 'clear', '20000000-0000-0000-0000-000000000002' from public.conflict_checks $$,
   '42501',
   'new row violates row-level security policy for table "conflict_decisions"',
@@ -98,7 +98,7 @@ select throws_ok(
 -- Test Managing Partner Conflict Decisions RLS (Should Succeed)
 select set_config('request.jwt.claims', '{"sub": "10000000-0000-0000-0000-000000000001"}', true);
 select lives_ok(
-  $$ insert into public.conflict_decisions (firm_id, intake_id, check_id, disposition, lawyer_id) 
+  $$ insert into public.conflict_decisions (firm_id, intake_id, check_id, disposition, lawyer_id)
      select '00000000-0000-0000-0000-000000000001', '50000000-0000-0000-0000-000000000005', id, 'clear', '10000000-0000-0000-0000-000000000001' from public.conflict_checks $$,
   'Managing Partner can create final decision'
 );
