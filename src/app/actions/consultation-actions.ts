@@ -1,22 +1,22 @@
 'use server';
 
-import { createClient } from '@/lib/supabase/server';
-import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
+import { z } from 'zod';
+import { createClient } from '@/lib/supabase/server';
 
 const ScheduleConsultationSchema = z.object({
   intakeId: z.string().uuid(),
   lawyerId: z.string().uuid(),
   scheduledStart: z.string().datetime(),
   durationMinutes: z.number().min(15).max(480),
-  location: z.string().min(2)
+  location: z.string().min(2),
 });
 
 export async function scheduleConsultation(data: z.infer<typeof ScheduleConsultationSchema>) {
   try {
     const { intakeId, lawyerId, scheduledStart, durationMinutes, location } = ScheduleConsultationSchema.parse(data);
     const supabase = await createClient();
-    
+
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { ok: false, message: 'Not authenticated' };
 
@@ -49,7 +49,7 @@ export async function scheduleConsultation(data: z.infer<typeof ScheduleConsulta
         scheduled_start: scheduledStart,
         duration_minutes: durationMinutes,
         assigned_lawyer_id: lawyerId,
-        location
+        location,
       });
 
     if (consultError) {
@@ -59,15 +59,23 @@ export async function scheduleConsultation(data: z.infer<typeof ScheduleConsulta
       throw consultError;
     }
 
-    await supabase
+    const { error: intakeError } = await supabase
       .from('intakes')
       .update({ status: 'consultation_scheduled' })
-      .eq('id', intakeId);
+      .eq('id', intakeId)
+      .eq('firm_id', membership.firm_id);
+
+    if (intakeError) throw intakeError;
 
     revalidatePath(`/dashboard/intakes/${intakeId}/schedule`);
-    revalidatePath(`/dashboard`);
+    revalidatePath('/dashboard');
     return { ok: true };
-  } catch (err: any) {
-    return { ok: false, message: err.message || 'Failed to schedule consultation' };
+  } catch (error: unknown) {
+    return {
+      ok: false,
+      message: error instanceof Error && error.message
+        ? error.message
+        : 'Failed to schedule consultation',
+    };
   }
 }
