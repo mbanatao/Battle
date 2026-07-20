@@ -1,7 +1,7 @@
-import { notFound, redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
+import { PageHeader } from '@/components/dashboard/PageHeader';
 import { requireFirmContext } from '@/lib/auth/current-firm';
 import { createClient } from '@/lib/supabase/server';
-import { PageHeader } from '@/components/dashboard/PageHeader';
 import { ScheduleConsultationForm } from './ScheduleConsultationForm';
 
 export default async function ScheduleConsultationPage({ params }: { params: { id: string } }) {
@@ -17,7 +17,6 @@ export default async function ScheduleConsultationPage({ params }: { params: { i
 
   if (!intake) notFound();
 
-  // If conflict check isn't cleared, block access
   if (intake.status === 'pending' || intake.status === 'conflict_review') {
     return (
       <div className="space-y-6">
@@ -35,7 +34,6 @@ export default async function ScheduleConsultationPage({ params }: { params: { i
     );
   }
 
-  // Get available lawyers
   const { data: lawyers } = await supabase
     .from('firm_memberships')
     .select('user_id, profiles(display_name)')
