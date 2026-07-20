@@ -15,7 +15,7 @@ const ScheduleConsultationSchema = z.object({
 export async function scheduleConsultation(data: z.infer<typeof ScheduleConsultationSchema>) {
   try {
     const { intakeId, lawyerId, scheduledStart, durationMinutes, location } = ScheduleConsultationSchema.parse(data);
-    const supabase = createClient();
+    const supabase = await createClient();
     
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { ok: false, message: 'Not authenticated' };
@@ -29,7 +29,6 @@ export async function scheduleConsultation(data: z.infer<typeof ScheduleConsulta
 
     if (!membership) return { ok: false, message: 'No firm membership' };
 
-    // Verify intake status is cleared
     const { data: intake } = await supabase
       .from('intakes')
       .select('status')
@@ -42,7 +41,6 @@ export async function scheduleConsultation(data: z.infer<typeof ScheduleConsulta
       return { ok: false, message: 'Consultation blocked: Conflict check has not been cleared for this intake.' };
     }
 
-    // Insert consultation (trigger handles double-booking)
     const { error: consultError } = await supabase
       .from('consultations')
       .insert({
@@ -61,7 +59,6 @@ export async function scheduleConsultation(data: z.infer<typeof ScheduleConsulta
       throw consultError;
     }
 
-    // Update intake status to consultation_scheduled
     await supabase
       .from('intakes')
       .update({ status: 'consultation_scheduled' })
