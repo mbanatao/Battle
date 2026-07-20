@@ -3,49 +3,69 @@
 import { useState, useTransition } from 'react';
 import { updateTaskWithConcurrency } from '@/app/actions/task-actions';
 
-export function TaskCard({ task, staffList, matterId }: { task: any, staffList: any[], matterId: string }) {
-  const [isPending, startTransition] = useTransition();
-  const [status, setStatus] = useState(task.status);
+type TaskStatus = 'open' | 'in_progress' | 'in_review' | 'completed' | 'cancelled';
+type TaskPriority = 'low' | 'normal' | 'high' | 'urgent';
+type StaffOption = { id: string; name: string };
 
-  const handleStatusChange = (newStatus: string) => {
+type Task = {
+  id: string;
+  title: string;
+  description: string | null;
+  status: TaskStatus;
+  priority: TaskPriority;
+  assigned_to: string | null;
+  due_at: string | null;
+  row_version: number;
+  assignee: { display_name: string | null } | null;
+};
+
+export function TaskCard({ task, staffList, matterId }: { task: Task; staffList: StaffOption[]; matterId: string }) {
+  const [isPending, startTransition] = useTransition();
+  const [status, setStatus] = useState<TaskStatus>(task.status);
+
+  const handleStatusChange = (newStatus: TaskStatus) => {
     setStatus(newStatus);
     startTransition(async () => {
-      const res = await updateTaskWithConcurrency({
+      const result = await updateTaskWithConcurrency({
         taskId: task.id,
         matterId,
         expectedVersion: task.row_version,
         title: task.title,
-        description: task.description,
-        status: newStatus as any,
+        description: task.description || undefined,
+        status: newStatus,
         priority: task.priority,
         assignedTo: task.assigned_to,
-        dueAt: task.due_at
+        dueAt: task.due_at,
       });
-      if (!res.ok) {
-        alert(res.message);
-        setStatus(task.status); // revert on UI
+      if (!result.ok) {
+        alert(result.message);
+        setStatus(task.status);
       }
     });
   };
 
+  const assigneeName = task.assignee?.display_name
+    || staffList.find((staff) => staff.id === task.assigned_to)?.name
+    || 'Unassigned';
+
   return (
-    <article className={`rounded-lg border bg-card p-4 shadow-sm ${status === 'completed' ? 'opacity-60 grayscale bg-muted/50' : 'border-border'}`}>
-      <div className="flex justify-between items-start mb-2">
+    <article className={`rounded-lg border bg-card p-4 shadow-sm ${status === 'completed' ? 'bg-muted/50 opacity-60 grayscale' : 'border-border'}`}>
+      <div className="mb-2 flex items-start justify-between">
         <div>
-          <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${
+          <span className={`rounded px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
             task.priority === 'urgent' ? 'bg-red-100 text-red-800' :
             task.priority === 'high' ? 'bg-orange-100 text-orange-800' :
             'bg-gray-100 text-gray-800'
           }`}>
             {task.priority}
           </span>
-          <h4 className="font-semibold text-base mt-1">{task.title}</h4>
+          <h4 className="mt-1 text-base font-semibold">{task.title}</h4>
         </div>
         <select
           value={status}
-          onChange={(e) => handleStatusChange(e.target.value)}
+          onChange={(event) => handleStatusChange(event.target.value as TaskStatus)}
           disabled={isPending}
-          className="text-xs border rounded p-1"
+          className="rounded border p-1 text-xs"
         >
           <option value="open">Open</option>
           <option value="in_progress">In Progress</option>
@@ -54,18 +74,18 @@ export function TaskCard({ task, staffList, matterId }: { task: any, staffList: 
           <option value="cancelled">Cancelled</option>
         </select>
       </div>
-      
+
       {task.description && (
-        <p className="text-sm text-muted-foreground mb-3">{task.description}</p>
+        <p className="mb-3 text-sm text-muted-foreground">{task.description}</p>
       )}
 
-      <div className="flex justify-between items-center text-xs text-muted-foreground mt-4 pt-3 border-t">
+      <div className="mt-4 flex items-center justify-between border-t pt-3 text-xs text-muted-foreground">
         <div>
-          <span className="font-semibold text-foreground">Assignee:</span> {task.assignee?.display_name || 'Unassigned'}
+          <span className="font-semibold text-foreground">Assignee:</span> {assigneeName}
         </div>
         <div>
           {task.due_at ? (
-            <span className={new Date(task.due_at) < new Date() && status !== 'completed' ? 'text-destructive font-semibold' : ''}>
+            <span className={new Date(task.due_at) < new Date() && status !== 'completed' ? 'font-semibold text-destructive' : ''}>
               Due: {new Date(task.due_at).toLocaleDateString()}
             </span>
           ) : 'No due date'}
