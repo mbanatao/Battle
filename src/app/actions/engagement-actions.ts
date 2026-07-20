@@ -1,8 +1,12 @@
 'use server';
 
-import { createClient } from '@/lib/supabase/server';
-import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
+import { z } from 'zod';
+import { createClient } from '@/lib/supabase/server';
+
+function errorMessage(error: unknown, fallback: string) {
+  return error instanceof Error && error.message ? error.message : fallback;
+}
 
 const CreateEngagementSchema = z.object({
   intakeId: z.string().uuid(),
@@ -14,7 +18,7 @@ export async function createEngagement(data: z.infer<typeof CreateEngagementSche
   try {
     const { intakeId, engagementType, scopeOfWork } = CreateEngagementSchema.parse(data);
     const supabase = await createClient();
-    
+
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { ok: false, message: 'Not authenticated' };
 
@@ -40,8 +44,8 @@ export async function createEngagement(data: z.infer<typeof CreateEngagementSche
 
     revalidatePath(`/dashboard/intakes/${intakeId}/engagement`);
     return { ok: true };
-  } catch (err: any) {
-    return { ok: false, message: err.message || 'Failed to create engagement' };
+  } catch (error: unknown) {
+    return { ok: false, message: errorMessage(error, 'Failed to create engagement') };
   }
 }
 
@@ -57,7 +61,7 @@ export async function convertIntakeToMatter(data: z.infer<typeof ConvertIntakeSc
   try {
     const { intakeId, matterNumber, title, responsibleLawyerId, clientContactId } = ConvertIntakeSchema.parse(data);
     const supabase = await createClient();
-    
+
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { ok: false, message: 'Not authenticated' };
 
@@ -83,9 +87,9 @@ export async function convertIntakeToMatter(data: z.infer<typeof ConvertIntakeSc
     if (error) throw error;
 
     revalidatePath(`/dashboard/intakes/${intakeId}/engagement`);
-    revalidatePath(`/dashboard/matters`);
+    revalidatePath('/dashboard/matters');
     return { ok: true, matterId };
-  } catch (err: any) {
-    return { ok: false, message: err.message || 'Failed to convert intake to matter' };
+  } catch (error: unknown) {
+    return { ok: false, message: errorMessage(error, 'Failed to convert intake to matter') };
   }
 }
