@@ -33,44 +33,39 @@ values ('30000000-0000-0000-0000-000000000020', '00000000-0000-0000-0000-0000000
 select set_config('request.jwt.claims', '{"sub": "10000000-0000-0000-0000-000000000020"}', true);
 select set_config('role', 'authenticated', true);
 
--- Test optimistic concurrency function
--- First call should succeed (version 1)
 select lives_ok(
   $$ select public.update_task_concurrently(
-       '00000000-0000-0000-0000-000000000020', -- firm_id
-       '30000000-0000-0000-0000-000000000020', -- task_id
-       1, -- expected_version
-       'Updated Task Title', -- title
-       'Description', -- description
-       'in_progress'::public.task_status, -- status
-       'normal'::public.task_priority, -- priority
-       null, -- assigned_to
-       null, -- due_at
-       '10000000-0000-0000-0000-000000000020' -- actor
+       '00000000-0000-0000-0000-000000000020',
+       '30000000-0000-0000-0000-000000000020',
+       1,
+       'Updated Task Title',
+       'Description',
+       'in_progress'::public.task_status,
+       'normal'::public.task_priority,
+       null,
+       null,
+       '10000000-0000-0000-0000-000000000020'
      ) $$,
   'Task updated successfully with correct version'
 );
 
--- Check that row_version incremented
 select results_eq(
   $$ select row_version from public.tasks where id = '30000000-0000-0000-0000-000000000020' $$,
   $$ values (2::bigint) $$,
   'Task row_version is incremented to 2'
 );
 
--- Check that status event was created
 select results_eq(
   $$ select new_status from public.task_status_events where task_id = '30000000-0000-0000-0000-000000000020' $$,
   $$ values ('in_progress'::public.task_status) $$,
   'Task status event recorded in_progress'
 );
 
--- Second call with stale version (version 1) should fail
 select throws_ok(
   $$ select public.update_task_concurrently(
        '00000000-0000-0000-0000-000000000020',
        '30000000-0000-0000-0000-000000000020',
-       1, -- stale version
+       1,
        'Failed Update',
        '',
        'completed'::public.task_status,
@@ -80,7 +75,7 @@ select throws_ok(
        '10000000-0000-0000-0000-000000000020'
      ) $$,
   'P0001',
-  'Concurrent modification detected. Task has been modified by another user. Please refresh and try again.',
+  'Concurrent modification detected. Refresh and try again.',
   'Optimistic locking prevents stale update'
 );
 
