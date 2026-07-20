@@ -16,7 +16,7 @@ const CreateTaskSchema = z.object({
 export async function createTask(data: z.infer<typeof CreateTaskSchema>) {
   try {
     const { matterId, title, description, priority, assignedTo, dueAt } = CreateTaskSchema.parse(data);
-    const supabase = createClient();
+    const supabase = await createClient();
     
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { ok: false, message: 'Not authenticated' };
@@ -67,7 +67,7 @@ const UpdateTaskSchema = z.object({
 export async function updateTaskWithConcurrency(data: z.infer<typeof UpdateTaskSchema>) {
   try {
     const { taskId, matterId, expectedVersion, title, description, status, priority, assignedTo, dueAt } = UpdateTaskSchema.parse(data);
-    const supabase = createClient();
+    const supabase = await createClient();
     
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { ok: false, message: 'Not authenticated' };
