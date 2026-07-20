@@ -11,15 +11,13 @@ const ConvertInquirySchema = z.object({
 export async function convertInquiryToIntake(inquiryId: string) {
   try {
     const { inquiryId: parsedId } = ConvertInquirySchema.parse({ inquiryId });
-    const supabase = createClient();
-    
-    // Get the authenticated user
+    const supabase = await createClient();
+
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) {
       return { ok: false, code: 'UNAUTHENTICATED', message: 'Not authenticated', requestId: '' };
     }
 
-    // Get the user's active firm
     const { data: membership, error: memError } = await supabase
       .from('firm_memberships')
       .select('firm_id')
@@ -31,7 +29,6 @@ export async function convertInquiryToIntake(inquiryId: string) {
       return { ok: false, code: 'FORBIDDEN', message: 'No active firm membership', requestId: '' };
     }
 
-    // Call the postgres function to safely convert
     const { data, error } = await supabase.rpc('convert_inquiry_to_intake', {
       p_firm_id: membership.firm_id,
       p_inquiry_id: parsedId,
@@ -45,7 +42,7 @@ export async function convertInquiryToIntake(inquiryId: string) {
 
     revalidatePath('/quick-desk');
     revalidatePath('/intakes');
-    
+
     return { ok: true, intakeId: data };
   } catch (err: any) {
     return { ok: false, code: 'VALIDATION_FAILED', message: err.message, requestId: '' };
@@ -62,8 +59,8 @@ const AddPartySchema = z.object({
 export async function addIntakeParty(data: z.infer<typeof AddPartySchema>) {
   try {
     const { intakeId, contactName, role, isAdverse } = AddPartySchema.parse(data);
-    const supabase = createClient();
-    
+    const supabase = await createClient();
+
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { ok: false, message: 'Not authenticated' };
 
@@ -76,8 +73,6 @@ export async function addIntakeParty(data: z.infer<typeof AddPartySchema>) {
 
     if (!membership) return { ok: false, message: 'No firm membership' };
 
-    // In a real implementation we would search for existing contact or create one.
-    // For this slice, we will simply create a new contact.
     const { data: contact, error: contactError } = await supabase
       .from('contacts')
       .insert({
@@ -120,8 +115,8 @@ const AddReferralSchema = z.object({
 export async function setReferralAttribution(data: z.infer<typeof AddReferralSchema>) {
   try {
     const { intakeId, channel, provenance } = AddReferralSchema.parse(data);
-    const supabase = createClient();
-    
+    const supabase = await createClient();
+
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { ok: false, message: 'Not authenticated' };
 
@@ -156,8 +151,8 @@ export async function setReferralAttribution(data: z.infer<typeof AddReferralSch
 export async function submitConflictReview(intakeId: string) {
   try {
     z.string().uuid().parse(intakeId);
-    const supabase = createClient();
-    
+    const supabase = await createClient();
+
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { ok: false, message: 'Not authenticated' };
 
