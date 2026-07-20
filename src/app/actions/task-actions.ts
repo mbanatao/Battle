@@ -1,8 +1,12 @@
 'use server';
 
-import { createClient } from '@/lib/supabase/server';
-import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
+import { z } from 'zod';
+import { createClient } from '@/lib/supabase/server';
+
+function errorMessage(error: unknown, fallback: string) {
+  return error instanceof Error && error.message ? error.message : fallback;
+}
 
 const CreateTaskSchema = z.object({
   matterId: z.string().uuid(),
@@ -17,7 +21,7 @@ export async function createTask(data: z.infer<typeof CreateTaskSchema>) {
   try {
     const { matterId, title, description, priority, assignedTo, dueAt } = CreateTaskSchema.parse(data);
     const supabase = await createClient();
-    
+
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { ok: false, message: 'Not authenticated' };
 
@@ -40,15 +44,15 @@ export async function createTask(data: z.infer<typeof CreateTaskSchema>) {
         priority,
         assigned_to: assignedTo,
         due_at: dueAt,
-        created_by: user.id
+        created_by: user.id,
       });
 
     if (error) throw error;
 
     revalidatePath(`/dashboard/matters/${matterId}`);
     return { ok: true };
-  } catch (err: any) {
-    return { ok: false, message: err.message || 'Failed to create task' };
+  } catch (error: unknown) {
+    return { ok: false, message: errorMessage(error, 'Failed to create task') };
   }
 }
 
@@ -66,9 +70,19 @@ const UpdateTaskSchema = z.object({
 
 export async function updateTaskWithConcurrency(data: z.infer<typeof UpdateTaskSchema>) {
   try {
-    const { taskId, matterId, expectedVersion, title, description, status, priority, assignedTo, dueAt } = UpdateTaskSchema.parse(data);
+    const {
+      taskId,
+      matterId,
+      expectedVersion,
+      title,
+      description,
+      status,
+      priority,
+      assignedTo,
+      dueAt,
+    } = UpdateTaskSchema.parse(data);
     const supabase = await createClient();
-    
+
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { ok: false, message: 'Not authenticated' };
 
@@ -91,15 +105,15 @@ export async function updateTaskWithConcurrency(data: z.infer<typeof UpdateTaskS
       p_priority: priority,
       p_assigned_to: assignedTo,
       p_due_at: dueAt,
-      p_actor_user_id: user.id
+      p_actor_user_id: user.id,
     });
 
     if (error) throw error;
 
     revalidatePath(`/dashboard/matters/${matterId}`);
-    revalidatePath(`/dashboard/tasks`);
+    revalidatePath('/dashboard/tasks');
     return { ok: true };
-  } catch (err: any) {
-    return { ok: false, message: err.message || 'Failed to update task' };
+  } catch (error: unknown) {
+    return { ok: false, message: errorMessage(error, 'Failed to update task') };
   }
 }
