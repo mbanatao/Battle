@@ -1,0 +1,104 @@
+'use client';
+
+import { useState, useTransition } from 'react';
+import { createTask } from '@/app/actions/task-actions';
+
+export function CreateTaskForm({ matterId, staffList }: { matterId: string, staffList: any[] }) {
+  const [isPending, startTransition] = useTransition();
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [priority, setPriority] = useState<'low' | 'normal' | 'high' | 'urgent'>('normal');
+  const [assignedTo, setAssignedTo] = useState('');
+  const [dueAt, setDueAt] = useState('');
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    startTransition(async () => {
+      const res = await createTask({ 
+        matterId, 
+        title, 
+        description: description || undefined, 
+        priority, 
+        assignedTo: assignedTo || undefined, 
+        dueAt: dueAt ? new Date(dueAt).toISOString() : undefined 
+      });
+      if (res.ok) {
+        setTitle('');
+        setDescription('');
+        setAssignedTo('');
+        setDueAt('');
+        setPriority('normal');
+      } else {
+        alert(res.message);
+      }
+    });
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="grid gap-3">
+      <div>
+        <label className="text-xs font-medium text-muted-foreground">Title</label>
+        <input
+          type="text"
+          required
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm"
+          placeholder="e.g. Draft pleading"
+        />
+      </div>
+      <div>
+        <label className="text-xs font-medium text-muted-foreground">Description</label>
+        <textarea
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm h-20"
+        />
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <div>
+          <label className="text-xs font-medium text-muted-foreground">Priority</label>
+          <select
+            value={priority}
+            onChange={(e: any) => setPriority(e.target.value)}
+            className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm"
+          >
+            <option value="low">Low</option>
+            <option value="normal">Normal</option>
+            <option value="high">High</option>
+            <option value="urgent">Urgent</option>
+          </select>
+        </div>
+        <div>
+          <label className="text-xs font-medium text-muted-foreground">Assignee</label>
+          <select
+            value={assignedTo}
+            onChange={(e) => setAssignedTo(e.target.value)}
+            className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm"
+          >
+            <option value="">Unassigned</option>
+            {staffList.map((s) => (
+              <option key={s.id} value={s.id}>{s.name}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+      <div>
+        <label className="text-xs font-medium text-muted-foreground">Due Date & Time</label>
+        <input
+          type="datetime-local"
+          value={dueAt}
+          onChange={(e) => setDueAt(e.target.value)}
+          className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm"
+        />
+      </div>
+      <button
+        type="submit"
+        disabled={isPending || !title}
+        className="mt-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+      >
+        {isPending ? 'Creating...' : 'Create Task'}
+      </button>
+    </form>
+  );
+}
