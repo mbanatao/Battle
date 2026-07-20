@@ -1,8 +1,12 @@
 'use server';
 
-import { createClient } from '@/lib/supabase/server';
-import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
+import { z } from 'zod';
+import { createClient } from '@/lib/supabase/server';
+
+function errorMessage(error: unknown, fallback: string) {
+  return error instanceof Error && error.message ? error.message : fallback;
+}
 
 const ConvertInquirySchema = z.object({
   inquiryId: z.string().uuid(),
@@ -18,21 +22,21 @@ export async function convertInquiryToIntake(inquiryId: string) {
       return { ok: false, code: 'UNAUTHENTICATED', message: 'Not authenticated', requestId: '' };
     }
 
-    const { data: membership, error: memError } = await supabase
+    const { data: membership, error: membershipError } = await supabase
       .from('firm_memberships')
       .select('firm_id')
       .eq('user_id', user.id)
       .eq('status', 'active')
       .single();
 
-    if (memError || !membership) {
+    if (membershipError || !membership) {
       return { ok: false, code: 'FORBIDDEN', message: 'No active firm membership', requestId: '' };
     }
 
     const { data, error } = await supabase.rpc('convert_inquiry_to_intake', {
       p_firm_id: membership.firm_id,
       p_inquiry_id: parsedId,
-      p_actor_user_id: user.id
+      p_actor_user_id: user.id,
     });
 
     if (error) {
@@ -44,8 +48,13 @@ export async function convertInquiryToIntake(inquiryId: string) {
     revalidatePath('/intakes');
 
     return { ok: true, intakeId: data };
-  } catch (err: any) {
-    return { ok: false, code: 'VALIDATION_FAILED', message: err.message, requestId: '' };
+  } catch (error: unknown) {
+    return {
+      ok: false,
+      code: 'VALIDATION_FAILED',
+      message: errorMessage(error, 'Invalid inquiry conversion request'),
+      requestId: '',
+    };
   }
 }
 
@@ -53,7 +62,7 @@ const AddPartySchema = z.object({
   intakeId: z.string().uuid(),
   contactName: z.string().min(2),
   role: z.string().min(2),
-  isAdverse: z.boolean()
+  isAdverse: z.boolean(),
 });
 
 export async function addIntakeParty(data: z.infer<typeof AddPartySchema>) {
@@ -79,12 +88,14 @@ export async function addIntakeParty(data: z.infer<typeof AddPartySchema>) {
         firm_id: membership.firm_id,
         contact_type: 'person',
         display_name: contactName,
-        created_by: user.id
+        created_by: user.id,
       })
       .select('id')
       .single();
 
-    if (contactError || !contact) throw contactError || new Error('Failed to create contact');
+    if (contactError || !contact) {
+      throw contactError ?? new Error('Failed to create contact');
+    }
 
     const { error: partyError } = await supabase
       .from('intake_parties')
@@ -94,22 +105,22 @@ export async function addIntakeParty(data: z.infer<typeof AddPartySchema>) {
         contact_id: contact.id,
         proposed_role: role,
         is_adverse: isAdverse,
-        created_by: user.id
+        created_by: user.id,
       });
 
     if (partyError) throw partyError;
 
     revalidatePath(`/dashboard/intakes/${intakeId}`);
     return { ok: true };
-  } catch (err: any) {
-    return { ok: false, message: err.message || 'Failed to add party' };
+  } catch (error: unknown) {
+    return { ok: false, message: errorMessage(error, 'Failed to add party') };
   }
 }
 
 const AddReferralSchema = z.object({
   intakeId: z.string().uuid(),
   channel: z.string().min(2),
-  provenance: z.string().optional()
+  provenance: z.string().optional(),
 });
 
 export async function setReferralAttribution(data: z.infer<typeof AddReferralSchema>) {
@@ -136,15 +147,15 @@ export async function setReferralAttribution(data: z.infer<typeof AddReferralSch
         intake_id: intakeId,
         channel,
         provenance,
-        created_by: user.id
+        created_by: user.id,
       });
 
     if (error) throw error;
 
     revalidatePath(`/dashboard/intakes/${intakeId}`);
     return { ok: true };
-  } catch (err: any) {
-    return { ok: false, message: err.message || 'Failed to add referral' };
+  } catch (error: unknown) {
+    return { ok: false, message: errorMessage(error, 'Failed to add referral') };
   }
 }
 
@@ -176,7 +187,7 @@ export async function submitConflictReview(intakeId: string) {
 
     revalidatePath(`/dashboard/intakes/${intakeId}`);
     return { ok: true };
-  } catch (err: any) {
-    return { ok: false, message: err.message || 'Failed to submit' };
+  } catch (error: unknown) {
+    return { ok: false, message: errorMessage(error, 'Failed to submit') };
   }
 }
