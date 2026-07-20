@@ -21,7 +21,11 @@ export default async function ScheduleConsultationPage({ params }: { params: { i
   if (intake.status === 'pending' || intake.status === 'conflict_review') {
     return (
       <div className="space-y-6">
-        <PageHeader eyebrow="Schedule" title="Consultation Blocked" />
+        <PageHeader
+          eyebrow="Schedule"
+          title="Consultation Blocked"
+          description="Complete and clear the conflict review before scheduling this consultation."
+        />
         <div className="rounded border-l-4 border-destructive bg-destructive/10 p-4">
           <p className="text-sm font-medium text-destructive">
             Conflict check has not been cleared for this intake. You must complete the conflict review first.
