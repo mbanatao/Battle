@@ -6,11 +6,14 @@ create table public.document_folders (
   id uuid primary key default gen_random_uuid(),
   firm_id uuid not null references public.firms(id) on delete cascade,
   matter_id uuid not null,
-  parent_id uuid references public.document_folders(id) on delete cascade,
+  parent_id uuid,
   name text not null check (char_length(name) between 1 and 255),
   created_at timestamptz not null default now(),
-  unique (id, firm_id),
-  foreign key (matter_id, firm_id) references public.matters(id, firm_id) on delete cascade
+  unique (id, firm_id, matter_id),
+  foreign key (matter_id, firm_id) references public.matters(id, firm_id) on delete cascade,
+  foreign key (parent_id, firm_id, matter_id)
+    references public.document_folders(id, firm_id, matter_id)
+    on delete cascade
 );
 
 create unique index document_folders_root_name_idx
@@ -22,13 +25,19 @@ create unique index document_folders_child_name_idx
   where parent_id is not null;
 
 alter table public.documents
-  add column if not exists folder_id uuid references public.document_folders(id) on delete set null,
+  add column if not exists folder_id uuid,
   add column if not exists privilege_state text not null default 'unreviewed'
     check (privilege_state in ('unreviewed', 'privileged', 'non_privileged')),
   add column if not exists owner_id uuid references auth.users(id) on delete set null,
   add column if not exists retention_class text,
   add column if not exists legal_hold_flag boolean not null default false,
   add column if not exists row_version bigint not null default 1;
+
+alter table public.documents
+  add constraint documents_folder_same_matter_fk
+  foreign key (folder_id, firm_id, matter_id)
+  references public.document_folders(id, firm_id, matter_id)
+  on delete restrict;
 
 alter table public.document_versions
   add column if not exists malware_status text not null default 'pending'
@@ -37,11 +46,15 @@ alter table public.document_versions
     check (ocr_status in ('pending', 'completed', 'error', 'not_applicable')),
   add column if not exists checksum_verification text not null default 'pending'
     check (checksum_verification in ('pending', 'verified', 'failed')),
-  add column if not exists source_version_id uuid references public.document_versions(id) on delete set null,
+  add column if not exists source_version_id uuid,
   add column if not exists metadata jsonb not null default '{}'::jsonb;
 
 alter table public.document_versions
-  add constraint document_versions_id_firm_unique unique (id, firm_id);
+  add constraint document_versions_id_firm_unique unique (id, firm_id),
+  add constraint document_versions_source_same_firm_fk
+    foreign key (source_version_id, firm_id)
+    references public.document_versions(id, firm_id)
+    on delete restrict;
 
 create table public.document_tags (
   id uuid primary key default gen_random_uuid(),
@@ -82,7 +95,7 @@ create table public.document_access_events (
   user_agent text,
   created_at timestamptz not null default now(),
   foreign key (document_id, firm_id) references public.documents(id, firm_id) on delete cascade,
-  foreign key (version_id, firm_id) references public.document_versions(id, firm_id) on delete set null
+  foreign key (version_id, firm_id) references public.document_versions(id, firm_id) on delete restrict
 );
 
 create table public.document_shares (
