@@ -6,18 +6,37 @@ import { AddPartyForm } from './AddPartyForm';
 import { AddReferralForm } from './AddReferralForm';
 import { SubmitConflictReviewButton } from './SubmitConflictReviewButton';
 
-type IntakeParty = {
+type ContactSummary = {
+  id: string;
+  contact_type: string;
+  display_name: string | null;
+};
+
+type RawIntakeParty = {
   id: string;
   proposed_role: string;
   is_adverse: boolean;
-  contact: { id: string; contact_type: string; display_name: string | null } | null;
+  contact: ContactSummary[] | null;
 };
 
-type ReferralAttribution = {
+type IntakeParty = Omit<RawIntakeParty, 'contact'> & {
+  contact: ContactSummary | null;
+};
+
+type ReferrerSummary = {
+  id: string;
+  display_name: string | null;
+};
+
+type RawReferralAttribution = {
   id: string;
   channel: string;
   provenance: string | null;
-  referred_by: { id: string; display_name: string | null } | null;
+  referred_by: ReferrerSummary[] | null;
+};
+
+type ReferralAttribution = Omit<RawReferralAttribution, 'referred_by'> & {
+  referred_by: ReferrerSummary | null;
 };
 
 export default async function IntakeDetailPage({ params }: { params: { id: string } }) {
@@ -64,8 +83,16 @@ export default async function IntakeDetailPage({ params }: { params: { id: strin
     .eq('intake_id', params.id);
 
   const inquiry = Array.isArray(intake.inquiry) ? intake.inquiry[0] : intake.inquiry;
-  const parties = (partiesData ?? []) as IntakeParty[];
-  const referrals = (referralsData ?? []) as ReferralAttribution[];
+  const rawParties = (partiesData ?? []) as RawIntakeParty[];
+  const parties: IntakeParty[] = rawParties.map((party) => ({
+    ...party,
+    contact: party.contact?.[0] ?? null,
+  }));
+  const rawReferrals = (referralsData ?? []) as RawReferralAttribution[];
+  const referrals: ReferralAttribution[] = rawReferrals.map((referral) => ({
+    ...referral,
+    referred_by: referral.referred_by?.[0] ?? null,
+  }));
 
   return (
     <div className="space-y-8">
