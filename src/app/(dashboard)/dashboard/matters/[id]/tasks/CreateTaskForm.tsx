@@ -3,33 +3,36 @@
 import { useState, useTransition } from 'react';
 import { createTask } from '@/app/actions/task-actions';
 
-export function CreateTaskForm({ matterId, staffList }: { matterId: string, staffList: any[] }) {
+type TaskPriority = 'low' | 'normal' | 'high' | 'urgent';
+type StaffOption = { id: string; name: string };
+
+export function CreateTaskForm({ matterId, staffList }: { matterId: string; staffList: StaffOption[] }) {
   const [isPending, startTransition] = useTransition();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [priority, setPriority] = useState<'low' | 'normal' | 'high' | 'urgent'>('normal');
+  const [priority, setPriority] = useState<TaskPriority>('normal');
   const [assignedTo, setAssignedTo] = useState('');
   const [dueAt, setDueAt] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
     startTransition(async () => {
-      const res = await createTask({ 
-        matterId, 
-        title, 
-        description: description || undefined, 
-        priority, 
-        assignedTo: assignedTo || undefined, 
-        dueAt: dueAt ? new Date(dueAt).toISOString() : undefined 
+      const result = await createTask({
+        matterId,
+        title,
+        description: description || undefined,
+        priority,
+        assignedTo: assignedTo || undefined,
+        dueAt: dueAt ? new Date(dueAt).toISOString() : undefined,
       });
-      if (res.ok) {
+      if (result.ok) {
         setTitle('');
         setDescription('');
         setAssignedTo('');
         setDueAt('');
         setPriority('normal');
       } else {
-        alert(res.message);
+        alert(result.message);
       }
     });
   };
@@ -42,7 +45,7 @@ export function CreateTaskForm({ matterId, staffList }: { matterId: string, staf
           type="text"
           required
           value={title}
-          onChange={(e) => setTitle(e.target.value)}
+          onChange={(event) => setTitle(event.target.value)}
           className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm"
           placeholder="e.g. Draft pleading"
         />
@@ -51,8 +54,8 @@ export function CreateTaskForm({ matterId, staffList }: { matterId: string, staf
         <label className="text-xs font-medium text-muted-foreground">Description</label>
         <textarea
           value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm h-20"
+          onChange={(event) => setDescription(event.target.value)}
+          className="mt-1 h-20 block w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm"
         />
       </div>
       <div className="grid grid-cols-2 gap-2">
@@ -60,7 +63,7 @@ export function CreateTaskForm({ matterId, staffList }: { matterId: string, staf
           <label className="text-xs font-medium text-muted-foreground">Priority</label>
           <select
             value={priority}
-            onChange={(e: any) => setPriority(e.target.value)}
+            onChange={(event) => setPriority(event.target.value as TaskPriority)}
             className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm"
           >
             <option value="low">Low</option>
@@ -73,12 +76,12 @@ export function CreateTaskForm({ matterId, staffList }: { matterId: string, staf
           <label className="text-xs font-medium text-muted-foreground">Assignee</label>
           <select
             value={assignedTo}
-            onChange={(e) => setAssignedTo(e.target.value)}
+            onChange={(event) => setAssignedTo(event.target.value)}
             className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm"
           >
             <option value="">Unassigned</option>
-            {staffList.map((s) => (
-              <option key={s.id} value={s.id}>{s.name}</option>
+            {staffList.map((staff) => (
+              <option key={staff.id} value={staff.id}>{staff.name}</option>
             ))}
           </select>
         </div>
@@ -88,7 +91,7 @@ export function CreateTaskForm({ matterId, staffList }: { matterId: string, staf
         <input
           type="datetime-local"
           value={dueAt}
-          onChange={(e) => setDueAt(e.target.value)}
+          onChange={(event) => setDueAt(event.target.value)}
           className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm"
         />
       </div>
