@@ -3,6 +3,7 @@ import { EmptyPanel } from '@/components/dashboard/EmptyPanel';
 import { requireFirmContext } from '@/lib/auth/current-firm';
 import { createClient } from '@/lib/supabase/server';
 import type { InquiryRow } from '@/types/domain';
+import { ProcessIntakeButton } from './ProcessIntakeButton';
 
 export default async function InquiriesPage() {
   const context = await requireFirmContext();
@@ -29,7 +30,7 @@ export default async function InquiriesPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
-                <tr><th className="px-5 py-3">Received</th><th className="px-5 py-3">Name</th><th className="px-5 py-3">Subject</th><th className="px-5 py-3">Status</th></tr>
+                <tr><th className="px-5 py-3">Received</th><th className="px-5 py-3">Name</th><th className="px-5 py-3">Subject</th><th className="px-5 py-3">Status</th><th className="px-5 py-3 text-right">Actions</th></tr>
               </thead>
               <tbody className="divide-y divide-border bg-card">
                 {rows.map((row) => (
@@ -38,6 +39,9 @@ export default async function InquiriesPage() {
                     <td className="px-5 py-4"><p className="font-medium">{row.full_name}</p><p className="mt-1 text-xs text-muted-foreground">{row.email}</p></td>
                     <td className="max-w-lg px-5 py-4"><p className="font-medium">{row.subject}</p><p className="mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground">{row.message}</p></td>
                     <td className="px-5 py-4 capitalize">{row.status.replaceAll('_', ' ')}</td>
+                    <td className="px-5 py-4 text-right">
+                      <ProcessIntakeButton inquiryId={row.id} status={row.status} />
+                    </td>
                   </tr>
                 ))}
               </tbody>
