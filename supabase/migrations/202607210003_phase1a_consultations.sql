@@ -91,6 +91,7 @@ with check (
   )
 );
 
+revoke all on public.consultations from anon;
 grant select, insert, update, delete on public.consultations to authenticated;
 
 create or replace function public.prevent_double_booking()
