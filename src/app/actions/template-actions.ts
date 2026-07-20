@@ -13,7 +13,7 @@ const GenerateDocumentSchema = z.object({
 export async function generateDocument(data: z.infer<typeof GenerateDocumentSchema>) {
   try {
     const { matterId, templateVersionId, inputSnapshot } = GenerateDocumentSchema.parse(data);
-    const supabase = createClient();
+    const supabase = await createClient();
     
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { ok: false, message: 'Not authenticated' };
@@ -27,7 +27,6 @@ export async function generateDocument(data: z.infer<typeof GenerateDocumentSche
 
     if (!membership) return { ok: false, message: 'No firm membership' };
 
-    // Create the generation job
     const { error } = await supabase
       .from('document_generation_jobs')
       .insert({
