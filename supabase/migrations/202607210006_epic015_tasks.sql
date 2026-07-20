@@ -62,19 +62,21 @@ using (
   exists (
     select 1
     from public.tasks predecessor
-    join public.tasks successor on successor.id = successor_id and successor.firm_id = firm_id
-    where predecessor.id = predecessor_id
-      and predecessor.firm_id = firm_id
+    join public.tasks successor
+      on successor.id = task_dependencies.successor_id
+     and successor.firm_id = task_dependencies.firm_id
+    where predecessor.id = task_dependencies.predecessor_id
+      and predecessor.firm_id = task_dependencies.firm_id
       and (
         (predecessor.matter_id is null and public.has_firm_role(
-          firm_id,
+          task_dependencies.firm_id,
           array['firm_admin','managing_partner','partner','associate','paralegal','legal_secretary','billing']::public.membership_role[]
         ))
         or public.can_access_matter(predecessor.matter_id)
       )
       and (
         (successor.matter_id is null and public.has_firm_role(
-          firm_id,
+          task_dependencies.firm_id,
           array['firm_admin','managing_partner','partner','associate','paralegal','legal_secretary','billing']::public.membership_role[]
         ))
         or public.can_access_matter(successor.matter_id)
@@ -86,33 +88,38 @@ create policy task_dependencies_write on public.task_dependencies
 for all to authenticated
 using (
   exists (
-    select 1 from public.tasks t
-    where t.id = successor_id and t.firm_id = firm_id
+    select 1
+    from public.tasks successor
+    where successor.id = task_dependencies.successor_id
+      and successor.firm_id = task_dependencies.firm_id
       and (
-        (t.matter_id is null and public.has_firm_role(
-          firm_id,
+        (successor.matter_id is null and public.has_firm_role(
+          task_dependencies.firm_id,
           array['firm_admin','managing_partner','partner','associate','paralegal','legal_secretary']::public.membership_role[]
         ))
-        or public.can_contribute_matter(t.matter_id)
+        or public.can_contribute_matter(successor.matter_id)
       )
   )
 )
 with check (
   exists (
-    select 1 from public.tasks predecessor
-    join public.tasks successor on successor.id = successor_id and successor.firm_id = firm_id
-    where predecessor.id = predecessor_id
-      and predecessor.firm_id = firm_id
+    select 1
+    from public.tasks predecessor
+    join public.tasks successor
+      on successor.id = task_dependencies.successor_id
+     and successor.firm_id = task_dependencies.firm_id
+    where predecessor.id = task_dependencies.predecessor_id
+      and predecessor.firm_id = task_dependencies.firm_id
       and (
         (predecessor.matter_id is null and public.has_firm_role(
-          firm_id,
+          task_dependencies.firm_id,
           array['firm_admin','managing_partner','partner','associate','paralegal','legal_secretary']::public.membership_role[]
         ))
         or public.can_contribute_matter(predecessor.matter_id)
       )
       and (
         (successor.matter_id is null and public.has_firm_role(
-          firm_id,
+          task_dependencies.firm_id,
           array['firm_admin','managing_partner','partner','associate','paralegal','legal_secretary']::public.membership_role[]
         ))
         or public.can_contribute_matter(successor.matter_id)
@@ -124,14 +131,16 @@ create policy task_status_events_select on public.task_status_events
 for select to authenticated
 using (
   exists (
-    select 1 from public.tasks t
-    where t.id = task_id and t.firm_id = firm_id
+    select 1
+    from public.tasks task_row
+    where task_row.id = task_status_events.task_id
+      and task_row.firm_id = task_status_events.firm_id
       and (
-        (t.matter_id is null and public.has_firm_role(
-          firm_id,
+        (task_row.matter_id is null and public.has_firm_role(
+          task_status_events.firm_id,
           array['firm_admin','managing_partner','partner','associate','paralegal','legal_secretary','billing']::public.membership_role[]
         ))
-        or public.can_access_matter(t.matter_id)
+        or public.can_access_matter(task_row.matter_id)
       )
   )
 );
@@ -189,7 +198,8 @@ begin
   end if;
 
   if p_assigned_to is not null and not exists (
-    select 1 from public.firm_memberships
+    select 1
+    from public.firm_memberships
     where firm_id = p_firm_id
       and user_id = p_assigned_to
       and status = 'active'
