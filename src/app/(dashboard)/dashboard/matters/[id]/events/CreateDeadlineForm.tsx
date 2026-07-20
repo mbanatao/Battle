@@ -3,27 +3,29 @@
 import { useState, useTransition } from 'react';
 import { createDeadline } from '@/app/actions/deadline-actions';
 
+type DeadlineSeverity = 'low' | 'medium' | 'high' | 'critical';
+
 export function CreateDeadlineForm({ matterId }: { matterId: string }) {
   const [isPending, startTransition] = useTransition();
   const [title, setTitle] = useState('');
   const [dueDate, setDueDate] = useState('');
-  const [severity, setSeverity] = useState<'low' | 'medium' | 'high' | 'critical'>('high');
+  const [severity, setSeverity] = useState<DeadlineSeverity>('high');
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
     startTransition(async () => {
-      const res = await createDeadline({ 
-        matterId, 
-        title, 
-        dueDate: new Date(dueDate).toISOString(), 
-        severity 
+      const result = await createDeadline({
+        matterId,
+        title,
+        dueDate: new Date(dueDate).toISOString(),
+        severity,
       });
-      if (res.ok) {
+      if (result.ok) {
         setTitle('');
         setDueDate('');
         setSeverity('high');
       } else {
-        alert(res.message);
+        alert(result.message);
       }
     });
   };
@@ -36,7 +38,7 @@ export function CreateDeadlineForm({ matterId }: { matterId: string }) {
           type="text"
           required
           value={title}
-          onChange={(e) => setTitle(e.target.value)}
+          onChange={(event) => setTitle(event.target.value)}
           className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm"
           placeholder="e.g. File Answer to Complaint"
         />
@@ -45,7 +47,7 @@ export function CreateDeadlineForm({ matterId }: { matterId: string }) {
         <label className="text-xs font-medium text-muted-foreground">Severity</label>
         <select
           value={severity}
-          onChange={(e: any) => setSeverity(e.target.value)}
+          onChange={(event) => setSeverity(event.target.value as DeadlineSeverity)}
           className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm"
         >
           <option value="low">Low</option>
@@ -60,7 +62,7 @@ export function CreateDeadlineForm({ matterId }: { matterId: string }) {
           type="datetime-local"
           required
           value={dueDate}
-          onChange={(e) => setDueDate(e.target.value)}
+          onChange={(event) => setDueDate(event.target.value)}
           className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm"
         />
       </div>
