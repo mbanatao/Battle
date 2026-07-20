@@ -9,7 +9,12 @@ import { CreateEngagementForm } from './CreateEngagementForm';
 type IntakeParty = {
   contact_id: string;
   is_adverse: boolean;
-  contacts: { display_name: string | null } | null;
+  contacts: { display_name: string | null }[] | null;
+};
+
+type LawyerMembership = {
+  user_id: string;
+  profiles: { display_name: string | null }[] | null;
 };
 
 export default async function EngagementPage({ params }: { params: { id: string } }) {
@@ -41,7 +46,7 @@ export default async function EngagementPage({ params }: { params: { id: string 
     .eq('intake_id', intake.id)
     .maybeSingle();
 
-  const { data: lawyers } = await supabase
+  const { data: lawyerMembershipsData } = await supabase
     .from('firm_memberships')
     .select('user_id, profiles(display_name)')
     .eq('firm_id', context.firm.id)
@@ -53,8 +58,16 @@ export default async function EngagementPage({ params }: { params: { id: string 
     .filter((party) => !party.is_adverse)
     .map((party) => ({
       contact_id: party.contact_id,
-      display_name: party.contacts?.display_name ?? null,
+      display_name: party.contacts?.[0]?.display_name ?? null,
     }));
+
+  const lawyerMemberships = (lawyerMembershipsData ?? []) as LawyerMembership[];
+  const lawyers = lawyerMemberships.map((membership) => ({
+    user_id: membership.user_id,
+    profiles: membership.profiles?.[0] ?? null,
+  }));
+
+  const inquiry = Array.isArray(intake.inquiries) ? intake.inquiries[0] : intake.inquiries;
 
   return (
     <div className="space-y-8">
@@ -98,9 +111,9 @@ export default async function EngagementPage({ params }: { params: { id: string 
               {engagement ? (
                 <ConvertMatterForm
                   intakeId={intake.id}
-                  lawyers={lawyers || []}
+                  lawyers={lawyers}
                   clients={clients}
-                  defaultTitle={intake.inquiries?.subject || ''}
+                  defaultTitle={inquiry?.subject || ''}
                 />
               ) : (
                 <p className="text-sm text-muted-foreground">Please draft the engagement scope before opening the matter.</p>
