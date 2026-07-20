@@ -7,7 +7,7 @@ import { revalidatePath } from 'next/cache';
 export async function executeConflictSearch(intakeId: string) {
   try {
     z.string().uuid().parse(intakeId);
-    const supabase = createClient();
+    const supabase = await createClient();
     
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { ok: false, message: 'Not authenticated' };
@@ -45,7 +45,7 @@ const RecommendationSchema = z.object({
 export async function saveRecommendation(data: z.infer<typeof RecommendationSchema>) {
   try {
     const { intakeId, content, status } = RecommendationSchema.parse(data);
-    const supabase = createClient();
+    const supabase = await createClient();
     
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { ok: false, message: 'Not authenticated' };
@@ -59,7 +59,6 @@ export async function saveRecommendation(data: z.infer<typeof RecommendationSche
 
     if (!membership) return { ok: false, message: 'No firm membership' };
 
-    // Check if recommendation exists
     const { data: existing } = await supabase
       .from('recommendations')
       .select('id, revision_history')
@@ -106,7 +105,7 @@ const DecisionSchema = z.object({
 export async function recordConflictDecision(data: z.infer<typeof DecisionSchema>) {
   try {
     const { intakeId, checkId, disposition, conditions } = DecisionSchema.parse(data);
-    const supabase = createClient();
+    const supabase = await createClient();
     
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { ok: false, message: 'Not authenticated' };
@@ -133,7 +132,6 @@ export async function recordConflictDecision(data: z.infer<typeof DecisionSchema
 
     if (error) throw error;
 
-    // Update intake status based on decision
     const newStatus = disposition === 'clear' ? 'cleared' : (disposition === 'block' ? 'rejected' : 'conflict_review');
     const { error: intakeError } = await supabase
       .from('intakes')
