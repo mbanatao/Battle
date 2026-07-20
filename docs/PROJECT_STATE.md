@@ -50,7 +50,7 @@ Externally verified in GitHub CI:
 - PostgreSQL pgtap/RLS suite.
 - Playwright public smoke test.
 
-The current structured-intake branch also passes local ESLint, strict TypeScript, all 34 Vitest unit/component/integration tests and the production build. Its 47-assertion Supabase/pgtap suite and Playwright gate still require GitHub CI because this workspace has no Docker or browser binary.
+The current structured-intake branch passes local ESLint, strict TypeScript, all 34 Vitest unit/component/integration tests and the production build. GitHub CI also passes the application gate, all 47 Supabase/pgtap assertions, the public Playwright smoke test and the Vercel preview. The protected authenticated intake journey and observed old-school-user usability still require later evidence.
 
 ## Immediate functional priority: Phase 1A
 

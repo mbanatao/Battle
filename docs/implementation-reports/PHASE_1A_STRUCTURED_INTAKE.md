@@ -34,7 +34,7 @@ Local fast gates after implementation:
 - `npm run test:unit` — 9 files and 34 tests passed.
 - `npm run build` — passed after loading the same workspace-only memory-telemetry shim required by the container's Node runtime; repository build source and scripts were not changed.
 
-The pgtap suite now plans 47 assertions and covers RPC grants, direct-insert denial, public/internal reference separation, same-inquiry replay, cross-inquiry idempotency-key rejection, prospect/party/organization/alias capture, owner derivation, missing information, request-correlated audit, transactional rollback and cross-firm isolation. It cannot run locally because this workspace has no Docker; GitHub database CI remains mandatory. The protected authenticated intake journey also still needs browser/observed-usability evidence; the existing Playwright suite covers only the public smoke path.
+The pgtap suite plans 47 assertions and covers RPC grants, direct-insert denial, public/internal reference separation, same-inquiry replay, cross-inquiry idempotency-key rejection, prospect/party/organization/alias capture, owner derivation, missing information, request-correlated audit, transactional rollback and cross-firm isolation. It cannot run locally because this workspace has no Docker. GitHub CI supplied that missing database gate: all 47 assertions passed, together with lint/unit/build/types, the public Playwright smoke test and the Vercel preview. The protected authenticated intake journey still needs browser/observed-usability evidence; the existing Playwright suite covers only the public smoke path.
 
 ## Rollout and rollback
 
@@ -44,7 +44,7 @@ Before live use, rollback may deploy the prior application and remove the new ty
 
 ## Remaining gates and risks
 
-- GitHub migration/RLS CI and browser smoke must pass for the exact commit.
+- A protected authenticated browser journey and observed secretary usability session remain required before claiming the staff workflow complete.
 - Duplicate detection and safe linking to an existing contact are not implemented; conversion currently creates new contact records.
 - Formal contact relationships, referral channel/provenance and Dan referral follow-up remain unimplemented.
 - Intake transition actions, conflict search/decision, engagement and matter-numbering gates remain unimplemented.
