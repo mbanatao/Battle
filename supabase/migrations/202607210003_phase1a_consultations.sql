@@ -3,6 +3,8 @@
 -- This uses a dedicated status type because consultation_status already belongs
 -- to the public consultation_requests workflow.
 
+alter type public.intake_status add value if not exists 'consultation_scheduled';
+
 create type public.scheduled_consultation_status as enum (
   'scheduled',
   'completed',
@@ -24,8 +26,6 @@ create table public.consultations (
   row_version bigint not null default 1
 );
 
--- Allow a canceled consultation to be replaced while keeping only one active
--- consultation for an intake.
 create unique index consultations_one_active_per_intake_idx
   on public.consultations (firm_id, intake_id)
   where status <> 'canceled';
