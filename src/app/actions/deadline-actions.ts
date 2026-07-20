@@ -16,7 +16,7 @@ const CreateEventSchema = z.object({
 export async function createEvent(data: z.infer<typeof CreateEventSchema>) {
   try {
     const { matterId, title, startAt, endAt, eventType, location } = CreateEventSchema.parse(data);
-    const supabase = createClient();
+    const supabase = await createClient();
     
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { ok: false, message: 'Not authenticated' };
@@ -62,7 +62,7 @@ const CreateDeadlineSchema = z.object({
 export async function createDeadline(data: z.infer<typeof CreateDeadlineSchema>) {
   try {
     const { matterId, title, dueDate, severity } = CreateDeadlineSchema.parse(data);
-    const supabase = createClient();
+    const supabase = await createClient();
     
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { ok: false, message: 'Not authenticated' };
@@ -107,7 +107,7 @@ const UpdateDeadlineSchema = z.object({
 export async function updateDeadlineConcurrently(data: z.infer<typeof UpdateDeadlineSchema>) {
   try {
     const { deadlineId, matterId, expectedVersion, title, dueDate, reason } = UpdateDeadlineSchema.parse(data);
-    const supabase = createClient();
+    const supabase = await createClient();
     
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { ok: false, message: 'Not authenticated' };
