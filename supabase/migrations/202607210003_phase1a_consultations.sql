@@ -4,6 +4,7 @@
 -- to the public consultation_requests workflow.
 
 alter type public.intake_status add value if not exists 'consultation_scheduled';
+alter type public.intake_status add value if not exists 'converted';
 
 create type public.scheduled_consultation_status as enum (
   'scheduled',
