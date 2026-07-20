@@ -13,7 +13,7 @@ const AddNoteSchema = z.object({
 export async function addMatterNote(data: z.infer<typeof AddNoteSchema>) {
   try {
     const { matterId, content, visibility } = AddNoteSchema.parse(data);
-    const supabase = createClient();
+    const supabase = await createClient();
     
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { ok: false, message: 'Not authenticated' };
@@ -56,7 +56,7 @@ const AddChronologySchema = z.object({
 export async function addChronologyEvent(data: z.infer<typeof AddChronologySchema>) {
   try {
     const { matterId, occurredAt, title, facts } = AddChronologySchema.parse(data);
-    const supabase = createClient();
+    const supabase = await createClient();
     
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { ok: false, message: 'Not authenticated' };
