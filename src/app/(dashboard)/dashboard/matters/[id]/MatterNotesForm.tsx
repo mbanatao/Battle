@@ -3,38 +3,40 @@
 import { useState, useTransition } from 'react';
 import { addMatterNote } from '@/app/actions/matter-actions';
 
+type NoteVisibility = 'internal' | 'portal';
+
 export function MatterNotesForm({ matterId }: { matterId: string }) {
   const [isPending, startTransition] = useTransition();
   const [content, setContent] = useState('');
-  const [visibility, setVisibility] = useState<'internal' | 'portal'>('internal');
+  const [visibility, setVisibility] = useState<NoteVisibility>('internal');
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
     startTransition(async () => {
-      const res = await addMatterNote({ matterId, content, visibility });
-      if (res.ok) {
+      const result = await addMatterNote({ matterId, content, visibility });
+      if (result.ok) {
         setContent('');
       } else {
-        alert(res.message);
+        alert(result.message);
       }
     });
   };
 
   return (
-    <form onSubmit={handleSubmit} className="grid gap-3 bg-muted/20 p-4 rounded border">
+    <form onSubmit={handleSubmit} className="grid gap-3 rounded border bg-muted/20 p-4">
       <div>
         <textarea
           required
           value={content}
-          onChange={(e) => setContent(e.target.value)}
-          className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm h-24"
+          onChange={(event) => setContent(event.target.value)}
+          className="mt-1 h-24 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
           placeholder="Add a new note..."
         />
       </div>
-      <div className="flex justify-between items-center">
+      <div className="flex items-center justify-between">
         <select
           value={visibility}
-          onChange={(e: any) => setVisibility(e.target.value)}
+          onChange={(event) => setVisibility(event.target.value as NoteVisibility)}
           className="block rounded-md border border-input bg-background px-2 py-1 text-xs"
         >
           <option value="internal">Internal Only</option>
