@@ -1,10 +1,16 @@
-import { notFound, redirect } from 'next/navigation';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { PageHeader } from '@/components/dashboard/PageHeader';
 import { requireFirmContext } from '@/lib/auth/current-firm';
 import { createClient } from '@/lib/supabase/server';
-import { PageHeader } from '@/components/dashboard/PageHeader';
-import { CreateEngagementForm } from './CreateEngagementForm';
 import { ConvertMatterForm } from './ConvertMatterForm';
-import Link from 'next/link';
+import { CreateEngagementForm } from './CreateEngagementForm';
+
+type IntakeParty = {
+  contact_id: string;
+  is_adverse: boolean;
+  contacts: { display_name: string | null } | null;
+};
 
 export default async function EngagementPage({ params }: { params: { id: string } }) {
   const context = await requireFirmContext();
@@ -12,15 +18,13 @@ export default async function EngagementPage({ params }: { params: { id: string 
 
   const { data: intake } = await supabase
     .from('intakes')
-    .select('*, inquiries(*), parties:intake_parties(*)')
+    .select('*, inquiries(*), parties:intake_parties(*, contacts(display_name))')
     .eq('firm_id', context.firm.id)
     .eq('id', params.id)
     .single();
 
   if (!intake) notFound();
 
-  // If consultation isn't scheduled, this step should technically still be accessible if they want to draft an engagement,
-  // but let's encourage linear flow.
   const isConverted = intake.status === 'converted';
 
   const { data: engagement } = await supabase
@@ -44,7 +48,13 @@ export default async function EngagementPage({ params }: { params: { id: string 
     .in('role', ['managing_partner', 'partner', 'associate'])
     .eq('status', 'active');
 
-  const clients = intake.parties?.filter((p: any) => !p.is_adverse) || [];
+  const parties = (intake.parties ?? []) as IntakeParty[];
+  const clients = parties
+    .filter((party) => !party.is_adverse)
+    .map((party) => ({
+      contact_id: party.contact_id,
+      display_name: party.contacts?.display_name ?? null,
+    }));
 
   return (
     <div className="space-y-8">
@@ -73,7 +83,7 @@ export default async function EngagementPage({ params }: { params: { id: string 
               {engagement ? (
                 <div className="space-y-4 text-sm">
                   <div><span className="font-semibold text-muted-foreground">Type:</span> {engagement.engagement_type}</div>
-                  <div><span className="font-semibold text-muted-foreground">Scope:</span> <span className="whitespace-pre-wrap block mt-1 bg-muted/50 p-2 rounded">{engagement.scope_of_work}</span></div>
+                  <div><span className="font-semibold text-muted-foreground">Scope:</span> <span className="mt-1 block rounded bg-muted/50 p-2 whitespace-pre-wrap">{engagement.scope_of_work}</span></div>
                   <div><span className="font-semibold text-muted-foreground">Status:</span> {engagement.status.toUpperCase()}</div>
                 </div>
               ) : (
@@ -86,10 +96,10 @@ export default async function EngagementPage({ params }: { params: { id: string 
             <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
               <h3 className="mb-4 text-lg font-semibold">2. Convert to Matter</h3>
               {engagement ? (
-                <ConvertMatterForm 
-                  intakeId={intake.id} 
-                  lawyers={lawyers || []} 
-                  clients={clients} 
+                <ConvertMatterForm
+                  intakeId={intake.id}
+                  lawyers={lawyers || []}
+                  clients={clients}
                   defaultTitle={intake.inquiries?.subject || ''}
                 />
               ) : (
