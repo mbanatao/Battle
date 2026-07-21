@@ -8,6 +8,8 @@ import { requirePortalContext } from '@/lib/auth/portal';
 import { createClient } from '@/lib/supabase/server';
 import type { PortalMatterCardRow, PortalMessageRow } from '@/types/domain';
 
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = {
   title: 'My Matters | Client Portal',
   robots: { index: false, follow: false },
