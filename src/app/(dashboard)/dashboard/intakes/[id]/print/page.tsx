@@ -1,6 +1,11 @@
 import { notFound } from 'next/navigation';
 import { requireFirmContext } from '@/lib/auth/current-firm';
 import { createClient } from '@/lib/supabase/server';
+import {
+  INTAKE_STATUS_LABELS,
+  type IntakeStatus,
+} from '@/lib/validation/intake';
+import { RECOMMENDATION_STATUS_LABELS, type RecommendationStatus } from '@/lib/validation/recommendation';
 import { PrintPacketButton } from './PrintPacketButton';
 
 type Inquiry = {
@@ -10,6 +15,7 @@ type Inquiry = {
   subject: string;
   message: string;
   created_at: string;
+  public_reference: string | null;
 };
 
 type PrintableParty = {
@@ -27,8 +33,23 @@ type PrintableIntake = {
   intake_reference: string;
   status: string;
   created_at: string;
+  owner_id: string | null;
+  created_by: string | null;
   inquiry: Inquiry | Inquiry[] | null;
   parties: RawPrintableParty[] | null;
+};
+
+const CONFIDENTIALITY_LABEL = 'CONFIDENTIAL — Attorney-Client Privileged / Attorney Work Product';
+
+// Who the packet is waiting on next, derived from the enforced intake state
+// machine so the paper packet and the digital record agree on the next owner.
+const NEXT_OWNER_BY_STATUS: Record<IntakeStatus, string> = {
+  pending: 'Secretary / Intake — capture parties and submit for conflict review',
+  conflict_review: 'Assigned lawyer — record the final conflict decision',
+  cleared: 'Secretary — schedule the consultation',
+  rejected: 'Closed — intake blocked, no further action',
+  consultation_scheduled: 'Assigned lawyer — conduct the consultation',
+  converted: 'Matter opened — handled in the matter workspace',
 };
 
 function firstRelated<T>(value: T | T[] | null | undefined): T | null {
@@ -46,7 +67,9 @@ export default async function IntakePrintPacketPage({ params }: { params: { id: 
       intake_reference,
       status,
       created_at,
-      inquiry:inquiries(full_name, email, phone, subject, message, created_at),
+      owner_id,
+      created_by,
+      inquiry:inquiries(full_name, email, phone, subject, message, created_at, public_reference),
       parties:intake_parties(
         id,
         proposed_role,
@@ -71,14 +94,14 @@ export default async function IntakePrintPacketPage({ params }: { params: { id: 
 
   const { data: recommendation } = await supabase
     .from('recommendations')
-    .select('content, status, created_at')
+    .select('content, status, created_at, author_id')
     .eq('firm_id', context.firm.id)
     .eq('intake_id', params.id)
     .maybeSingle();
 
   const { data: decision } = await supabase
     .from('conflict_decisions')
-    .select('disposition, conditions, created_at')
+    .select('disposition, conditions, created_at, lawyer_id')
     .eq('firm_id', context.firm.id)
     .eq('intake_id', params.id)
     .order('created_at', { ascending: false })
@@ -92,26 +115,86 @@ export default async function IntakePrintPacketPage({ params }: { params: { id: 
     .eq('intake_id', params.id)
     .maybeSingle();
 
+  // Resolve staff display names the same way the team screen does — from the
+  // accepted office invitation — rather than from the self-only profiles table.
+  const { data: invitations } = await supabase
+    .from('firm_invitations')
+    .select('accepted_by, display_name, email')
+    .eq('firm_id', context.firm.id)
+    .not('accepted_by', 'is', null);
+
+  const nameByUserId = new Map<string, string>();
+  for (const invite of invitations ?? []) {
+    if (invite.accepted_by) {
+      nameByUserId.set(invite.accepted_by, invite.display_name || invite.email || '');
+    }
+  }
+
+  function nameFor(userId: string | null | undefined): string {
+    if (!userId) return 'Not recorded';
+    if (userId === context.userId) {
+      return context.profile.display_name || context.userEmail || `Office user ${userId.slice(0, 8)}`;
+    }
+    const resolved = nameByUserId.get(userId);
+    return resolved && resolved.length > 0 ? resolved : `Office user ${userId.slice(0, 8)}`;
+  }
+
+  const intakeStatus = intake.status as IntakeStatus;
+  const statusLabel = INTAKE_STATUS_LABELS[intakeStatus] ?? intake.status.replaceAll('_', ' ');
+  const nextOwner = NEXT_OWNER_BY_STATUS[intakeStatus] ?? 'See matter workspace';
+  const preparer = nameFor(intake.created_by);
+  const owner = nameFor(intake.owner_id);
+  const clientName = inquiry?.full_name ?? parties[0]?.contact?.display_name ?? 'Not recorded';
+  const publicReference = inquiry?.public_reference ?? 'Not linked to a public inquiry';
+  const recommendationAuthor = recommendation ? nameFor(recommendation.author_id) : null;
+  const recommendationStatusLabel = recommendation
+    ? RECOMMENDATION_STATUS_LABELS[recommendation.status as RecommendationStatus] ?? recommendation.status
+    : null;
+  const decisionMaker = decision ? nameFor(decision.lawyer_id) : null;
+  const printedAt = new Date();
+
   return (
-    <main className="mx-auto max-w-4xl bg-white p-8 text-black print:max-w-none print:p-0">
+    <main className="packet mx-auto max-w-4xl bg-white p-8 text-black print:max-w-none print:p-0">
+      <style>{`
+        @media print {
+          @page { margin: 1.6cm; }
+          .packet-running-footer { position: fixed; bottom: 0; left: 0; right: 0; }
+          .packet-page-number::after { content: "Page " counter(page) " of " counter(pages); }
+          .packet-section { break-inside: avoid; }
+        }
+        .packet-page-number::after { content: "Page 1"; }
+      `}</style>
+
       <div className="mb-6 flex justify-end print:hidden">
         <PrintPacketButton />
       </div>
 
       <header className="border-b-2 border-black pb-4 text-center">
-        <h1 className="text-2xl font-bold">Batalla & Associates</h1>
-        <p className="text-sm">Law & Business Offices</p>
+        <h1 className="text-2xl font-bold">Batalla &amp; Associates</h1>
+        <p className="text-sm">Law &amp; Business Offices</p>
         <h2 className="mt-4 text-xl font-semibold">Intake and Conflict Review Packet</h2>
+        <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-red-700">{CONFIDENTIALITY_LABEL}</p>
       </header>
 
-      <section className="mt-6 grid grid-cols-2 gap-4 border-b pb-4 text-sm">
-        <div><span className="font-semibold">Intake Reference:</span> {intake.intake_reference}</div>
-        <div><span className="font-semibold">Status:</span> {intake.status.replaceAll('_', ' ')}</div>
-        <div><span className="font-semibold">Created:</span> {new Date(intake.created_at).toLocaleString()}</div>
-        <div><span className="font-semibold">Printed:</span> {new Date().toLocaleString()}</div>
+      {/* Required Phase 1A packet identity */}
+      <section className="packet-section mt-6 grid grid-cols-2 gap-x-6 gap-y-2 border-b pb-4 text-sm">
+        <div><span className="font-semibold">Internal Intake Reference:</span> {intake.intake_reference}</div>
+        <div><span className="font-semibold">Public Reference:</span> {publicReference}</div>
+        <div><span className="font-semibold">Client / Prospect:</span> {clientName}</div>
+        <div><span className="font-semibold">Current Status:</span> {statusLabel}</div>
+        <div className="col-span-2"><span className="font-semibold">Next Owner:</span> {nextOwner}</div>
+        <div><span className="font-semibold">Prepared by:</span> {preparer}</div>
+        <div><span className="font-semibold">Intake Owner / Reviewer:</span> {owner}</div>
+        <div>
+          <span className="font-semibold">Recommendation by:</span>{' '}
+          {recommendationAuthor ? `${recommendationAuthor} (${recommendationStatusLabel})` : 'No recommendation recorded'}
+        </div>
+        <div><span className="font-semibold">Authorized Final Decision-Maker:</span> {decisionMaker ?? 'Pending — lawyer decision not yet recorded'}</div>
+        <div><span className="font-semibold">Intake Created:</span> {new Date(intake.created_at).toLocaleString()}</div>
+        <div><span className="font-semibold">Version / Printed:</span> {printedAt.toLocaleString()}</div>
       </section>
 
-      <section className="mt-6">
+      <section className="packet-section mt-6">
         <h3 className="border-b border-black pb-1 text-lg font-semibold">1. Prospective Client Submission</h3>
         {inquiry ? (
           <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
@@ -127,7 +210,7 @@ export default async function IntakePrintPacketPage({ params }: { params: { id: 
         )}
       </section>
 
-      <section className="mt-6">
+      <section className="packet-section mt-6">
         <h3 className="border-b border-black pb-1 text-lg font-semibold">2. Parties for Conflict Search</h3>
         {parties.length === 0 ? (
           <p className="mt-3 text-sm">No parties recorded.</p>
@@ -147,28 +230,32 @@ export default async function IntakePrintPacketPage({ params }: { params: { id: 
         )}
       </section>
 
-      <section className="mt-6">
+      <section className="packet-section mt-6">
         <h3 className="border-b border-black pb-1 text-lg font-semibold">3. Associate Recommendation</h3>
         {recommendation ? (
           <div className="mt-3 text-sm">
-            <p><span className="font-semibold">Status:</span> {recommendation.status.replaceAll('_', ' ')}</p>
+            <p><span className="font-semibold">Prepared by:</span> {recommendationAuthor}</p>
+            <p><span className="font-semibold">Status:</span> {recommendationStatusLabel}</p>
             <p className="mt-2 whitespace-pre-wrap border p-3">{recommendation.content}</p>
+            <p className="mt-2 text-xs italic">A recommendation is advisory only and does not satisfy the final conflict decision.</p>
           </div>
         ) : <p className="mt-3 text-sm">No recommendation recorded.</p>}
       </section>
 
-      <section className="mt-6">
+      <section className="packet-section mt-6">
         <h3 className="border-b border-black pb-1 text-lg font-semibold">4. Final Conflict Decision</h3>
         {decision ? (
           <div className="mt-3 text-sm">
-            <p><span className="font-semibold">Disposition:</span> {decision.disposition.replaceAll('_', ' ')}</p>
+            <p><span className="font-semibold">Decision:</span> {decision.disposition.replaceAll('_', ' ')}</p>
+            <p><span className="font-semibold">Authorized decision-maker:</span> {decisionMaker}</p>
+            <p><span className="font-semibold">Recorded:</span> {new Date(decision.created_at).toLocaleString()}</p>
             <p className="mt-2"><span className="font-semibold">Written reason or conditions:</span></p>
             <p className="mt-1 min-h-20 whitespace-pre-wrap border p-3">{decision.conditions || 'None recorded.'}</p>
           </div>
         ) : <div className="mt-3 min-h-24 border p-3 text-sm">Final lawyer decision pending.</div>}
       </section>
 
-      <section className="mt-6">
+      <section className="packet-section mt-6">
         <h3 className="border-b border-black pb-1 text-lg font-semibold">5. Consultation Schedule</h3>
         {consultation ? (
           <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
@@ -181,9 +268,15 @@ export default async function IntakePrintPacketPage({ params }: { params: { id: 
       </section>
 
       <footer className="mt-10 grid grid-cols-2 gap-12 text-sm">
-        <div className="border-t border-black pt-2">Prepared / Reviewed by</div>
-        <div className="border-t border-black pt-2">Authorized Lawyer</div>
+        <div className="border-t border-black pt-2">Prepared / Reviewed by: {preparer}</div>
+        <div className="border-t border-black pt-2">Authorized Lawyer: {decisionMaker ?? '__________________'}</div>
       </footer>
+
+      {/* Repeats on every printed page: record identity + continuous page number */}
+      <div className="packet-running-footer hidden border-t border-black bg-white px-2 pt-1 text-[10px] print:flex print:justify-between">
+        <span>{intake.intake_reference} · {CONFIDENTIALITY_LABEL}</span>
+        <span className="packet-page-number" />
+      </div>
     </main>
   );
 }
