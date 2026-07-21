@@ -4,6 +4,18 @@ import { requireFirmContext } from '@/lib/auth/current-firm';
 import { createClient } from '@/lib/supabase/server';
 import { ScheduleConsultationForm } from './ScheduleConsultationForm';
 
+type Profile = { display_name: string | null };
+
+type LawyerRow = {
+  user_id: string;
+  profiles: Profile | Profile[] | null;
+};
+
+function firstRelated<T>(value: T | T[] | null | undefined): T | null {
+  if (Array.isArray(value)) return value[0] ?? null;
+  return value ?? null;
+}
+
 export default async function ScheduleConsultationPage({ params }: { params: { id: string } }) {
   const context = await requireFirmContext();
   const supabase = await createClient();
@@ -34,7 +46,7 @@ export default async function ScheduleConsultationPage({ params }: { params: { i
     );
   }
 
-  const { data: lawyers } = await supabase
+  const { data: lawyersData } = await supabase
     .from('firm_memberships')
     .select('user_id, profiles(display_name)')
     .eq('firm_id', context.firm.id)
@@ -47,6 +59,12 @@ export default async function ScheduleConsultationPage({ params }: { params: { i
     .eq('firm_id', context.firm.id)
     .eq('intake_id', intake.id)
     .maybeSingle();
+
+  const lawyers = ((lawyersData ?? []) as unknown as LawyerRow[]).map((lawyer) => ({
+    user_id: lawyer.user_id,
+    profiles: firstRelated(lawyer.profiles),
+  }));
+  const assignedLawyer = firstRelated((consultation?.profiles ?? null) as Profile | Profile[] | null);
 
   return (
     <div className="space-y-8">
@@ -68,7 +86,7 @@ export default async function ScheduleConsultationPage({ params }: { params: { i
                 </div>
                 <div>
                   <span className="font-medium text-muted-foreground">Assigned Lawyer:</span>
-                  <span className="ml-2">{consultation.profiles?.display_name || consultation.assigned_lawyer_id}</span>
+                  <span className="ml-2">{assignedLawyer?.display_name || consultation.assigned_lawyer_id}</span>
                 </div>
                 <div>
                   <span className="font-medium text-muted-foreground">Date & Time:</span>
@@ -84,7 +102,7 @@ export default async function ScheduleConsultationPage({ params }: { params: { i
                 </div>
               </div>
             ) : (
-              <ScheduleConsultationForm intakeId={intake.id} lawyers={lawyers || []} />
+              <ScheduleConsultationForm intakeId={intake.id} lawyers={lawyers} />
             )}
           </div>
         </div>
