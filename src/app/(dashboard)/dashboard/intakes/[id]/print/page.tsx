@@ -81,6 +81,8 @@ export default async function IntakePrintPacketPage({ params }: { params: { id: 
     .select('disposition, conditions, created_at')
     .eq('firm_id', context.firm.id)
     .eq('intake_id', params.id)
+    .order('created_at', { ascending: false })
+    .limit(1)
     .maybeSingle();
 
   const { data: consultation } = await supabase

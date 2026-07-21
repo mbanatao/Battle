@@ -3,6 +3,21 @@
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
+import {
+  isLockedStatus,
+  recommendationTransitionAllowed,
+  type RecommendationStatus,
+} from '@/lib/validation/recommendation';
+
+const LAWYER_ROLES = ['firm_admin', 'managing_partner', 'partner'];
+
+type RevisionEntry = {
+  content: string;
+  status: RecommendationStatus;
+  actor_id: string;
+  note?: string;
+  date: string;
+};
 
 function errorMessage(error: unknown, fallback: string) {
   return error instanceof Error && error.message ? error.message : fallback;
@@ -65,18 +80,25 @@ export async function saveRecommendation(data: z.infer<typeof RecommendationSche
 
     const { data: existing } = await supabase
       .from('recommendations')
-      .select('id, revision_history')
+      .select('id, status, revision_history')
       .eq('intake_id', intakeId)
       .eq('firm_id', membership.firm_id)
-      .single();
+      .maybeSingle();
 
     if (existing) {
-      const revisionHistory = Array.isArray(existing.revision_history)
+      const currentStatus = existing.status as RecommendationStatus;
+      if (isLockedStatus(currentStatus)) {
+        return { ok: false, message: 'This recommendation is locked and can no longer be edited.' };
+      }
+      if (!recommendationTransitionAllowed(currentStatus, status)) {
+        return { ok: false, message: `Cannot move recommendation from ${currentStatus} to ${status}.` };
+      }
+      const revisionHistory = (Array.isArray(existing.revision_history)
         ? existing.revision_history
-        : [];
-      const newHistory = [
+        : []) as RevisionEntry[];
+      const newHistory: RevisionEntry[] = [
         ...revisionHistory,
-        { content, status, date: new Date().toISOString() },
+        { content, status, actor_id: user.id, date: new Date().toISOString() },
       ];
       const { error } = await supabase
         .from('recommendations')
@@ -84,7 +106,9 @@ export async function saveRecommendation(data: z.infer<typeof RecommendationSche
         .eq('id', existing.id);
       if (error) throw error;
     } else {
-      const history = [{ content, status, date: new Date().toISOString() }];
+      const history: RevisionEntry[] = [
+        { content, status, actor_id: user.id, date: new Date().toISOString() },
+      ];
       const { error } = await supabase
         .from('recommendations')
         .insert({
@@ -102,6 +126,76 @@ export async function saveRecommendation(data: z.infer<typeof RecommendationSche
     return { ok: true };
   } catch (error: unknown) {
     return { ok: false, message: errorMessage(error, 'Failed to save recommendation') };
+  }
+}
+
+const ReviewRecommendationSchema = z.object({
+  intakeId: z.string().uuid(),
+  status: z.enum(['returned', 'accepted', 'superseded']),
+  note: z.string().max(2000).optional(),
+});
+
+// Lawyer-only lifecycle decision on Dan's recommendation. The database triggers
+// in migration 202607210018 are the authoritative gate; this check only gives a
+// clearer message before the round-trip.
+export async function reviewRecommendation(data: z.infer<typeof ReviewRecommendationSchema>) {
+  try {
+    const { intakeId, status, note } = ReviewRecommendationSchema.parse(data);
+    const supabase = await createClient();
+
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return { ok: false, message: 'Not authenticated' };
+
+    const { data: membership } = await supabase
+      .from('firm_memberships')
+      .select('firm_id, role')
+      .eq('user_id', user.id)
+      .eq('status', 'active')
+      .single();
+
+    if (!membership) return { ok: false, message: 'No firm membership' };
+    if (!LAWYER_ROLES.includes(membership.role)) {
+      return { ok: false, message: 'Only an authorized lawyer may accept, return or supersede a recommendation.' };
+    }
+
+    const { data: existing } = await supabase
+      .from('recommendations')
+      .select('id, status, content, revision_history')
+      .eq('intake_id', intakeId)
+      .eq('firm_id', membership.firm_id)
+      .maybeSingle();
+
+    if (!existing) return { ok: false, message: 'No recommendation to review.' };
+
+    const currentStatus = existing.status as RecommendationStatus;
+    if (!recommendationTransitionAllowed(currentStatus, status)) {
+      return { ok: false, message: `Cannot move recommendation from ${currentStatus} to ${status}.` };
+    }
+
+    const revisionHistory = (Array.isArray(existing.revision_history)
+      ? existing.revision_history
+      : []) as RevisionEntry[];
+    const newHistory: RevisionEntry[] = [
+      ...revisionHistory,
+      {
+        content: existing.content as string,
+        status,
+        actor_id: user.id,
+        ...(note ? { note } : {}),
+        date: new Date().toISOString(),
+      },
+    ];
+
+    const { error } = await supabase
+      .from('recommendations')
+      .update({ status, revision_history: newHistory })
+      .eq('id', existing.id);
+    if (error) throw error;
+
+    revalidatePath(`/dashboard/intakes/${intakeId}/conflict`);
+    return { ok: true };
+  } catch (error: unknown) {
+    return { ok: false, message: errorMessage(error, 'Failed to review recommendation') };
   }
 }
 
