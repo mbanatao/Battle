@@ -1,6 +1,6 @@
 begin;
 
-select plan(8);
+select plan(10);
 
 select is(
   (
@@ -71,6 +71,39 @@ select is(
       and table_row.relname <> 'site_content'
   ),
   'Every internal RLS table rejects anonymous authenticated users'
+);
+
+select is(
+  (
+    select count(*)::integer
+    from pg_policies
+    where schemaname = 'public'
+      and policyname = 'require_permanent_user'
+      and (
+        position('select auth.jwt()' in lower(coalesce(qual, ''))) = 0
+        or position('select auth.jwt()' in lower(coalesce(with_check, ''))) = 0
+      )
+  ),
+  0,
+  'Permanent-user policies cache auth.jwt() once per statement'
+);
+
+select is(
+  (
+    select count(*)::integer
+    from pg_policies
+    where schemaname = 'storage'
+      and tablename = 'objects'
+      and policyname = 'require_permanent_user_for_matter_documents'
+      and permissive = 'RESTRICTIVE'
+      and cmd = 'ALL'
+      and roles @> array['authenticated'::name]
+      and position('matter-documents' in coalesce(qual, '')) > 0
+      and position('select auth.jwt()' in lower(coalesce(qual, ''))) > 0
+      and position('select auth.jwt()' in lower(coalesce(with_check, ''))) > 0
+  ),
+  1,
+  'Private matter documents reject anonymous authenticated identities'
 );
 
 select is(
