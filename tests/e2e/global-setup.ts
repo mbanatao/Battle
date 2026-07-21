@@ -159,7 +159,7 @@ function seedDatabase({
     ) values (
       '${INTAKE_ID}', '${FIRM_ID}', '${INQUIRY_ID}', 'INT-PILOT-LOCAL-001',
       'Synthetic intake waiting for Dan review and lawyer decision.',
-      'normal', 'Philippines', 'conflict_review', '${danId}', '${secretaryId}'
+      'standard', 'Philippines', 'conflict_review', '${danId}', '${secretaryId}'
     ) on conflict (id) do nothing;
 
     insert into public.tasks (
