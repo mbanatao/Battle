@@ -22,11 +22,12 @@ export function PublicFooter() {
           </div>
         </div>
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-secondary">Legal</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-secondary">Secure access</p>
           <div className="mt-4 grid gap-3 text-sm text-primary-foreground/75">
+            <Link href="/portal/login">Client Portal</Link>
+            <Link href="/login">Office Login</Link>
             <Link href="/privacy">Privacy Notice</Link>
             <Link href="/disclaimer">Legal Disclaimer</Link>
-            <Link href="/login">Secure Office Login</Link>
           </div>
         </div>
       </div>
