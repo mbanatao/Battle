@@ -1,6 +1,6 @@
 begin;
 
-select plan(20);
+select plan(23);
 
 select has_table('public', 'physical_folders', 'physical folder registry exists');
 select has_table('public', 'physical_folder_movements', 'append-only movement ledger exists');
