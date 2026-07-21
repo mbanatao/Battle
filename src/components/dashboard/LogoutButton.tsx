@@ -5,8 +5,15 @@ import { useRouter } from 'next/navigation';
 import { LogOut } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
-export function LogoutButton() {
+export function LogoutButton({
+  redirectTo = '/login',
+  className,
+}: {
+  redirectTo?: '/login' | '/portal/login';
+  className?: string;
+}) {
   const [busy, setBusy] = useState(false);
   const router = useRouter();
 
@@ -15,7 +22,7 @@ export function LogoutButton() {
     try {
       const supabase = createClient();
       await supabase.auth.signOut();
-      router.replace('/login');
+      router.replace(redirectTo);
       router.refresh();
     } finally {
       setBusy(false);
@@ -23,7 +30,13 @@ export function LogoutButton() {
   }
 
   return (
-    <Button variant="ghost" size="sm" onClick={signOut} disabled={busy} className="text-zinc-300 hover:text-white">
+    <Button
+      variant="ghost"
+      size="sm"
+      onClick={signOut}
+      disabled={busy}
+      className={cn('text-zinc-300 hover:text-white', className)}
+    >
       <LogOut className="mr-2 h-4 w-4" />
       Sign out
     </Button>
