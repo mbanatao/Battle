@@ -101,7 +101,7 @@ export default async function PhysicalFolderDetailPage({
         created_at,
         updated_at,
         row_version,
-        matter:matters!physical_folders_matter_id_fkey(id, matter_number, title)
+        matter:matters(id, matter_number, title)
       `)
       .eq('firm_id', context.firm.id)
       .eq('id', id)
