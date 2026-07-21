@@ -29,10 +29,18 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getUser();
   const user = data.user;
   const path = request.nextUrl.pathname;
+  const isProtectedPortalPath = path.startsWith('/portal') && path !== '/portal/login';
 
   if (path.startsWith('/dashboard') && !user) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = '/login';
+    loginUrl.searchParams.set('next', path);
+    return NextResponse.redirect(loginUrl);
+  }
+
+  if (isProtectedPortalPath && !user) {
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = '/portal/login';
     loginUrl.searchParams.set('next', path);
     return NextResponse.redirect(loginUrl);
   }
@@ -42,6 +50,13 @@ export async function updateSession(request: NextRequest) {
     dashboardUrl.pathname = '/dashboard';
     dashboardUrl.search = '';
     return NextResponse.redirect(dashboardUrl);
+  }
+
+  if (path === '/portal/login' && user) {
+    const portalUrl = request.nextUrl.clone();
+    portalUrl.pathname = '/portal';
+    portalUrl.search = '';
+    return NextResponse.redirect(portalUrl);
   }
 
   response.headers.set('Cache-Control', 'private, no-store');
