@@ -19,13 +19,22 @@ type PrintableParty = {
   contact: { display_name: string | null } | null;
 };
 
+type RawPrintableParty = Omit<PrintableParty, 'contact'> & {
+  contact: { display_name: string | null } | { display_name: string | null }[] | null;
+};
+
 type PrintableIntake = {
   intake_reference: string;
   status: string;
   created_at: string;
   inquiry: Inquiry | Inquiry[] | null;
-  parties: PrintableParty[] | null;
+  parties: RawPrintableParty[] | null;
 };
+
+function firstRelated<T>(value: T | T[] | null | undefined): T | null {
+  if (Array.isArray(value)) return value[0] ?? null;
+  return value ?? null;
+}
 
 export default async function IntakePrintPacketPage({ params }: { params: { id: string } }) {
   const context = await requireFirmContext();
@@ -50,9 +59,15 @@ export default async function IntakePrintPacketPage({ params }: { params: { id: 
     .single();
 
   if (!intakeData) notFound();
-  const intake = intakeData as PrintableIntake;
-  const inquiry = Array.isArray(intake.inquiry) ? intake.inquiry[0] : intake.inquiry;
-  const parties = intake.parties ?? [];
+
+  const intake = intakeData as unknown as PrintableIntake;
+  const inquiry = firstRelated(intake.inquiry);
+  const parties: PrintableParty[] = (intake.parties ?? []).map((party) => ({
+    id: party.id,
+    proposed_role: party.proposed_role,
+    is_adverse: party.is_adverse,
+    contact: firstRelated(party.contact),
+  }));
 
   const { data: recommendation } = await supabase
     .from('recommendations')
