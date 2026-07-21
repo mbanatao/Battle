@@ -1,9 +1,11 @@
 /**
- * DocuSign API Integration (EPIC-025)
- * Handles envelope creation and status webhooks for e-signatures.
+ * DocuSign integration boundary (EPIC-025).
+ *
+ * This adapter is intentionally fail-closed until real provider requests,
+ * webhook verification, signer identity, secret handling, executed-document
+ * capture, retries, and revocation are implemented. It must never create a
+ * convincing signature request without contacting DocuSign.
  */
-
-import { createClient } from '@/lib/supabase/server';
 
 export interface Signer {
   name: string;
@@ -11,62 +13,22 @@ export interface Signer {
   role: string;
 }
 
-type SignatureStatus = 'draft' | 'sent' | 'delivered' | 'completed' | 'declined' | 'voided';
-
-const SIGNATURE_STATUSES = new Set<SignatureStatus>([
-  'draft',
-  'sent',
-  'delivered',
-  'completed',
-  'declined',
-  'voided',
-]);
-
-function isSignatureStatus(status: string): status is SignatureStatus {
-  return SIGNATURE_STATUSES.has(status as SignatureStatus);
-}
+const NOT_LIVE_MESSAGE =
+  'DocuSign integration is not live. No signature request was sent.';
 
 export class DocuSignService {
-  private firmId: string;
+  constructor(_firmId: string) {}
 
-  constructor(firmId: string) {
-    this.firmId = firmId;
+  async sendForSignature(
+    _documentVersionId: string,
+    _signers: Signer[],
+    _userId: string,
+    _matterId: string,
+  ): Promise<string> {
+    throw new Error(NOT_LIVE_MESSAGE);
   }
 
-  async sendForSignature(documentVersionId: string, signers: Signer[], userId: string, matterId: string): Promise<string> {
-    console.log(`[DocuSign] Mock sending doc ${documentVersionId} to ${signers.length} signers.`);
-
-    const supabase = await createClient();
-    const mockEnvelopeId = `env_${Math.random().toString(36).substring(7)}`;
-
-    const { error } = await supabase.from('signature_requests').insert({
-      firm_id: this.firmId,
-      matter_id: matterId,
-      document_version_id: documentVersionId,
-      provider: 'docusign',
-      provider_envelope_id: mockEnvelopeId,
-      status: 'sent',
-      signers,
-      requested_by: userId,
-    });
-
-    if (error) throw error;
-    return mockEnvelopeId;
-  }
-
-  async handleWebhook(envelopeId: string, status: string): Promise<void> {
-    console.log(`[DocuSign] Mock webhook received for ${envelopeId}: ${status}`);
-    if (!isSignatureStatus(status)) {
-      throw new Error(`Unsupported DocuSign status: ${status}`);
-    }
-
-    const supabase = await createClient();
-    const { error } = await supabase
-      .from('signature_requests')
-      .update({ status })
-      .eq('firm_id', this.firmId)
-      .eq('provider_envelope_id', envelopeId);
-
-    if (error) throw error;
+  async handleWebhook(_envelopeId: string, _status: string): Promise<void> {
+    throw new Error(NOT_LIVE_MESSAGE);
   }
 }
