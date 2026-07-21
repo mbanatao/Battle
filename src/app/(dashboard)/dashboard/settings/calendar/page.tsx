@@ -14,7 +14,7 @@ export default async function CalendarSettingsPage() {
 
   const { data: connection } = await supabase
     .from('calendar_connections')
-    .select('*')
+    .select('provider_account_id')
     .eq('user_id', user.id)
     .eq('provider', 'microsoft_graph')
     .maybeSingle();
@@ -24,15 +24,14 @@ export default async function CalendarSettingsPage() {
       <PageHeader
         eyebrow="Settings"
         title="Calendar Integrations"
-        description="Connect your external calendar to sync deadlines and hearings."
+        description="Calendar synchronization is not live yet. Existing demo records are identified clearly and can be removed."
       />
 
       <div className="max-w-2xl">
         <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
           <h3 className="mb-4 border-b pb-2 text-lg font-semibold">Microsoft Office 365</h3>
           <p className="mb-6 text-sm text-muted-foreground">
-            Connecting your Microsoft account allows BatallaOS to automatically push case deadlines
-            and firm events to your Outlook calendar.
+            BatallaOS will support Outlook calendar synchronization only after real OAuth, secure token storage, provider requests, revocation, and runtime verification are complete.
           </p>
 
           <CalendarConnectionCard connection={connection} />
