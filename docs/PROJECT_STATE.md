@@ -1,6 +1,6 @@
 # Project State
 
-**Repository status:** BatallaOS architecture and EPIC-001 quality foundation are established. Role-specific office homes, invitation-based office provisioning, and the first tightly scoped client-portal slice are implemented. The repository is not a finished law-office operating system. The first complete legal-office workflow, Phase 1A, remains the immediate functional priority.
+**Repository status:** BatallaOS now has a deployed and tested technical foundation, role-specific office homes, exact-email office provisioning, a matter-scoped client portal, the implemented Phase 1A intake-to-consultation workflow, and the first private-document upload foundation. It is not yet a finished law-office operating system. The immediate priority is observed role usability, safe document release through a real malware scanner, and completion of the remaining paper-first office workflows.
 
 ## Authoritative product scope
 
@@ -17,43 +17,68 @@ The binding references are:
 
 All 23 modules, the Case Management Core, physical/digital folder synchronization, print-first role-specific workflows, Executive Command Center, Dan's Desk, six-phase roadmap, strict legal approval, and controlled AI boundaries remain required.
 
-## Implemented now
+## Implemented and deployed now
 
-- Next.js public website shell and protected dashboard shell.
-- Supabase SSR authentication foundation.
-- Firm tenancy and membership roles.
-- Invitation-based office-user provisioning for attorneys and staff, including exact-email activation, server-controlled role/workspace assignment, resend/revoke controls, and AAL2 enforcement for privileged invitations.
-- Password and secure-email-link office sign-in; a matching pending invitation is claimed only after the exact email is authenticated.
-- First client-portal slice: separate client login, exact-email matter grants, access-pending state, revocation, safe matter cards, and append-only client/office message threads.
-- Client-portal isolation that keeps clients outside firm membership and denies access to internal matter rows, tasks, notes, billing records, evidence and unshared documents.
-- Office-side client-portal control for approving one matter at a time, resending links, revoking access, and replying to active portal threads.
-- Public inquiry and consultation request submission, including a random caller-facing inquiry reference, retry-safe idempotency, review-draft consent version, immutable original inquiry fields and request-correlated audit insertion.
-- Service-only inquiry mutation with a private database-backed five-per-15-minute source bucket keyed by a server-side HMAC; raw client addresses are not stored and the honeypot remains silent.
-- Basic inquiry and consultation queues.
-- Basic CMS table and list screen.
-- Initial contact, matter, matter-member, party, task, document, document-version and audit schemas.
-- Initial RLS and private matter-document storage policies.
-- Explicit Data API grants constrained by RLS.
-- Vitest and React Testing Library configuration.
-- Unit validation tests, inquiry component test and public inquiry server-route integration tests.
-- Playwright public-site smoke test and configuration.
-- Supabase local configuration and pgtap firm/matter/portal isolation tests.
-- GitHub CI jobs for lint, strict TypeScript, unit tests, production build, local Supabase/RLS tests and Playwright, with downloadable build and database failure logs.
-- Canonical BatallaOS master architecture and mandatory agent reading order.
-- EPIC-004 slice 1 role-home implementation: server-controlled Executive Command Center, Dan's Desk and Secretary Quick Desk presentations, persona-separated navigation, RLS-filtered counts and automated presentation/non-escalation tests. Observed usability evidence remains required.
+### Platform and security foundation
 
-## Update 2026-07-21 — Conflict decision integrity and recommendation lifecycle
+- Next.js public website and protected office/client shells.
+- Supabase SSR authentication, Postgres, RLS and private Storage.
+- Firm tenancy, membership roles and presentation-only workspace profiles.
+- Exact-email office invitations with server-controlled roles/workspaces, resend/revoke controls and privileged-invite AAL2 enforcement.
+- Password and secure-email-link office sign-in.
+- Permanent-user RLS guards and explicit Data API grants constrained by RLS.
+- GitHub CI for lint, strict TypeScript, unit tests, production build, local Supabase migrations/pgTAP/RLS and Playwright public smoke tests.
+- Vercel production deployment tied to `main`.
 
-The Phase 1A intake → conflict-review vertical slice is implemented in code (intake detail, party capture, conflict candidate search, Dan's recommendation, lawyer decision, consultation scheduling), further along than earlier sections of this document imply. This update hardens two integrity gaps against the Phase 1A Execution Contract:
+### Role-specific office homes
 
-- **The final conflict decision is now append-only.** `conflict_decisions` is an immutable ledger: recorded rows cannot be updated or deleted (RLS insert-only policy plus hard triggers), and once a terminal `clear`/`block` exists no further decision may be recorded. A non-terminal `request_info` may still be followed by a later `clear`/`block`, which the previous single-row constraint made impossible.
-- **Dan's recommendation now enforces its full lifecycle at the database.** The five states — Draft, Ready for Atty. Batalla, Returned for Clarification, Accepted, Superseded — are gated by triggers: `returned`/`accepted`/`superseded` are lawyer-only regardless of UI path or personalized title, invalid transitions are rejected, and an accepted recommendation is locked. Accepting a recommendation never satisfies the final conflict-decision gate.
+- Executive Command Center for the managing partner.
+- Dan's Desk for the associate role.
+- Secretary Quick Desk for the legal-secretary role.
+- Persona-separated navigation and RLS-filtered metrics.
+- Workspace profile affects presentation only and is not used for authorization.
 
-Migration: `202607210018_phase1a_decision_and_recommendation_lifecycle.sql`. Verification: ESLint, strict TypeScript and unit tests (including the new `recommendation-lifecycle` suite) pass locally; the new `phase1a_decision_immutability` pgtap suite is written but runs only in CI/Docker and has not been executed locally. Observed browser usability of the review screen remains required and is not claimed complete. (Merged in PR #12; verified green in CI including the pgtap suite.)
+### Client portal
 
-- **Consultation scheduling is now blocked until clearance at the database.** Double-booking was already prevented by a trigger, but the "blocked until conflict clearance" gate lived only in the `scheduleConsultation` action. Because `intake.status` is writable by any intake editor (including the legal secretary), the gate now keys off the immutable, lawyer-only `clear` conflict decision instead: `require_conflict_clearance` (migration `202607210019`) rejects any consultation insert for an intake without a recorded `clear` decision. The server action was updated to match and now also permits rescheduling after a cancellation. The `phase1a_consultations` pgtap suite gains negative tests proving a `cleared` status alone, or a non-clearing `request_info` decision, does not permit scheduling. Runs in CI/Docker; not executed locally.
+- Separate client login with password or secure email link.
+- Exact-email, revocable, one-matter access grants.
+- Safe portal matter cards and append-only client/office messaging.
+- Client isolation from firm membership, internal matters, tasks, notes, billing, evidence and unshared documents.
+- Office-side portal administration for grants, revocation and messaging.
 
-## Verification status
+### Public inquiry and Phase 1A workflow
+
+- Public inquiry and consultation-request submission.
+- Random caller-facing inquiry reference separate from internal intake/matter references.
+- Retry-safe idempotency, consent versioning, immutable original inquiry fields and request-correlated audit insertion.
+- Private database-backed public-submission rate limiting keyed by a server-side HMAC; raw client addresses are not stored.
+- Inquiry queues, intake detail, party capture, aliases, conflict candidate display, Dan recommendation, final lawyer decision and consultation scheduling.
+- Recommendation lifecycle enforced at the database: `draft`, `ready_for_review`, `returned`, `accepted`, `superseded`.
+- Append-only conflict decisions with lawyer-only insertion and terminal-decision enforcement.
+- Intake state machine enforced at the database.
+- Consultation scheduling blocked until an authoritative append-only `clear` decision exists.
+- Lawyer double-booking protection.
+- Printable intake/conflict packet identity with Chromium-verified `Page N of M` output.
+
+### Matter and document foundation
+
+- Contact, matter, matter-membership, party, task, document, document-version, audit and portal schemas.
+- Initial matter list and matter workspace routes.
+- Private signed uploads to Supabase Storage.
+- Matter-scoped storage paths.
+- PDF, DOCX, JPG, PNG and TXT allowlisting with a 25 MB limit.
+- Extension/MIME matching, file-signature inspection, server-side size verification and SHA-256 calculation.
+- Atomic document/version finalization and named audit events.
+- Short-lived audited signed downloads.
+- Downloads blocked until checksum verification and malware status are both cleared.
+
+### Non-live integrations contained
+
+- Microsoft Calendar and DocuSign placeholder effects are disabled.
+- The UI does not manufacture connection records, events, envelopes or completion claims.
+- Historical mock/demo records are labeled as non-live.
+
+## Production verification status
 
 Externally verified in GitHub CI:
 
@@ -62,68 +87,69 @@ Externally verified in GitHub CI:
 - Unit tests.
 - Next.js production build.
 - Supabase migrations.
-- PostgreSQL pgtap/RLS suite, including office invitation activation and cross-client portal isolation.
-- Playwright public smoke test.
+- PostgreSQL pgTAP/RLS suites, including office invitation activation, cross-client isolation, recommendation transitions, conflict-decision immutability, consultation clearance and intake state transitions.
+- Playwright public-site smoke test.
 
-## Immediate functional priority: Phase 1A
+Runtime-verified in production with synthetic identities and RLS active:
 
-The repository must next deliver this full workflow:
+- Managing-partner authentication and Executive Command Center data.
+- Associate authentication and Dan's Desk data.
+- Legal-secretary authentication and Secretary Quick Desk data.
+- Client authentication, exactly one portal matter card and zero direct internal matter/task visibility.
+- Dan recommendation creation and submission.
+- Lawyer recommendation acceptance.
+- Separate append-only `clear` conflict decision.
+- Intake transition to `cleared`.
+- Consultation insertion through the database clearance gate.
+- Intake transition to `consultation_scheduled`.
 
-`Public inquiry → staff review → party capture → conflict warning → senior-associate recommendation where assigned → lawyer decision → consultation scheduling`
+See `docs/implementation-reports/PILOT_001_RUNTIME_EVIDENCE.md`.
 
-Required missing parts include:
+## Immediate priority: pilot hardening and observed usability
 
-- creation of the separate internal intake/matter reference and its link to the implemented random public inquiry reference;
-- detailed intake screen and ownership;
-- adverse-party, organization, alias and relationship capture;
-- referral channel and authorized referrer/introducer attribution with provenance;
-- conflict candidate search and visible match reasons;
-- Data-backed Dan recommendations, permission-scoped relationships/referrals, hearings, knowledge and printing behind the new distinct Dan's Desk;
-- visibly attributed Dan recommendation with revision/status history, separate from final lawyer decision;
-- lawyer-only append-only decisions;
-- controlled inquiry state transitions;
-- scheduling blocked until clearance;
-- lawyer double-booking protection;
-- printable intake, conflict, recommendation and consultation packets;
-- Executive Command Center decision and waiting-client queues;
-- complete validation, audit, RLS, browser and rollback evidence;
-- negative authorization proof that personalized titles, professional influence, referral ownership and dashboards do not change contact/matter access or approval authority.
+The next release slice is not another broad module expansion. It must prove that the existing core works for real office behavior.
 
-## Security work in progress
+Required next work:
 
-EPIC-002 is partially implemented through exact-email invitation claiming, role/workspace assignment, privileged-invite AAL2 enforcement and permanent-user RLS guards. Complete MFA enrollment/enforcement, suspension, offboarding, device/session administration and immediate session revocation remain unfinished. These controls support the product but do not substitute for Phase 1A.
+1. Human-observed browser sign-in for Atty. Batalla, Dan, the secretary and a synthetic client on mobile and desktop.
+2. Human completion of the Phase 1A steps through the UI, including print output.
+3. Negative browser tests for direct unauthorized URLs and cross-role navigation leakage.
+4. Real malware scanning for uploaded documents, with explicit `clean`, `infected` and `error` results.
+5. A successful private upload → scan → audited download run using synthetic content.
+6. One-page role guides and an observed staff usability session.
+7. Password rotation and individual credentials before any real client information is introduced.
+8. Accurate release notes, rollback steps and cleanup instructions for synthetic pilot data.
 
 ## Present but incomplete
 
-- Contacts: read-only list; no full CRUD, relationships, duplicate merge or conflict search.
-- Matters: read-only list; no creation wizard, details workspace, chronology or lifecycle.
-- Tasks: read-only list; no mutation, reminders, dependencies or deadline history.
-- Documents: schema and policy foundation; no upload/version/download/share UI.
-- CMS: list foundation; no approval and publishing workflow.
-- Security: invitation and policy foundations exist; no complete MFA enrollment, user suspension, offboarding, device, session, export or incident UI.
-- Client portal: exact-email matter grants, safe matter cards and append-only messaging are implemented; document sharing, acknowledgments, client requests, appointments, notification delivery, attachment quarantine and complete portal administration remain unimplemented.
-- Executive Command Center: role-specific home and RLS-filtered attention counts are implemented; the final conflict-decision queue, hearing preparation, print packet and monthly report remain unimplemented.
-- Dan's Desk: role-specific presentation, assigned-case/work counts and persona-separated navigation are implemented; recommendation records, permission-scoped relationship/referral follow-up, knowledge, hearing and print workflows remain unimplemented.
-- Secretary Quick Desk: the separate guided home and intake/appointment entry points are implemented; scanning, call log, packet printing and physical-folder finding remain unimplemented.
-- Paper-first adoption: EPIC-004 slice 1 is implemented; printing, scanning, physical-folder tracking, one-page guides, observed staff pilot and paper/digital reconciliation remain unimplemented.
+- **Contacts:** list and intake-party capture exist; full CRUD, relationship management, duplicate merge and mature conflict search remain incomplete.
+- **Matters:** list, scoped access and initial workspace routes exist; full creation wizard, chronology, lifecycle and team administration remain incomplete.
+- **Tasks:** list and assignments exist; complete mutation, reminders, dependencies and deadline history remain incomplete.
+- **Documents:** upload/integrity/quarantine/download gates exist; real malware scanning, OCR, sharing, acknowledgments, templates and evidence workflows remain incomplete.
+- **CMS:** list foundation exists; approval and publishing workflow remain incomplete.
+- **Security:** invitation and RLS foundations exist; complete MFA enrollment/enforcement, suspension, offboarding, device/session administration and immediate session revocation remain incomplete.
+- **Client portal:** matter cards and messaging exist; client document sharing, requests, appointments, notifications, attachment quarantine and full portal administration remain incomplete.
+- **Executive Command Center:** core attention metrics exist; full hearing preparation, print center and monthly reporting remain incomplete.
+- **Dan's Desk:** assigned cases, assigned tasks and conflict-review counts exist; relationship/referral follow-up, knowledge, hearing and broader print workflows remain incomplete.
+- **Secretary Quick Desk:** inquiry and appointment queues exist; scanning, call log, packet center and physical-folder finding remain incomplete.
+- **Paper-first adoption:** intake packet printing exists; scanning, physical-folder tracking, one-page guides, observed staff pilot and paper/digital reconciliation remain incomplete.
 
 ## Not implemented yet
 
 - Complete MFA enrollment/enforcement, suspension, offboarding and immediate session revocation.
-- Complete cross-module audit/request-correlation service and audit viewer beyond the inquiry insertion correlation now implemented.
-- Complete structured intake and conflict checking.
-- Matter workspace and matter-level team administration.
+- Complete cross-module audit/request-correlation service and audit viewer.
+- Full matter chronology, events, deadlines, reminders and office calendar.
 - Physical folder QR/location/movement tracking.
-- Hearings, events, deadlines, reminders and office calendar.
-- Document vault, evidence chain, OCR, templates, packet generation and e-signature.
+- Real malware scanner, OCR, mature evidence chain, templates and packet generation.
+- Live calendar and e-signature providers with verified webhooks.
 - Complete portal document sharing, acknowledgments, client requests, attachments and appointments.
 - Timekeeping, expenses, retainers, billing, receipts and payment reconciliation.
 - Internal knowledge, office memory and controlled production AI.
 - Operational, management and reputation reports.
-- Full module-level automated test coverage, backup restoration drill and penetration test.
+- Backup restoration drill and penetration test.
 
 ## Meaning of this repository
 
-The repository contains the BatallaOS construction manual, a tested technical foundation, and partial implementation slices.
+The repository contains the BatallaOS construction manual, a tested technical foundation, deployed workflow slices and production pilot evidence.
 
-A form, table, schema, documentation page, dashboard card, personalized title or isolated security feature is not a completed BatallaOS module. Completion requires the end-to-end workflow, validation, authorization, audit behavior, printable output where applicable, observed role usability, error states, tests, documentation, deployment evidence, and safe rollback required by the repository Definition of Done.
+A form, table, schema, documentation page, dashboard card, personalized title or isolated security feature is not a completed BatallaOS module. Completion requires the end-to-end workflow, validation, authorization, audit behavior, printable output where applicable, observed role usability, error states, tests, documentation, deployment evidence and safe rollback required by the repository Definition of Done.
