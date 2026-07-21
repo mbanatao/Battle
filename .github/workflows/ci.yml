@@ -133,14 +133,19 @@ jobs:
           } >> "$GITHUB_ENV"
       - run: npx playwright install --with-deps chromium
       - name: Run public and authenticated browser tests
-        run: npm run test:e2e
-      - name: Upload authenticated role screenshots and traces
+        shell: bash
+        run: |
+          set -o pipefail
+          npm run test:e2e 2>&1 | tee /tmp/browser-test.log
+      - name: Upload authenticated role screenshots, traces, and browser log
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: authenticated-role-pilot-${{ github.run_id }}
-          path: test-results/
-          if-no-files-found: ignore
+          path: |
+            /tmp/browser-test.log
+            test-results/
+          if-no-files-found: warn
           retention-days: 7
       - name: Stop local Supabase
         if: always()
