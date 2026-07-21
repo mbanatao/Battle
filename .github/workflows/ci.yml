@@ -129,6 +129,7 @@ jobs:
             echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$PUBLIC_KEY"
             echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY"
             echo "SUPABASE_SERVICE_ROLE_KEY=$ADMIN_KEY"
+            echo "SUPABASE_DB_URL=$DB_URL"
             echo "NEXT_PUBLIC_FIRM_SLUG=batalla-associates"
             echo "E2E_AUTHENTICATED=true"
           } >> "$GITHUB_ENV"
