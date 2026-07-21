@@ -6,9 +6,15 @@ import { createClient } from '@/lib/supabase/server';
 import { CreateTaskForm } from './CreateTaskForm';
 import { TaskCard } from './TaskCard';
 
+type Profile = { display_name: string | null };
+
 type TeamMember = {
   user_id: string;
-  profiles: { display_name: string | null } | null;
+  profiles: Profile | null;
+};
+
+type RawTeamMember = Omit<TeamMember, 'profiles'> & {
+  profiles: Profile | Profile[] | null;
 };
 
 type TaskRow = {
@@ -20,8 +26,17 @@ type TaskRow = {
   assigned_to: string | null;
   due_at: string | null;
   row_version: number;
-  assignee: { display_name: string | null } | null;
+  assignee: Profile | null;
 };
+
+type RawTaskRow = Omit<TaskRow, 'assignee'> & {
+  assignee: Profile | Profile[] | null;
+};
+
+function firstRelated<T>(value: T | T[] | null | undefined): T | null {
+  if (Array.isArray(value)) return value[0] ?? null;
+  return value ?? null;
+}
 
 export default async function MatterTasksPage({ params }: { params: { id: string } }) {
   const context = await requireFirmContext();
@@ -49,12 +64,18 @@ export default async function MatterTasksPage({ params }: { params: { id: string
     .eq('firm_id', context.firm.id)
     .eq('matter_id', matter.id);
 
-  const team = (teamData ?? []) as TeamMember[];
+  const team: TeamMember[] = ((teamData ?? []) as unknown as RawTeamMember[]).map((member) => ({
+    user_id: member.user_id,
+    profiles: firstRelated(member.profiles),
+  }));
   const staffList = team.map((member) => ({
     id: member.user_id,
     name: member.profiles?.display_name || 'Unknown',
   }));
-  const tasks = (tasksData ?? []) as TaskRow[];
+  const tasks: TaskRow[] = ((tasksData ?? []) as unknown as RawTaskRow[]).map((task) => ({
+    ...task,
+    assignee: firstRelated(task.assignee),
+  }));
 
   return (
     <div className="space-y-8">
