@@ -1,6 +1,6 @@
 begin;
 
-select plan(16);
+select plan(20);
 
 -- Helper function exists and encodes the lifecycle
 select has_function(
@@ -14,6 +14,45 @@ select ok(
 select ok(
   not public.recommendation_transition_allowed('accepted', 'ready_for_review'),
   'accepted -> ready_for_review is blocked'
+);
+
+-- RLS independently matches the append-only ledger contract.
+select results_eq(
+  $$ select count(*)::integer
+     from pg_policies
+     where schemaname = 'public'
+       and tablename = 'conflict_decisions'
+       and policyname = 'conflict_decisions_insert'
+       and cmd = 'INSERT' $$,
+  $$ values (1::integer) $$,
+  'Exactly one canonical conflict decision insert policy exists'
+);
+select results_eq(
+  $$ select count(*)::integer
+     from pg_policies
+     where schemaname = 'public'
+       and tablename = 'conflict_decisions'
+       and cmd = 'UPDATE' $$,
+  $$ values (0::integer) $$,
+  'Conflict decisions expose no UPDATE policy'
+);
+select results_eq(
+  $$ select count(*)::integer
+     from pg_policies
+     where schemaname = 'public'
+       and tablename = 'conflict_decisions'
+       and cmd = 'DELETE' $$,
+  $$ values (0::integer) $$,
+  'Conflict decisions expose no DELETE policy'
+);
+select results_eq(
+  $$ select count(*)::integer
+     from pg_policies
+     where schemaname = 'public'
+       and tablename = 'conflict_decisions'
+       and policyname like 'conflict_decisions_write%' $$,
+  $$ values (0::integer) $$,
+  'No legacy generated conflict decision write policies remain'
 );
 
 -- Fixtures
@@ -97,7 +136,7 @@ select lives_ok(
 );
 select lives_ok(
   $$ insert into public.conflict_decisions (firm_id, intake_id, check_id, disposition, conditions, lawyer_id)
-     values ('00000000-0000-0000-0000-0000000000d1', 'd0000000-0000-0000-0000-00000000000b', 'e0000000-0000-0000-0000-00000000000b', 'clear', 'No conflict.', 'a0000000-0000-0000-0000-0000000000d1') $$,
+     values ('00000000-0000-0000-0000-0000000000d1', 'd0000000-0000-0000-00000000000b', 'e0000000-0000-0000-0000-00000000000b', 'clear', 'No conflict.', 'a0000000-0000-0000-0000-0000000000d1') $$,
   'request_info can be followed by a terminal clear'
 );
 -- A terminal decision now exists; no further decision is allowed
