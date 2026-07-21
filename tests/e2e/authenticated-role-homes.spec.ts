@@ -33,6 +33,14 @@ async function expectMetric(page: Page, label: string, value: number): Promise<v
   await expect(metric.getByText(String(value), { exact: true })).toBeVisible();
 }
 
+async function expectNoHorizontalOverflow(page: Page): Promise<void> {
+  const dimensions = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth + 1);
+}
+
 async function captureEvidence(page: Page, testInfo: TestInfo, name: string): Promise<void> {
   await page.screenshot({
     path: testInfo.outputPath(`${name}.png`),
@@ -56,6 +64,7 @@ test.describe('authenticated four-role pilot', () => {
     await expectMetric(page, 'Open cases', 1);
     await expectMetric(page, 'Urgent work', 1);
     await expect(roleHome.getByText("Dan's Recommendation remains separate", { exact: false })).toHaveCount(0);
+    await expectNoHorizontalOverflow(page);
 
     await captureEvidence(page, testInfo, 'executive-command-center');
   });
@@ -72,6 +81,7 @@ test.describe('authenticated four-role pilot', () => {
     await expectMetric(page, 'Pending Conflict Checks', 1);
     await expect(roleHome.getByText("Dan's Recommendation remains separate", { exact: false })).toBeVisible();
     await expect(roleHome.getByRole('heading', { name: 'New Client' })).toHaveCount(0);
+    await expectNoHorizontalOverflow(page);
 
     await captureEvidence(page, testInfo, 'dan-desk');
   });
@@ -87,6 +97,7 @@ test.describe('authenticated four-role pilot', () => {
     await expectMetric(page, 'Appointment requests', 1);
     await expect(roleHome.getByRole('heading', { name: 'New Client' })).toBeVisible();
     await expect(roleHome.getByText("Dan's Desk", { exact: true })).toHaveCount(0);
+    await expectNoHorizontalOverflow(page);
 
     await captureEvidence(page, testInfo, 'secretary-quick-desk');
   });
@@ -99,11 +110,13 @@ test.describe('authenticated four-role pilot', () => {
     await expect(page.getByRole('heading', { level: 2, name: 'Authenticated Role Pilot Matter' })).toBeVisible();
     await expect(page.getByText('Restricted by design', { exact: true })).toBeVisible();
     await expect(page.getByText('Internal notes, tasks, evidence, billing records', { exact: false })).toBeVisible();
+    await expectNoHorizontalOverflow(page);
 
     await captureEvidence(page, testInfo, 'client-portal');
 
     await page.goto('/dashboard');
     await expect(page).toHaveURL(/\/access-pending$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Firm access is not assigned.' })).toBeVisible();
+    await expectNoHorizontalOverflow(page);
   });
 });
