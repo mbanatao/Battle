@@ -97,19 +97,58 @@ jobs:
         run: supabase stop --no-backup
 
   browser:
-    name: Playwright public smoke test
+    name: Playwright public and authenticated role pilot
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.109.1
       - name: Import and install locked dependencies
         run: |
           npx --yes pnpm@10.13.1 import
           npx --yes pnpm@10.13.1 install --frozen-lockfile --ignore-scripts
+      - name: Start local Supabase for authenticated browser tests
+        shell: bash
+        run: |
+          if ! supabase start > /tmp/browser-supabase-start.log 2>&1; then
+            echo "::group::Supabase startup failure"
+            tail -n 200 /tmp/browser-supabase-start.log
+            echo "::endgroup::"
+            exit 1
+          fi
+          eval "$(supabase status -o env)"
+          PUBLIC_KEY="${PUBLISHABLE_KEY:-$ANON_KEY}"
+          ADMIN_KEY="${SECRET_KEY:-$SERVICE_ROLE_KEY}"
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
+            echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$PUBLIC_KEY"
+            echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$ADMIN_KEY"
+            echo "SUPABASE_DB_URL=$DB_URL"
+            echo "NEXT_PUBLIC_FIRM_SLUG=batalla-associates"
+            echo "E2E_AUTHENTICATED=true"
+          } >> "$GITHUB_ENV"
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
-        env:
-          NEXT_PUBLIC_FIRM_SLUG: batalla-associates
+      - name: Run public and authenticated browser tests
+        shell: bash
+        run: |
+          set -o pipefail
+          npm run test:e2e 2>&1 | tee /tmp/browser-test.log
+      - name: Upload authenticated role screenshots, traces, and browser log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: authenticated-role-pilot-${{ github.run_id }}
+          path: |
+            /tmp/browser-test.log
+            test-results/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Stop local Supabase
+        if: always()
+        run: supabase stop --no-backup

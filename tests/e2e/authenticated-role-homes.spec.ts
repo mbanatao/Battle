@@ -1,0 +1,109 @@
+import { expect, test, type Page, type TestInfo } from '@playwright/test';
+
+const PASSWORD = 'testingthelaw';
+
+const accounts = {
+  attorney: 'pilot.attorney@batalla.test',
+  dan: 'pilot.dan@batalla.test',
+  secretary: 'pilot.secretary@batalla.test',
+  client: 'pilot.client@batalla.test',
+} as const;
+
+async function signInOffice(page: Page, email: string): Promise<void> {
+  await page.goto('/login');
+  await page.getByLabel('Office email').fill(email);
+  await page.getByLabel('Password').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Sign in with password' }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+}
+
+async function signInClient(page: Page): Promise<void> {
+  await page.goto('/portal/login');
+  await page.getByLabel('Email used by the law office').fill(accounts.client);
+  await page.getByLabel('Password').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Sign in with password' }).click();
+  await expect(page).toHaveURL(/\/portal$/);
+}
+
+async function expectMetric(page: Page, label: string, value: number): Promise<void> {
+  const metric = page.locator('article').filter({
+    has: page.getByText(label, { exact: true }),
+  }).first();
+  await expect(metric).toBeVisible();
+  await expect(metric.getByText(String(value), { exact: true })).toBeVisible();
+}
+
+async function captureEvidence(page: Page, testInfo: TestInfo, name: string): Promise<void> {
+  await page.screenshot({
+    path: testInfo.outputPath(`${name}.png`),
+    fullPage: true,
+  });
+}
+
+test.describe('authenticated four-role pilot', () => {
+  test.skip(process.env.E2E_AUTHENTICATED !== 'true', 'Requires the local Supabase authenticated fixture.');
+
+  test('Atty. Batalla receives the Executive Command Center and firm-wide attention counts', async ({ page }, testInfo) => {
+    await signInOffice(page, accounts.attorney);
+
+    const roleHome = page.getByTestId('role-home');
+    await expect(roleHome).toHaveAttribute('data-workspace', 'executive_command_center');
+    await expect(roleHome.getByText('Executive Command Center', { exact: true })).toBeVisible();
+    await expect(roleHome.getByRole('heading', { level: 1 })).toContainText('Atty. Batalla');
+    await expectMetric(page, 'New inquiries', 1);
+    await expectMetric(page, 'Appointment requests', 1);
+    await expectMetric(page, 'Pending Decisions', 1);
+    await expectMetric(page, 'Open cases', 1);
+    await expectMetric(page, 'Urgent work', 1);
+    await expect(roleHome.getByText("Dan's Recommendation remains separate", { exact: false })).toHaveCount(0);
+
+    await captureEvidence(page, testInfo, 'executive-command-center');
+  });
+
+  test("Dan receives Dan's Desk with only assigned case and review work", async ({ page }, testInfo) => {
+    await signInOffice(page, accounts.dan);
+
+    const roleHome = page.getByTestId('role-home');
+    await expect(roleHome).toHaveAttribute('data-workspace', 'dan_desk');
+    await expect(roleHome.getByText("Dan's Desk", { exact: true })).toBeVisible();
+    await expect(roleHome.getByRole('heading', { level: 1 })).toContainText('Dan');
+    await expectMetric(page, 'My open cases', 1);
+    await expectMetric(page, 'Reviews for me', 1);
+    await expectMetric(page, 'Pending Conflict Checks', 1);
+    await expect(roleHome.getByText("Dan's Recommendation remains separate", { exact: false })).toBeVisible();
+    await expect(roleHome.getByRole('heading', { name: 'New Client' })).toHaveCount(0);
+
+    await captureEvidence(page, testInfo, 'dan-desk');
+  });
+
+  test('the secretary receives the Quick Desk and guided first-contact queues', async ({ page }, testInfo) => {
+    await signInOffice(page, accounts.secretary);
+
+    const roleHome = page.getByTestId('role-home');
+    await expect(roleHome).toHaveAttribute('data-workspace', 'secretary_quick_desk');
+    await expect(roleHome.getByText('Secretary Quick Desk', { exact: true })).toBeVisible();
+    await expect(roleHome.getByRole('heading', { level: 1 })).toContainText('Pilot Secretary');
+    await expectMetric(page, 'New inquiries', 1);
+    await expectMetric(page, 'Appointment requests', 1);
+    await expect(roleHome.getByRole('heading', { name: 'New Client' })).toBeVisible();
+    await expect(roleHome.getByText("Dan's Desk", { exact: true })).toHaveCount(0);
+
+    await captureEvidence(page, testInfo, 'secretary-quick-desk');
+  });
+
+  test('the client sees one approved matter and cannot enter the internal dashboard', async ({ page }, testInfo) => {
+    await signInClient(page);
+
+    await expect(page.getByRole('heading', { level: 1, name: 'My matters' })).toBeVisible();
+    await expect(page.getByText('PILOT-LOCAL-001', { exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Authenticated Role Pilot Matter' })).toBeVisible();
+    await expect(page.getByText('Restricted by design', { exact: true })).toBeVisible();
+    await expect(page.getByText('Internal notes, tasks, evidence, billing records', { exact: false })).toBeVisible();
+
+    await captureEvidence(page, testInfo, 'client-portal');
+
+    await page.goto('/dashboard');
+    await expect(page).toHaveURL(/\/access-pending$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Firm access is not assigned.' })).toBeVisible();
+  });
+});
