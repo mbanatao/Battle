@@ -1,6 +1,6 @@
 # Project State
 
-**Repository status:** BatallaOS architecture and EPIC-001 quality foundation are established. The repository is not a finished law-office operating system. The first complete legal-office workflow, Phase 1A, remains the immediate functional priority.
+**Repository status:** BatallaOS architecture and EPIC-001 quality foundation are established. Role-specific office homes, invitation-based office provisioning, and the first tightly scoped client-portal slice are implemented. The repository is not a finished law-office operating system. The first complete legal-office workflow, Phase 1A, remains the immediate functional priority.
 
 ## Authoritative product scope
 
@@ -22,6 +22,11 @@ All 23 modules, the Case Management Core, physical/digital folder synchronizatio
 - Next.js public website shell and protected dashboard shell.
 - Supabase SSR authentication foundation.
 - Firm tenancy and membership roles.
+- Invitation-based office-user provisioning for attorneys and staff, including exact-email activation, server-controlled role/workspace assignment, resend/revoke controls, and AAL2 enforcement for privileged invitations.
+- Password and secure-email-link office sign-in; a matching pending invitation is claimed only after the exact email is authenticated.
+- First client-portal slice: separate client login, exact-email matter grants, access-pending state, revocation, safe matter cards, and append-only client/office message threads.
+- Client-portal isolation that keeps clients outside firm membership and denies access to internal matter rows, tasks, notes, billing records, evidence and unshared documents.
+- Office-side client-portal control for approving one matter at a time, resending links, revoking access, and replying to active portal threads.
 - Public inquiry and consultation request submission, including a random caller-facing inquiry reference, retry-safe idempotency, review-draft consent version, immutable original inquiry fields and request-correlated audit insertion.
 - Service-only inquiry mutation with a private database-backed five-per-15-minute source bucket keyed by a server-side HMAC; raw client addresses are not stored and the honeypot remains silent.
 - Basic inquiry and consultation queues.
@@ -32,10 +37,10 @@ All 23 modules, the Case Management Core, physical/digital folder synchronizatio
 - Vitest and React Testing Library configuration.
 - Unit validation tests, inquiry component test and public inquiry server-route integration tests.
 - Playwright public-site smoke test and configuration.
-- Supabase local configuration and pgtap firm/matter isolation tests.
-- GitHub CI jobs for lint, strict TypeScript, unit tests, production build, local Supabase/RLS tests and Playwright.
+- Supabase local configuration and pgtap firm/matter/portal isolation tests.
+- GitHub CI jobs for lint, strict TypeScript, unit tests, production build, local Supabase/RLS tests and Playwright, with downloadable build and database failure logs.
 - Canonical BatallaOS master architecture and mandatory agent reading order.
-- EPIC-004 slice 1 role-home implementation: server-controlled Executive Command Center, Dan's Desk and Secretary Quick Desk presentations, persona-separated navigation, RLS-filtered counts and automated presentation/non-escalation tests. CI and observed usability evidence remain required.
+- EPIC-004 slice 1 role-home implementation: server-controlled Executive Command Center, Dan's Desk and Secretary Quick Desk presentations, persona-separated navigation, RLS-filtered counts and automated presentation/non-escalation tests. Observed usability evidence remains required.
 
 ## Verification status
 
@@ -46,7 +51,7 @@ Externally verified in GitHub CI:
 - Unit tests.
 - Next.js production build.
 - Supabase migrations.
-- PostgreSQL pgtap/RLS suite.
+- PostgreSQL pgtap/RLS suite, including office invitation activation and cross-client portal isolation.
 - Playwright public smoke test.
 
 ## Immediate functional priority: Phase 1A
@@ -75,7 +80,7 @@ Required missing parts include:
 
 ## Security work in progress
 
-EPIC-002 membership hardening exists as a draft branch and remains incomplete. It is a supporting security dependency, not the product itself and not a substitute for Phase 1A.
+EPIC-002 is partially implemented through exact-email invitation claiming, role/workspace assignment, privileged-invite AAL2 enforcement and permanent-user RLS guards. Complete MFA enrollment/enforcement, suspension, offboarding, device/session administration and immediate session revocation remain unfinished. These controls support the product but do not substitute for Phase 1A.
 
 ## Present but incomplete
 
@@ -84,22 +89,23 @@ EPIC-002 membership hardening exists as a draft branch and remains incomplete. I
 - Tasks: read-only list; no mutation, reminders, dependencies or deadline history.
 - Documents: schema and policy foundation; no upload/version/download/share UI.
 - CMS: list foundation; no approval and publishing workflow.
-- Security: policy and test foundation; no complete user, MFA, device, session, export or incident UI.
+- Security: invitation and policy foundations exist; no complete MFA enrollment, user suspension, offboarding, device, session, export or incident UI.
+- Client portal: exact-email matter grants, safe matter cards and append-only messaging are implemented; document sharing, acknowledgments, client requests, appointments, notification delivery, attachment quarantine and complete portal administration remain unimplemented.
 - Executive Command Center: role-specific home and RLS-filtered attention counts are implemented; the final conflict-decision queue, hearing preparation, print packet and monthly report remain unimplemented.
 - Dan's Desk: role-specific presentation, assigned-case/work counts and persona-separated navigation are implemented; recommendation records, permission-scoped relationship/referral follow-up, knowledge, hearing and print workflows remain unimplemented.
 - Secretary Quick Desk: the separate guided home and intake/appointment entry points are implemented; scanning, call log, packet printing and physical-folder finding remain unimplemented.
-- Paper-first adoption: EPIC-004 slice 1 is implemented locally; printing, scanning, physical-folder tracking, one-page guides, observed staff pilot and paper/digital reconciliation remain unimplemented.
+- Paper-first adoption: EPIC-004 slice 1 is implemented; printing, scanning, physical-folder tracking, one-page guides, observed staff pilot and paper/digital reconciliation remain unimplemented.
 
 ## Not implemented yet
 
-- Complete auth invitation, activation, MFA enforcement, suspension, offboarding and immediate session revocation.
+- Complete MFA enrollment/enforcement, suspension, offboarding and immediate session revocation.
 - Complete cross-module audit/request-correlation service and audit viewer beyond the inquiry insertion correlation now implemented.
 - Complete structured intake and conflict checking.
 - Matter workspace and matter-level team administration.
 - Physical folder QR/location/movement tracking.
 - Hearings, events, deadlines, reminders and office calendar.
 - Document vault, evidence chain, OCR, templates, packet generation and e-signature.
-- Client portal and secure messaging.
+- Complete portal document sharing, acknowledgments, client requests, attachments and appointments.
 - Timekeeping, expenses, retainers, billing, receipts and payment reconciliation.
 - Internal knowledge, office memory and controlled production AI.
 - Operational, management and reputation reports.
