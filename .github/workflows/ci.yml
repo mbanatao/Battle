@@ -64,6 +64,16 @@ jobs:
             exit 1
           fi
           cat /tmp/supabase-test.log
+      - name: Upload database failure logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: supabase-database-failure-${{ github.run_id }}
+          path: |
+            /tmp/supabase-start.log
+            /tmp/supabase-test.log
+          if-no-files-found: ignore
+          retention-days: 3
       - name: Stop local Supabase
         if: always()
         run: supabase stop --no-backup
