@@ -7,6 +7,10 @@
 -- creation remains restricted to the hardened convert_inquiry_to_intake RPC.
 grant select, update on table public.intakes to authenticated;
 
+-- Intake parties are created by the authenticated guided-intake workflow and
+-- remain restricted by same-firm RLS policies.
+grant select, insert on table public.intake_parties to authenticated;
+
 -- Deadline revisions are written only by the hardened concurrent-update RPC,
 -- but authorized matter users need to read the resulting audit history.
 grant select on table public.deadline_revisions to authenticated;
