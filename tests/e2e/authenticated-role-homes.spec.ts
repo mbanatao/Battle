@@ -86,7 +86,7 @@ test.describe('authenticated four-role pilot', () => {
     await captureEvidence(page, testInfo, 'dan-desk');
   });
 
-  test('the secretary receives the Quick Desk and guided first-contact queues', async ({ page }, testInfo) => {
+  test('the secretary receives the Quick Desk and can find the approved paper folder', async ({ page }, testInfo) => {
     await signInOffice(page, accounts.secretary);
 
     const roleHome = page.getByTestId('role-home');
@@ -100,6 +100,15 @@ test.describe('authenticated four-role pilot', () => {
     await expectNoHorizontalOverflow(page);
 
     await captureEvidence(page, testInfo, 'secretary-quick-desk');
+
+    await roleHome.getByRole('link', { name: /Find Folder/ }).click();
+    await expect(page).toHaveURL(/\/dashboard\/folders$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Find Folder' })).toBeVisible();
+    await expect(page.getByText('PILOT-LOCAL-001-V1', { exact: true })).toBeVisible();
+    await expect(page.getByText('Cabinet A · Drawer 2 · Pilot files', { exact: true })).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+
+    await captureEvidence(page, testInfo, 'secretary-find-folder');
   });
 
   test('the client sees one approved matter and cannot enter the internal dashboard', async ({ page }, testInfo) => {
