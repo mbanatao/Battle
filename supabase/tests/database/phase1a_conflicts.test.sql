@@ -43,7 +43,7 @@ values (
   'conflict@test.com',
   'email',
   'Conflict',
-  'Msg',
+  'Conflict test message with enough detail.',
   now(),
   'reviewing',
   'INQ-C-1234',
