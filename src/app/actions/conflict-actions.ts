@@ -8,6 +8,7 @@ import {
   recommendationTransitionAllowed,
   type RecommendationStatus,
 } from '@/lib/validation/recommendation';
+import { intakeTransitionAllowed, type IntakeStatus } from '@/lib/validation/intake';
 
 const LAWYER_ROLES = ['firm_admin', 'managing_partner', 'partner'];
 
@@ -223,6 +224,27 @@ export async function recordConflictDecision(data: z.infer<typeof DecisionSchema
 
     if (!membership) return { ok: false, message: 'No firm membership' };
 
+    const newStatus: IntakeStatus = disposition === 'clear'
+      ? 'cleared'
+      : disposition === 'block'
+        ? 'rejected'
+        : 'conflict_review';
+
+    // Validate the intake transition before writing the immutable decision so an
+    // illegal state change cannot leave an orphaned decision row. The database
+    // trigger remains the authoritative gate.
+    const { data: intakeRow } = await supabase
+      .from('intakes')
+      .select('status')
+      .eq('id', intakeId)
+      .eq('firm_id', membership.firm_id)
+      .single();
+
+    if (!intakeRow) return { ok: false, message: 'Intake not found' };
+    if (!intakeTransitionAllowed(intakeRow.status as IntakeStatus, newStatus)) {
+      return { ok: false, message: `Cannot move this intake from ${intakeRow.status} to ${newStatus}.` };
+    }
+
     const { error } = await supabase
       .from('conflict_decisions')
       .insert({
@@ -236,11 +258,6 @@ export async function recordConflictDecision(data: z.infer<typeof DecisionSchema
 
     if (error) throw error;
 
-    const newStatus = disposition === 'clear'
-      ? 'cleared'
-      : disposition === 'block'
-        ? 'rejected'
-        : 'conflict_review';
     const { error: intakeError } = await supabase
       .from('intakes')
       .update({ status: newStatus })
