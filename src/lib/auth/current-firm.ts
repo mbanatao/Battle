@@ -10,23 +10,41 @@ export async function requireFirmContext(): Promise<FirmContext> {
     redirect('/login');
   }
 
-  const { data: membershipData, error: membershipError } = await supabase
-    .from('firm_memberships')
-    .select('id, firm_id, user_id, role, workspace_profile, status, created_at')
-    .eq('user_id', authData.user.id)
-    .eq('status', 'active')
-    .limit(1)
-    .maybeSingle();
-
-  if (membershipError) {
-    throw new Error(`Unable to resolve firm membership: ${membershipError.message}`);
+  async function findActiveMembership() {
+    return supabase
+      .from('firm_memberships')
+      .select('id, firm_id, user_id, role, workspace_profile, status, created_at')
+      .eq('user_id', authData.user.id)
+      .eq('status', 'active')
+      .limit(1)
+      .maybeSingle();
   }
 
-  if (!membershipData) {
+  let membershipResult = await findActiveMembership();
+
+  if (membershipResult.error) {
+    throw new Error(`Unable to resolve firm membership: ${membershipResult.error.message}`);
+  }
+
+  if (!membershipResult.data) {
+    const { error: claimError } = await supabase.rpc('claim_firm_invitation');
+
+    if (claimError) {
+      throw new Error(`Unable to claim office invitation: ${claimError.message}`);
+    }
+
+    membershipResult = await findActiveMembership();
+
+    if (membershipResult.error) {
+      throw new Error(`Unable to resolve claimed firm membership: ${membershipResult.error.message}`);
+    }
+  }
+
+  if (!membershipResult.data) {
     redirect('/access-pending');
   }
 
-  const membership = membershipData as FirmMembership;
+  const membership = membershipResult.data as FirmMembership;
   const [firmResult, profileResult] = await Promise.all([
     supabase
       .from('firms')
