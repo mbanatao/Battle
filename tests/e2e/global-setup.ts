@@ -139,7 +139,7 @@ function seedDatabase({
       'prospect@batalla.test', '09000000000', 'email',
       'Synthetic pilot inquiry',
       'Local-only inquiry used to verify role-specific dashboard counts.',
-      '2026-07-21T00:00:00.000Z', 'new', 'INQ-PILOTLOCAL01', 'pilot-e2e'
+      '2026-07-21T00:00:00.000Z', 'new', 'INQ-A1B2C3D4E5F60708', 'pilot-e2e'
     ) on conflict (id) do nothing;
 
     insert into public.consultation_requests (
