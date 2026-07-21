@@ -26,9 +26,14 @@ export function PublicHeader() {
             </Link>
           ))}
         </nav>
-        <Button asChild variant="outline" className="border-secondary/60 bg-transparent">
-          <Link href="/login">Office Login</Link>
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button asChild variant="ghost" className="hidden sm:inline-flex">
+            <Link href="/portal/login">Client Portal</Link>
+          </Button>
+          <Button asChild variant="outline" className="border-secondary/60 bg-transparent">
+            <Link href="/login">Office Login</Link>
+          </Button>
+        </div>
       </div>
       <div className="border-t border-border/50 lg:hidden">
         <nav className="container flex gap-5 overflow-x-auto py-3 text-sm" aria-label="Mobile navigation">
@@ -37,6 +42,9 @@ export function PublicHeader() {
               {link.label}
             </Link>
           ))}
+          <Link href="/portal/login" className="shrink-0 font-medium text-foreground">
+            Client Portal
+          </Link>
         </nav>
       </div>
     </header>
