@@ -12,6 +12,7 @@ import {
   Home,
   Inbox,
   ListChecks,
+  MessageSquareLock,
   MessageSquareText,
   PhoneCall,
   Printer,
@@ -19,6 +20,7 @@ import {
   Settings,
   ShieldCheck,
   UserRoundPlus,
+  UsersRound,
 } from 'lucide-react';
 import type { FirmContext } from '@/types/domain';
 import { BrandMark } from '@/components/brand/BrandMark';
@@ -51,6 +53,7 @@ const navIcons: Record<WorkspaceActionIcon, LucideIcon> = {
 };
 
 const administrationItems = [
+  { href: '/dashboard/settings/team', label: 'Attorneys & Staff', icon: UsersRound },
   { href: '/dashboard/content', label: 'Website Content', icon: MessageSquareText },
   { href: '/dashboard/security', label: 'Security', icon: ShieldCheck },
   { href: '/dashboard/settings', label: 'Settings', icon: Settings },
@@ -59,6 +62,14 @@ const administrationItems = [
 export function DashboardShell({ context, children }: { context: FirmContext; children: React.ReactNode }) {
   const presentation = getWorkspacePresentation(context);
   const canSeeAdministration = ['firm_admin', 'managing_partner'].includes(context.membership.role);
+  const canSeeClientPortal = [
+    'firm_admin',
+    'managing_partner',
+    'partner',
+    'associate',
+    'paralegal',
+    'legal_secretary',
+  ].includes(context.membership.role);
   const homeLabel =
     presentation.kind === 'executive_command_center'
       ? 'Today'
@@ -120,8 +131,17 @@ export function DashboardShell({ context, children }: { context: FirmContext; ch
                 </Link>
               );
             })}
+          {canSeeClientPortal ? (
+            <Link
+              href="/dashboard/client-portal"
+              className="flex shrink-0 items-center gap-3 rounded-md px-3 py-3 text-sm text-muted-foreground transition hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:w-full"
+            >
+              <MessageSquareLock className="h-5 w-5" aria-hidden="true" />
+              Client Portal
+            </Link>
+          ) : null}
           {canSeeAdministration ? (
-            <div className="contents lg:block lg:border-t lg:border-border lg:pt-4 lg:mt-4">
+            <div className="contents lg:mt-4 lg:block lg:border-t lg:border-border lg:pt-4">
               {administrationItems.map(({ href, label, icon: Icon }) => (
                 <Link
                   key={href}
