@@ -55,7 +55,7 @@ select results_eq(
     select count(*)::integer
     from policy_expressions
     where position('auth.uid()' in coalesce(expression, '')) > 0
-      and lower(expression) !~ 'select[[:space:]]+auth\\.uid\\(\\)'
+      and position('select auth.uid()' in lower(expression)) = 0
   $$,
   $$ values (0::integer) $$,
   'RLS Auth UID calls use statement-level initialization plans'
