@@ -73,9 +73,10 @@ create table public.physical_folders (
 
 create index physical_folders_status_location_idx
   on public.physical_folders (firm_id, status, cabinet, drawer, shelf);
+create index physical_folders_matter_firm_idx
+  on public.physical_folders (matter_id, firm_id);
 create index physical_folders_holder_user_idx
-  on public.physical_folders (current_holder_user_id)
-  where current_holder_user_id is not null;
+  on public.physical_folders (current_holder_user_id);
 create index physical_folders_created_by_idx
   on public.physical_folders (created_by);
 create index physical_folders_updated_by_idx
@@ -107,17 +108,20 @@ create table public.physical_folder_movements (
 );
 
 create index physical_folder_movements_folder_idx
-  on public.physical_folder_movements (folder_id, created_at desc, id desc);
+  on public.physical_folder_movements (
+    folder_id,
+    firm_id,
+    created_at desc,
+    id desc
+  );
 create index physical_folder_movements_firm_idx
   on public.physical_folder_movements (firm_id, created_at desc);
 create index physical_folder_movements_actor_idx
   on public.physical_folder_movements (actor_user_id);
 create index physical_folder_movements_from_holder_idx
-  on public.physical_folder_movements (from_holder_user_id)
-  where from_holder_user_id is not null;
+  on public.physical_folder_movements (from_holder_user_id);
 create index physical_folder_movements_to_holder_idx
-  on public.physical_folder_movements (to_holder_user_id)
-  where to_holder_user_id is not null;
+  on public.physical_folder_movements (to_holder_user_id);
 
 alter table public.physical_folders enable row level security;
 alter table public.physical_folder_movements enable row level security;
@@ -564,7 +568,7 @@ begin
 
   perform set_config('app.physical_folder_write', 'allowed', true);
 
-  update public.physical_folders
+  update public.physical_folders as folder_record
   set
     cabinet = v_to_cabinet,
     drawer = v_to_drawer,
@@ -576,9 +580,9 @@ begin
     expected_return_at = v_to_expected_return_at,
     updated_by = v_actor_id,
     updated_at = v_now,
-    row_version = row_version + 1
-  where id = v_before.id
-  returning * into v_after;
+    row_version = folder_record.row_version + 1
+  where folder_record.id = v_before.id
+  returning folder_record.* into v_after;
 
   perform set_config('app.physical_folder_movement_write', 'allowed', true);
 
