@@ -23,9 +23,9 @@ values ('00000000-0000-0000-0000-000000000010', '20000000-0000-0000-0000-0000000
 -- Inquiries
 insert into public.inquiries (id, firm_id, full_name, email, preferred_contact, subject, message, consent_at, status, public_reference, consent_version, idempotency_key, submission_request_id)
 values (
-  '30000000-0000-0000-0000-000000000010', '00000000-0000-0000-0000-000000000010', 'Jane Doe', 'jane@test.com', 'email', 'Test', 'Msg', now(), 'reviewing', 'REF-1', 'v1', gen_random_uuid(), gen_random_uuid()
+  '30000000-0000-0000-0000-000000000010', '00000000-0000-0000-0000-000000000010', 'Jane Doe', 'jane@test.com', 'email', 'Test', 'Consultation test message with enough detail.', now(), 'reviewing', 'REF-1', 'v1', gen_random_uuid(), gen_random_uuid()
 ), (
-  '40000000-0000-0000-0000-000000000010', '00000000-0000-0000-0000-000000000010', 'John Doe', 'john@test.com', 'email', 'Test2', 'Msg2', now(), 'reviewing', 'REF-2', 'v1', gen_random_uuid(), gen_random_uuid()
+  '40000000-0000-0000-0000-000000000010', '00000000-0000-0000-0000-000000000010', 'John Doe', 'john@test.com', 'email', 'Test2', 'Second consultation message with enough detail.', now(), 'reviewing', 'REF-2', 'v1', gen_random_uuid(), gen_random_uuid()
 );
 
 -- Intakes
