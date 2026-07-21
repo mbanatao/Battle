@@ -1,7 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(18);
+select plan(20);
 
 -- Synthetic identities only. No record in this test represents a real person or matter.
 insert into auth.users (
