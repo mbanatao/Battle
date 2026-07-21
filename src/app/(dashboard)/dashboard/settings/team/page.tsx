@@ -61,9 +61,7 @@ export default async function TeamSettingsPage() {
       .map((invitation) => [invitation.accepted_by as string, invitation]),
   );
   const activeMemberships = memberships.filter((membership) => membership.status === 'active');
-  const pendingInvitations = invitations.filter(
-    (invitation) => invitation.status === 'pending' && new Date(invitation.expires_at).getTime() > Date.now(),
-  );
+  const pendingInvitations = invitations.filter((invitation) => invitation.status === 'pending');
 
   return (
     <>
