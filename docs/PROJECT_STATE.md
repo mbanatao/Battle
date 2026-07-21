@@ -42,6 +42,15 @@ All 23 modules, the Case Management Core, physical/digital folder synchronizatio
 - Canonical BatallaOS master architecture and mandatory agent reading order.
 - EPIC-004 slice 1 role-home implementation: server-controlled Executive Command Center, Dan's Desk and Secretary Quick Desk presentations, persona-separated navigation, RLS-filtered counts and automated presentation/non-escalation tests. Observed usability evidence remains required.
 
+## Update 2026-07-21 — Conflict decision integrity and recommendation lifecycle
+
+The Phase 1A intake → conflict-review vertical slice is implemented in code (intake detail, party capture, conflict candidate search, Dan's recommendation, lawyer decision, consultation scheduling), further along than earlier sections of this document imply. This update hardens two integrity gaps against the Phase 1A Execution Contract:
+
+- **The final conflict decision is now append-only.** `conflict_decisions` is an immutable ledger: recorded rows cannot be updated or deleted (RLS insert-only policy plus hard triggers), and once a terminal `clear`/`block` exists no further decision may be recorded. A non-terminal `request_info` may still be followed by a later `clear`/`block`, which the previous single-row constraint made impossible.
+- **Dan's recommendation now enforces its full lifecycle at the database.** The five states — Draft, Ready for Atty. Batalla, Returned for Clarification, Accepted, Superseded — are gated by triggers: `returned`/`accepted`/`superseded` are lawyer-only regardless of UI path or personalized title, invalid transitions are rejected, and an accepted recommendation is locked. Accepting a recommendation never satisfies the final conflict-decision gate.
+
+Migration: `202607210018_phase1a_decision_and_recommendation_lifecycle.sql`. Verification: ESLint, strict TypeScript and unit tests (including the new `recommendation-lifecycle` suite) pass locally; the new `phase1a_decision_immutability` pgtap suite is written but runs only in CI/Docker and has not been executed locally. Observed browser usability of the review screen remains required and is not claimed complete.
+
 ## Verification status
 
 Externally verified in GitHub CI:
