@@ -66,7 +66,7 @@ export default async function PhysicalFoldersPage({
         current_holder_name,
         expected_return_at,
         updated_at,
-        matter:matters!physical_folders_matter_id_fkey(id, matter_number, title)
+        matter:matters(id, matter_number, title)
       `)
       .eq('firm_id', context.firm.id)
       .order('updated_at', { ascending: false }),
