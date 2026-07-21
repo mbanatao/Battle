@@ -70,7 +70,7 @@ select is(
       and table_row.relrowsecurity
       and table_row.relname <> 'site_content'
   ),
-  'Every internal RLS table rejects anonymous authenticated users'
+  'Every internal RLS table has one canonical permanent-user guard'
 );
 
 select is(
@@ -78,14 +78,15 @@ select is(
     select count(*)::integer
     from pg_policies
     where schemaname = 'public'
-      and policyname = 'require_permanent_user'
+      and policyname like 'require_permanent_user%'
       and (
-        position('select auth.jwt()' in lower(coalesce(qual, ''))) = 0
+        policyname <> 'require_permanent_user'
+        or position('select auth.jwt()' in lower(coalesce(qual, ''))) = 0
         or position('select auth.jwt()' in lower(coalesce(with_check, ''))) = 0
       )
   ),
   0,
-  'Permanent-user policies cache auth.jwt() once per statement'
+  'Permanent-user policies use only the canonical cached JWT guard'
 );
 
 select is(
