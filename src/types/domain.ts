@@ -44,6 +44,52 @@ export interface FirmContext {
   membership: FirmMembership;
 }
 
+export interface FirmInvitationRow {
+  id: string;
+  firm_id: string;
+  email: string;
+  display_name: string | null;
+  role: MembershipRole;
+  workspace_profile: WorkspaceProfile;
+  status: 'pending' | 'accepted' | 'revoked' | 'expired';
+  expires_at: string;
+  accepted_by: string | null;
+  accepted_at: string | null;
+  created_at: string;
+}
+
+export interface PortalAccessGrantRow {
+  id: string;
+  firm_id: string;
+  matter_id: string;
+  email: string;
+  display_name: string | null;
+  user_id: string | null;
+  status: 'pending' | 'active' | 'revoked';
+  claimed_at: string | null;
+  revoked_at: string | null;
+  created_at: string;
+}
+
+export interface PortalMatterCardRow {
+  matter_id: string;
+  firm_id: string;
+  matter_number: string;
+  title: string;
+  status: 'prospective' | 'open' | 'on_hold' | 'closed' | 'archived';
+  practice_area: string | null;
+  updated_at: string;
+}
+
+export interface PortalMessageRow {
+  id: string;
+  grant_id: string;
+  sender_user_id: string;
+  sender_kind: 'client' | 'office';
+  body: string;
+  created_at: string;
+}
+
 export interface InquiryRow {
   id: string;
   firm_id: string;

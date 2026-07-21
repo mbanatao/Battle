@@ -10,23 +10,43 @@ export async function requireFirmContext(): Promise<FirmContext> {
     redirect('/login');
   }
 
-  const { data: membershipData, error: membershipError } = await supabase
-    .from('firm_memberships')
-    .select('id, firm_id, user_id, role, workspace_profile, status, created_at')
-    .eq('user_id', authData.user.id)
-    .eq('status', 'active')
-    .limit(1)
-    .maybeSingle();
+  const user = authData.user;
 
-  if (membershipError) {
-    throw new Error(`Unable to resolve firm membership: ${membershipError.message}`);
+  async function findActiveMembership() {
+    return supabase
+      .from('firm_memberships')
+      .select('id, firm_id, user_id, role, workspace_profile, status, created_at')
+      .eq('user_id', user.id)
+      .eq('status', 'active')
+      .limit(1)
+      .maybeSingle();
   }
 
-  if (!membershipData) {
+  let membershipResult = await findActiveMembership();
+
+  if (membershipResult.error) {
+    throw new Error(`Unable to resolve firm membership: ${membershipResult.error.message}`);
+  }
+
+  if (!membershipResult.data) {
+    const { error: claimError } = await supabase.rpc('claim_firm_invitation');
+
+    if (claimError) {
+      throw new Error(`Unable to claim office invitation: ${claimError.message}`);
+    }
+
+    membershipResult = await findActiveMembership();
+
+    if (membershipResult.error) {
+      throw new Error(`Unable to resolve claimed firm membership: ${membershipResult.error.message}`);
+    }
+  }
+
+  if (!membershipResult.data) {
     redirect('/access-pending');
   }
 
-  const membership = membershipData as FirmMembership;
+  const membership = membershipResult.data as FirmMembership;
   const [firmResult, profileResult] = await Promise.all([
     supabase
       .from('firms')
@@ -36,7 +56,7 @@ export async function requireFirmContext(): Promise<FirmContext> {
     supabase
       .from('profiles')
       .select('id, display_name')
-      .eq('id', authData.user.id)
+      .eq('id', user.id)
       .maybeSingle(),
   ]);
 
@@ -50,17 +70,17 @@ export async function requireFirmContext(): Promise<FirmContext> {
     throw new Error(`Unable to resolve user profile: ${profileResult.error.message}`);
   }
 
-  const metadataDisplayName = authData.user.user_metadata?.display_name;
+  const metadataDisplayName = user.user_metadata?.display_name;
   const fallbackDisplayName =
     typeof metadataDisplayName === 'string' && metadataDisplayName.trim().length > 0
       ? metadataDisplayName.trim()
       : null;
 
   return {
-    userId: authData.user.id,
-    userEmail: authData.user.email ?? null,
+    userId: user.id,
+    userEmail: user.email ?? null,
     profile: {
-      id: authData.user.id,
+      id: user.id,
       display_name: profileResult.data?.display_name?.trim() || fallbackDisplayName,
     },
     firm: firmData as Firm,
