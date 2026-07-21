@@ -41,7 +41,15 @@ jobs:
         with:
           version: 2.109.1
       - name: Start local Supabase
-        run: supabase start
+        shell: bash
+        run: |
+          if ! supabase start > /tmp/supabase-start.log 2>&1; then
+            echo "::group::Supabase startup failure"
+            tail -n 200 /tmp/supabase-start.log
+            echo "::endgroup::"
+            exit 1
+          fi
+          echo "Local Supabase started successfully."
       - name: Run database and RLS tests
         shell: bash
         run: |
