@@ -103,25 +103,26 @@ select lives_ok(
   'Managing Partner can create final decision'
 );
 
--- Switch to anon to verify RLS blocks
+-- Switch to anon to verify hard table privilege denial
 select set_config('role', 'anon', true);
-select results_eq(
+select throws_ok(
   $$ select count(*)::integer from public.conflict_decisions $$,
-  $$ values (0::integer) $$,
+  '42501',
+  'permission denied for table conflict_decisions',
   'Anon cannot see decisions'
 );
 
 select throws_ok(
   $$ update public.recommendations set content = 'hacked' $$,
   '42501',
-  'new row violates row-level security policy for table "recommendations"',
+  'permission denied for table recommendations',
   'Anon cannot update recommendations'
 );
 
 select throws_ok(
   $$ delete from public.conflict_decisions $$,
   '42501',
-  'new row violates row-level security policy for table "conflict_decisions"',
+  'permission denied for table conflict_decisions',
   'Anon cannot delete decisions'
 );
 
