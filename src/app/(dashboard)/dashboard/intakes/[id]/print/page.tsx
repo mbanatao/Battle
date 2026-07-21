@@ -57,6 +57,14 @@ function firstRelated<T>(value: T | T[] | null | undefined): T | null {
   return value ?? null;
 }
 
+function escapeCssString(value: string): string {
+  return value
+    .replaceAll('\\', '\\\\')
+    .replaceAll('"', '\\"')
+    .replaceAll('\r', ' ')
+    .replaceAll('\n', ' ');
+}
+
 export default async function IntakePrintPacketPage({ params }: { params: { id: string } }) {
   const context = await requireFirmContext();
   const supabase = await createClient();
@@ -152,17 +160,35 @@ export default async function IntakePrintPacketPage({ params }: { params: { id: 
     : null;
   const decisionMaker = decision ? nameFor(decision.lawyer_id) : null;
   const printedAt = new Date();
+  const runningFooterIdentity = escapeCssString(`${intake.intake_reference} · CONFIDENTIAL`);
 
   return (
     <main className="packet mx-auto max-w-4xl bg-white p-8 text-black print:max-w-none print:p-0">
       <style>{`
         @media print {
-          @page { margin: 1.6cm; }
-          .packet-running-footer { position: fixed; bottom: 0; left: 0; right: 0; }
-          .packet-page-number::after { content: "Page " counter(page) " of " counter(pages); }
+          @page {
+            size: A4;
+            margin: 1.6cm 1.6cm 2.1cm;
+
+            @bottom-left {
+              content: "${runningFooterIdentity}";
+              border-top: 0.5pt solid #000;
+              padding-top: 2mm;
+              font-family: Arial, sans-serif;
+              font-size: 8pt;
+            }
+
+            @bottom-right {
+              content: "Page " counter(page) " of " counter(pages);
+              border-top: 0.5pt solid #000;
+              padding-top: 2mm;
+              font-family: Arial, sans-serif;
+              font-size: 8pt;
+            }
+          }
+
           .packet-section { break-inside: avoid; }
         }
-        .packet-page-number::after { content: "Page 1"; }
       `}</style>
 
       <div className="mb-6 flex justify-end print:hidden">
@@ -271,12 +297,6 @@ export default async function IntakePrintPacketPage({ params }: { params: { id: 
         <div className="border-t border-black pt-2">Prepared / Reviewed by: {preparer}</div>
         <div className="border-t border-black pt-2">Authorized Lawyer: {decisionMaker ?? '__________________'}</div>
       </footer>
-
-      {/* Repeats on every printed page: record identity + continuous page number */}
-      <div className="packet-running-footer hidden border-t border-black bg-white px-2 pt-1 text-[10px] print:flex print:justify-between">
-        <span>{intake.intake_reference} · {CONFIDENTIALITY_LABEL}</span>
-        <span className="packet-page-number" />
-      </div>
     </main>
   );
 }
