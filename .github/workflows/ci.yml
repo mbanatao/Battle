@@ -28,8 +28,26 @@ jobs:
           npx --yes pnpm@10.13.1 install --frozen-lockfile --ignore-scripts
       - run: npm run lint
       - run: npm run test:unit
-      - run: npm run build
-      - run: npm run typecheck
+      - name: Run production build
+        shell: bash
+        run: |
+          set -o pipefail
+          npm run build 2>&1 | tee /tmp/quality-build.log
+      - name: Run strict typecheck
+        shell: bash
+        run: |
+          set -o pipefail
+          npm run typecheck 2>&1 | tee /tmp/quality-typecheck.log
+      - name: Upload quality failure logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-failure-${{ github.run_id }}
+          path: |
+            /tmp/quality-build.log
+            /tmp/quality-typecheck.log
+          if-no-files-found: ignore
+          retention-days: 3
 
   database:
     name: Supabase migrations and RLS tests
