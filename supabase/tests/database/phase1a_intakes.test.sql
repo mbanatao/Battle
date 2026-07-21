@@ -92,39 +92,40 @@ select lives_ok(
   'Admin can add intake party'
 );
 
--- Switch to anon to verify RLS blocks
+-- Switch to anon to verify hard table privilege denial
 select set_config('role', 'anon', true);
-select results_eq(
+select throws_ok(
   $$ select count(*)::integer from public.intakes $$,
-  $$ values (0::integer) $$,
-  'Anon cannot see intakes'
+  '42501',
+  'permission denied for table intakes',
+  'Anon cannot read intakes'
 );
 
 select throws_ok(
   $$ insert into public.intakes (firm_id, intake_reference) values ('00000000-0000-0000-0000-000000000001'::uuid, 'INT-FAIL') $$,
   '42501',
-  'new row violates row-level security policy for table "intakes"',
+  'permission denied for table intakes',
   'Anon cannot insert intakes'
 );
 
 select throws_ok(
   $$ insert into public.intake_parties (firm_id, intake_id, contact_id, proposed_role) values ('00000000-0000-0000-0000-000000000001'::uuid, '00000000-0000-0000-0000-000000000001'::uuid, '00000000-0000-0000-0000-000000000001'::uuid, 'Role') $$,
   '42501',
-  'new row violates row-level security policy for table "intake_parties"',
+  'permission denied for table intake_parties',
   'Anon cannot insert intake parties'
 );
 
 select throws_ok(
   $$ update public.intakes set summary = 'hack' $$,
   '42501',
-  'new row violates row-level security policy for table "intakes"',
+  'permission denied for table intakes',
   'Anon cannot update intakes'
 );
 
 select throws_ok(
   $$ delete from public.intakes $$,
   '42501',
-  'new row violates row-level security policy for table "intakes"',
+  'permission denied for table intakes',
   'Anon cannot delete intakes'
 );
 
