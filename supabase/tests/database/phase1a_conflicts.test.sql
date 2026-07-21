@@ -46,7 +46,7 @@ values (
   'Conflict test message with enough detail.',
   now(),
   'reviewing',
-  'INQ-C-1234',
+  'INQ-1234567812345678',
   'test',
   gen_random_uuid(),
   gen_random_uuid()
