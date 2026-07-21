@@ -11,6 +11,14 @@ grant select, update on table public.intakes to authenticated;
 -- remain restricted by same-firm RLS policies.
 grant select, insert on table public.intake_parties to authenticated;
 
+-- Conflict checks and candidates are created by the hardened search RPC, then
+-- read by the conflict-review screen. Recommendations and final decisions are
+-- written directly by role-restricted, same-firm RLS policies.
+grant select on table public.conflict_checks to authenticated;
+grant select on table public.conflict_candidates to authenticated;
+grant select, insert, update on table public.recommendations to authenticated;
+grant select, insert on table public.conflict_decisions to authenticated;
+
 -- Deadline revisions are written only by the hardened concurrent-update RPC,
 -- but authorized matter users need to read the resulting audit history.
 grant select on table public.deadline_revisions to authenticated;
