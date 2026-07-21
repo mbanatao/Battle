@@ -53,6 +53,7 @@
 | OPEN-020 | Named role representatives and acceptance schedule for Atty. Batalla, Dan and secretary usability sign-off. | No internal cutover until observed synthetic-data pilot and paper/digital reconciliation sign-off. |
 | OPEN-021 | Exact internal and public styling of Devey Dan V. Tejada's name and title, including whether the displayed title is Associate, Senior Associate or Trusted Senior Associate. | Internally use “Dan Tejada — Trusted Senior Associate” for prototypes; do not publish the title until the firm confirms it in writing. |
 | OPEN-022 | Final landline publication formatting, including whether to display the Metro Manila area code `(02)` and international form. | Display `8186 0356` as owner-provided until confirmed by a real phone test. |
+| OPEN-023 | Whether the intake lifecycle should expand to the full state machine documented in `23_STATE_MACHINES_AND_NUMBERING.md` (adds `triage`, `awaiting_information`, `ready_for_conflict_check`, `conditional`, `conflicted`, `deferred`, `engagement_pending`, `approved`, `declined`/`closed`). The implemented `intake_status` enum is a working subset (`pending`, `conflict_review`, `cleared`, `rejected`, `consultation_scheduled`, `converted`). | Enforce the implemented subset as an authoritative transition guard (migration `202607210020`); do not add the documented-but-unimplemented states until the firm confirms they are needed, since each adds workflow, screens and approval steps. |
 
 ## Decision process
 
