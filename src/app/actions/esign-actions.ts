@@ -1,8 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { DocuSignService } from '@/lib/integrations/esign/docusign';
 import { createClient } from '@/lib/supabase/server';
 
 const RequestSignatureSchema = z.object({
@@ -12,36 +10,24 @@ const RequestSignatureSchema = z.object({
   signerEmail: z.string().email(),
 });
 
+const NOT_LIVE_MESSAGE =
+  'DocuSign is not connected to a live provider. No envelope was created and no signature request was sent.';
+
 export async function requestSignature(data: z.infer<typeof RequestSignatureSchema>) {
   try {
-    const { matterId, documentVersionId, signerName, signerEmail } = RequestSignatureSchema.parse(data);
+    RequestSignatureSchema.parse(data);
     const supabase = await createClient();
 
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { ok: false, message: 'Not authenticated' };
 
-    const { data: membership } = await supabase
-      .from('firm_memberships')
-      .select('firm_id')
-      .eq('user_id', user.id)
-      .eq('status', 'active')
-      .single();
-
-    if (!membership) return { ok: false, message: 'No firm membership' };
-
-    const docusign = new DocuSignService(membership.firm_id);
-    const signers = [{ name: signerName, email: signerEmail, role: 'Signer' }];
-
-    await docusign.sendForSignature(documentVersionId, signers, user.id, matterId);
-
-    revalidatePath(`/dashboard/matters/${matterId}/signatures`);
-    return { ok: true };
+    return { ok: false, message: NOT_LIVE_MESSAGE };
   } catch (error: unknown) {
     return {
       ok: false,
       message: error instanceof Error && error.message
         ? error.message
-        : 'Failed to request signature',
+        : 'Failed to validate the signature request',
     };
   }
 }
