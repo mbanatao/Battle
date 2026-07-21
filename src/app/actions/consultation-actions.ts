@@ -31,14 +31,27 @@ export async function scheduleConsultation(data: z.infer<typeof ScheduleConsulta
 
     const { data: intake } = await supabase
       .from('intakes')
-      .select('status')
+      .select('id')
       .eq('id', intakeId)
       .eq('firm_id', membership.firm_id)
       .single();
 
     if (!intake) return { ok: false, message: 'Intake not found' };
-    if (intake.status !== 'cleared') {
-      return { ok: false, message: 'Consultation blocked: Conflict check has not been cleared for this intake.' };
+
+    // The database (require_conflict_clearance trigger) is the authoritative
+    // gate; this check only surfaces a clearer message before the round-trip.
+    // Clearance is a recorded lawyer `clear` decision, not the mutable
+    // intake.status, so scheduling cannot be reached without one.
+    const { data: clearance } = await supabase
+      .from('conflict_decisions')
+      .select('id')
+      .eq('firm_id', membership.firm_id)
+      .eq('intake_id', intakeId)
+      .eq('disposition', 'clear')
+      .maybeSingle();
+
+    if (!clearance) {
+      return { ok: false, message: 'Consultation blocked: the conflict check has not been cleared for this intake.' };
     }
 
     const { error: consultError } = await supabase
