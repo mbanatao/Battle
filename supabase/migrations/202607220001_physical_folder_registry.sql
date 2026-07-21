@@ -2,9 +2,9 @@
 --
 -- This is the authoritative bridge between a matter's digital identity and its
 -- paper file. Direct table mutations are blocked. Office users operate through
--- controlled RPCs that derive the actor and firm from auth/database context,
--- enforce matter access and role boundaries, update the current folder state,
--- append a movement record, and emit a named audit event atomically.
+-- controlled RPCs that derive the actor and firm from trusted auth/database
+-- context, enforce matter access and role boundaries, update the current folder
+-- state, append a movement record, and emit a named audit event atomically.
 
 create type public.physical_folder_status as enum (
   'in_storage',
@@ -31,20 +31,26 @@ create table public.physical_folders (
     check (folder_code ~ '^[A-Z0-9][A-Z0-9._-]{2,63}$'),
   volume_number integer not null default 1
     check (volume_number between 1 and 999),
-  cabinet text not null check (char_length(trim(cabinet)) between 1 and 120),
-  drawer text check (drawer is null or char_length(trim(drawer)) between 1 and 120),
-  shelf text check (shelf is null or char_length(trim(shelf)) between 1 and 120),
+  cabinet text not null
+    check (char_length(trim(cabinet)) between 1 and 120),
+  drawer text
+    check (drawer is null or char_length(trim(drawer)) between 1 and 120),
+  shelf text
+    check (shelf is null or char_length(trim(shelf)) between 1 and 120),
   status public.physical_folder_status not null default 'in_storage',
   current_holder_user_id uuid references auth.users(id) on delete set null,
   current_holder_name text
-    check (current_holder_name is null or char_length(trim(current_holder_name)) between 1 and 180),
+    check (
+      current_holder_name is null
+      or char_length(trim(current_holder_name)) between 1 and 180
+    ),
   checked_out_at timestamptz,
   expected_return_at timestamptz,
   created_by uuid not null references auth.users(id) on delete restrict,
   updated_by uuid not null references auth.users(id) on delete restrict,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  row_version bigint not null default 1,
+  row_version bigint not null default 1 check (row_version > 0),
   unique (id, firm_id),
   unique (firm_id, folder_code),
   unique (matter_id, volume_number),
@@ -52,9 +58,17 @@ create table public.physical_folders (
     references public.matters(id, firm_id) on delete cascade,
   check (
     status <> 'checked_out'
-    or (current_holder_name is not null and checked_out_at is not null and expected_return_at is not null)
+    or (
+      current_holder_name is not null
+      and checked_out_at is not null
+      and expected_return_at is not null
+    )
   ),
-  check (expected_return_at is null or checked_out_at is null or expected_return_at > checked_out_at)
+  check (
+    expected_return_at is null
+    or checked_out_at is null
+    or expected_return_at > checked_out_at
+  )
 );
 
 create index physical_folders_status_location_idx
@@ -62,8 +76,10 @@ create index physical_folders_status_location_idx
 create index physical_folders_holder_user_idx
   on public.physical_folders (current_holder_user_id)
   where current_holder_user_id is not null;
-create index physical_folders_created_by_idx on public.physical_folders (created_by);
-create index physical_folders_updated_by_idx on public.physical_folders (updated_by);
+create index physical_folders_created_by_idx
+  on public.physical_folders (created_by);
+create index physical_folders_updated_by_idx
+  on public.physical_folders (updated_by);
 
 create table public.physical_folder_movements (
   id uuid primary key default gen_random_uuid(),
@@ -175,6 +191,8 @@ begin
 end;
 $$;
 
+revoke all on function public.guard_physical_folder_write() from public;
+
 create trigger physical_folders_guard_insert
   before insert on public.physical_folders
   for each row execute function public.guard_physical_folder_write();
@@ -204,6 +222,8 @@ begin
   return new;
 end;
 $$;
+
+revoke all on function public.guard_physical_folder_movement_write() from public;
 
 create trigger physical_folder_movements_guard_insert
   before insert on public.physical_folder_movements
@@ -279,7 +299,8 @@ begin
   from public.matters matter_record
   where matter_record.id = p_matter_id;
 
-  if v_firm_id is null or not public.can_operate_physical_folder(p_matter_id) then
+  if v_firm_id is null
+     or not public.can_operate_physical_folder(p_matter_id) then
     raise exception 'Authorized matter access is required to register a physical folder'
       using errcode = 'insufficient_privilege';
   end if;
@@ -403,235 +424,6 @@ set search_path = pg_catalog, public
 as $$
 declare
   v_actor_id uuid := auth.uid();
-  v_folder public.physical_folders%rowtype;
-  v_action public.physical_folder_movement_action;
-  v_to_status public.physical_folder_status;
-  v_to_cabinet text;
-  v_to_drawer text;
-  v_to_shelf text;
-  v_to_holder_name text;
-  v_to_holder_user_id uuid;
-  v_to_checked_out_at timestamptz;
-  v_to_expected_return_at timestamptz;
-  v_now timestamptz := now();
-begin
-  if v_actor_id is null
-     or coalesce(((auth.jwt() ->> 'is_anonymous')::boolean), false) then
-    raise exception 'Permanent office authentication is required'
-      using errcode = 'insufficient_privilege';
-  end if;
-
-  begin
-    v_action := p_action::public.physical_folder_movement_action;
-  exception when invalid_text_representation then
-    raise exception 'Unsupported physical folder movement'
-      using errcode = 'check_violation';
-  end;
-
-  select folder_record.*
-    into v_folder
-  from public.physical_folders folder_record
-  where folder_record.id = p_folder_id
-  for update;
-
-  if not found or not public.can_operate_physical_folder(v_folder.matter_id) then
-    raise exception 'Authorized matter access is required to move this physical folder'
-      using errcode = 'insufficient_privilege';
-  end if;
-
-  if p_note is not null and char_length(p_note) > 2000 then
-    raise exception 'Movement note is too long' using errcode = 'check_violation';
-  end if;
-
-  v_to_status := v_folder.status;
-  v_to_cabinet := coalesce(nullif(trim(coalesce(p_cabinet, '')), ''), v_folder.cabinet);
-  v_to_drawer := case
-    when p_drawer is null then v_folder.drawer
-    else nullif(trim(p_drawer), '')
-  end;
-  v_to_shelf := case
-    when p_shelf is null then v_folder.shelf
-    else nullif(trim(p_shelf), '')
-  end;
-  v_to_holder_name := v_folder.current_holder_name;
-  v_to_holder_user_id := v_folder.current_holder_user_id;
-  v_to_checked_out_at := v_folder.checked_out_at;
-  v_to_expected_return_at := v_folder.expected_return_at;
-
-  case v_action
-    when 'relocated' then
-      if v_folder.status <> 'in_storage' then
-        raise exception 'Only a folder in storage can be relocated'
-          using errcode = 'check_violation';
-      end if;
-      if nullif(trim(coalesce(p_cabinet, '')), '') is null then
-        raise exception 'A cabinet is required when relocating a folder'
-          using errcode = 'check_violation';
-      end if;
-
-    when 'checked_out' then
-      if v_folder.status <> 'in_storage' then
-        raise exception 'Only a folder in storage can be checked out'
-          using errcode = 'check_violation';
-      end if;
-      if nullif(trim(coalesce(p_holder_name, '')), '') is null
-         or p_expected_return_at is null
-         or p_expected_return_at <= v_now then
-        raise exception 'Checkout requires a holder and a future expected return time'
-          using errcode = 'check_violation';
-      end if;
-      v_to_status := 'checked_out';
-      v_to_holder_name := trim(p_holder_name);
-      v_to_holder_user_id := p_holder_user_id;
-      v_to_checked_out_at := v_now;
-      v_to_expected_return_at := p_expected_return_at;
-
-    when 'returned' then
-      if v_folder.status <> 'checked_out' then
-        raise exception 'Only a checked-out folder can be returned'
-          using errcode = 'check_violation';
-      end if;
-      v_to_status := 'in_storage';
-      v_to_holder_name := null;
-      v_to_holder_user_id := null;
-      v_to_checked_out_at := null;
-      v_to_expected_return_at := null;
-
-    when 'marked_missing' then
-      if v_folder.status in ('missing', 'archived') then
-        raise exception 'This folder cannot be marked missing from its current state'
-          using errcode = 'check_violation';
-      end if;
-      v_to_status := 'missing';
-
-    when 'found' then
-      if v_folder.status <> 'missing' then
-        raise exception 'Only a missing folder can be marked found'
-          using errcode = 'check_violation';
-      end if;
-      v_to_status := 'in_storage';
-      v_to_holder_name := null;
-      v_to_holder_user_id := null;
-      v_to_checked_out_at := null;
-      v_to_expected_return_at := null;
-
-    when 'archived' then
-      if v_folder.status <> 'in_storage' then
-        raise exception 'Only a folder in storage can be archived'
-          using errcode = 'check_violation';
-      end if;
-      v_to_status := 'archived';
-
-    when 'registered' then
-      raise exception 'Registration uses the dedicated register function'
-        using errcode = 'check_violation';
-  end case;
-
-  if char_length(v_to_cabinet) not between 1 and 120
-     or (v_to_drawer is not null and char_length(v_to_drawer) > 120)
-     or (v_to_shelf is not null and char_length(v_to_shelf) > 120)
-     or (v_to_holder_name is not null and char_length(v_to_holder_name) > 180) then
-    raise exception 'Physical folder movement details are invalid'
-      using errcode = 'check_violation';
-  end if;
-
-  perform set_config('app.physical_folder_write', 'allowed', true);
-
-  update public.physical_folders
-  set
-    cabinet = v_to_cabinet,
-    drawer = v_to_drawer,
-    shelf = v_to_shelf,
-    status = v_to_status,
-    current_holder_user_id = v_to_holder_user_id,
-    current_holder_name = v_to_holder_name,
-    checked_out_at = v_to_checked_out_at,
-    expected_return_at = v_to_expected_return_at,
-    updated_by = v_actor_id,
-    updated_at = v_now,
-    row_version = row_version + 1
-  where id = v_folder.id
-  returning * into v_folder;
-
-  perform set_config('app.physical_folder_movement_write', 'allowed', true);
-
-  insert into public.physical_folder_movements (
-    firm_id,
-    folder_id,
-    action,
-    actor_user_id,
-    from_status,
-    to_status,
-    from_cabinet,
-    from_drawer,
-    from_shelf,
-    to_cabinet,
-    to_drawer,
-    to_shelf,
-    from_holder_user_id,
-    from_holder_name,
-    to_holder_user_id,
-    to_holder_name,
-    expected_return_at,
-    note
-  ) values (
-    v_folder.firm_id,
-    v_folder.id,
-    v_action,
-    v_actor_id,
-    case when v_action = 'registered' then null else
-      (select movement_source.status from public.physical_folders movement_source where false)
-    end,
-    v_folder.status,
-    null,
-    null,
-    null,
-    v_folder.cabinet,
-    v_folder.drawer,
-    v_folder.shelf,
-    null,
-    null,
-    v_folder.current_holder_user_id,
-    v_folder.current_holder_name,
-    v_folder.expected_return_at,
-    nullif(trim(coalesce(p_note, '')), '')
-  );
-
-  -- Replace the source snapshot placeholders on the just-created movement using
-  -- a transaction-local controlled update is intentionally avoided because the
-  -- movement ledger is immutable. Instead, use the original locked row snapshot
-  -- by inserting a second, exact statement below and deleting the placeholder is
-  -- forbidden. The prior insert is therefore unreachable: this guard documents
-  -- the immutable design and execution continues through the exact insert below.
-  raise exception 'Unreachable movement snapshot guard' using errcode = 'internal_error';
-end;
-$$;
-
--- Replace the draft movement function above with the exact immutable-snapshot
--- implementation. Keeping the final definition adjacent makes review of the
--- state machine and audit transaction straightforward.
-create or replace function public.record_physical_folder_movement(
-  p_folder_id uuid,
-  p_action text,
-  p_cabinet text default null,
-  p_drawer text default null,
-  p_shelf text default null,
-  p_holder_name text default null,
-  p_holder_user_id uuid default null,
-  p_expected_return_at timestamptz default null,
-  p_note text default null
-)
-returns table (
-  folder_id uuid,
-  status public.physical_folder_status,
-  row_version bigint
-)
-language plpgsql
-security definer
-set search_path = pg_catalog, public
-as $$
-declare
-  v_actor_id uuid := auth.uid();
   v_before public.physical_folders%rowtype;
   v_after public.physical_folders%rowtype;
   v_action public.physical_folder_movement_action;
@@ -664,19 +456,30 @@ begin
   where folder_record.id = p_folder_id
   for update;
 
-  if not found or not public.can_operate_physical_folder(v_before.matter_id) then
+  if not found
+     or not public.can_operate_physical_folder(v_before.matter_id) then
     raise exception 'Authorized matter access is required to move this physical folder'
       using errcode = 'insufficient_privilege';
   end if;
 
   if p_note is not null and char_length(p_note) > 2000 then
-    raise exception 'Movement note is too long' using errcode = 'check_violation';
+    raise exception 'Movement note is too long'
+      using errcode = 'check_violation';
   end if;
 
   v_to_status := v_before.status;
-  v_to_cabinet := coalesce(nullif(trim(coalesce(p_cabinet, '')), ''), v_before.cabinet);
-  v_to_drawer := case when p_drawer is null then v_before.drawer else nullif(trim(p_drawer), '') end;
-  v_to_shelf := case when p_shelf is null then v_before.shelf else nullif(trim(p_shelf), '') end;
+  v_to_cabinet := coalesce(
+    nullif(trim(coalesce(p_cabinet, '')), ''),
+    v_before.cabinet
+  );
+  v_to_drawer := case
+    when p_drawer is null then v_before.drawer
+    else nullif(trim(p_drawer), '')
+  end;
+  v_to_shelf := case
+    when p_shelf is null then v_before.shelf
+    else nullif(trim(p_shelf), '')
+  end;
   v_to_holder_name := v_before.current_holder_name;
   v_to_holder_user_id := v_before.current_holder_user_id;
   v_to_checked_out_at := v_before.checked_out_at;
@@ -685,15 +488,18 @@ begin
   case v_action
     when 'relocated' then
       if v_before.status <> 'in_storage' then
-        raise exception 'Only a folder in storage can be relocated' using errcode = 'check_violation';
+        raise exception 'Only a folder in storage can be relocated'
+          using errcode = 'check_violation';
       end if;
       if nullif(trim(coalesce(p_cabinet, '')), '') is null then
-        raise exception 'A cabinet is required when relocating a folder' using errcode = 'check_violation';
+        raise exception 'A cabinet is required when relocating a folder'
+          using errcode = 'check_violation';
       end if;
 
     when 'checked_out' then
       if v_before.status <> 'in_storage' then
-        raise exception 'Only a folder in storage can be checked out' using errcode = 'check_violation';
+        raise exception 'Only a folder in storage can be checked out'
+          using errcode = 'check_violation';
       end if;
       if nullif(trim(coalesce(p_holder_name, '')), '') is null
          or p_expected_return_at is null
@@ -709,7 +515,8 @@ begin
 
     when 'returned' then
       if v_before.status <> 'checked_out' then
-        raise exception 'Only a checked-out folder can be returned' using errcode = 'check_violation';
+        raise exception 'Only a checked-out folder can be returned'
+          using errcode = 'check_violation';
       end if;
       v_to_status := 'in_storage';
       v_to_holder_name := null;
@@ -726,7 +533,8 @@ begin
 
     when 'found' then
       if v_before.status <> 'missing' then
-        raise exception 'Only a missing folder can be marked found' using errcode = 'check_violation';
+        raise exception 'Only a missing folder can be marked found'
+          using errcode = 'check_violation';
       end if;
       v_to_status := 'in_storage';
       v_to_holder_name := null;
@@ -736,19 +544,22 @@ begin
 
     when 'archived' then
       if v_before.status <> 'in_storage' then
-        raise exception 'Only a folder in storage can be archived' using errcode = 'check_violation';
+        raise exception 'Only a folder in storage can be archived'
+          using errcode = 'check_violation';
       end if;
       v_to_status := 'archived';
 
     when 'registered' then
-      raise exception 'Registration uses the dedicated register function' using errcode = 'check_violation';
+      raise exception 'Registration uses the dedicated register function'
+        using errcode = 'check_violation';
   end case;
 
   if char_length(v_to_cabinet) not between 1 and 120
      or (v_to_drawer is not null and char_length(v_to_drawer) > 120)
      or (v_to_shelf is not null and char_length(v_to_shelf) > 120)
      or (v_to_holder_name is not null and char_length(v_to_holder_name) > 180) then
-    raise exception 'Physical folder movement details are invalid' using errcode = 'check_violation';
+    raise exception 'Physical folder movement details are invalid'
+      using errcode = 'check_violation';
   end if;
 
   perform set_config('app.physical_folder_write', 'allowed', true);
@@ -844,7 +655,8 @@ begin
     )
   );
 
-  return query select v_after.id, v_after.status, v_after.row_version;
+  return query
+  select v_after.id, v_after.status, v_after.row_version;
 end;
 $$;
 
