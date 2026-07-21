@@ -191,6 +191,9 @@ select results_eq(
   'every successful state change is preserved in the movement ledger'
 );
 
+-- Audit rows intentionally are not visible to the secretary role. Verify their
+-- persistence with the test harness role rather than weakening audit RLS.
+select set_config('role', 'postgres', true);
 select results_eq(
   $$ select count(*)::integer
      from public.audit_events
@@ -201,6 +204,7 @@ select results_eq(
   'every successful state change emits a named audit event'
 );
 
+select set_config('role', 'authenticated', true);
 select set_config('request.jwt.claims', '{"sub":"10000000-0000-0000-0000-00000000f003","is_anonymous":false}', true);
 select throws_ok(
   $$ select * from public.record_physical_folder_movement(
