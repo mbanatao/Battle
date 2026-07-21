@@ -6,10 +6,13 @@ import { createClient } from '@/lib/supabase/server';
 import { MatterChronologyForm } from './MatterChronologyForm';
 import { MatterNotesForm } from './MatterNotesForm';
 
+type Profile = { display_name: string | null };
+type Contact = { display_name: string | null };
+
 type MatterTeamMember = {
   id: string;
   access_level: string;
-  user: { display_name: string | null } | null;
+  user: Profile | null;
 };
 
 type ChronologyEvent = {
@@ -17,7 +20,7 @@ type ChronologyEvent = {
   occurred_at: string;
   title: string;
   facts: string;
-  author: { display_name: string | null } | null;
+  author: Profile | null;
 };
 
 type MatterNote = {
@@ -25,8 +28,25 @@ type MatterNote = {
   content: string;
   visibility: string;
   created_at: string;
-  author: { display_name: string | null } | null;
+  author: Profile | null;
 };
+
+type RawTeamMember = Omit<MatterTeamMember, 'user'> & {
+  user: Profile | Profile[] | null;
+};
+
+type RawChronologyEvent = Omit<ChronologyEvent, 'author'> & {
+  author: Profile | Profile[] | null;
+};
+
+type RawMatterNote = Omit<MatterNote, 'author'> & {
+  author: Profile | Profile[] | null;
+};
+
+function firstRelated<T>(value: T | T[] | null | undefined): T | null {
+  if (Array.isArray(value)) return value[0] ?? null;
+  return value ?? null;
+}
 
 export default async function MatterWorkspacePage({ params }: { params: { id: string } }) {
   const context = await requireFirmContext();
@@ -65,16 +85,36 @@ export default async function MatterWorkspacePage({ params }: { params: { id: st
     .eq('matter_id', matter.id)
     .order('occurred_at', { ascending: true });
 
-  const team = (teamData ?? []) as MatterTeamMember[];
-  const notes = (notesData ?? []) as MatterNote[];
-  const chronology = (chronologyData ?? []) as ChronologyEvent[];
+  const responsibleLawyer = firstRelated(
+    matter.responsible_lawyer as Profile | Profile[] | null,
+  );
+  const client = firstRelated(matter.client as Contact | Contact[] | null);
+  const team: MatterTeamMember[] = ((teamData ?? []) as unknown as RawTeamMember[]).map((member) => ({
+    id: member.id,
+    access_level: member.access_level,
+    user: firstRelated(member.user),
+  }));
+  const notes: MatterNote[] = ((notesData ?? []) as unknown as RawMatterNote[]).map((note) => ({
+    id: note.id,
+    content: note.content,
+    visibility: note.visibility,
+    created_at: note.created_at,
+    author: firstRelated(note.author),
+  }));
+  const chronology: ChronologyEvent[] = ((chronologyData ?? []) as unknown as RawChronologyEvent[]).map((event) => ({
+    id: event.id,
+    occurred_at: event.occurred_at,
+    title: event.title,
+    facts: event.facts,
+    author: firstRelated(event.author),
+  }));
 
   return (
     <div className="space-y-8">
       <PageHeader
         eyebrow="Matter Workspace"
         title={`${matter.matter_number} - ${matter.title}`}
-        description={`Status: ${matter.status.toUpperCase()} | Client: ${matter.client?.display_name || 'N/A'}`}
+        description={`Status: ${matter.status.toUpperCase()} | Client: ${client?.display_name || 'N/A'}`}
       />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -82,7 +122,7 @@ export default async function MatterWorkspacePage({ params }: { params: { id: st
           <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
             <h3 className="mb-4 border-b pb-2 text-lg font-semibold">Overview</h3>
             <div className="space-y-3 text-sm">
-              <div><span className="font-semibold text-muted-foreground">Responsible Lawyer:</span> {matter.responsible_lawyer?.display_name}</div>
+              <div><span className="font-semibold text-muted-foreground">Responsible Lawyer:</span> {responsibleLawyer?.display_name || 'N/A'}</div>
               <div><span className="font-semibold text-muted-foreground">Opened:</span> {matter.opened_at}</div>
               <div><span className="font-semibold text-muted-foreground">Confidentiality:</span> {matter.confidentiality_level}</div>
             </div>
