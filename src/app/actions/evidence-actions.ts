@@ -1,8 +1,8 @@
 'use server';
 
-import { createClient } from '@/lib/supabase/server';
-import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
+import { z } from 'zod';
+import { createClient } from '@/lib/supabase/server';
 
 const CreateEvidenceSchema = z.object({
   matterId: z.string().uuid(),
@@ -16,8 +16,8 @@ const CreateEvidenceSchema = z.object({
 export async function createEvidence(data: z.infer<typeof CreateEvidenceSchema>) {
   try {
     const { matterId, identifier, description, source, acquiredAt, location } = CreateEvidenceSchema.parse(data);
-    const supabase = createClient();
-    
+    const supabase = await createClient();
+
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { ok: false, message: 'Not authenticated' };
 
@@ -40,25 +40,33 @@ export async function createEvidence(data: z.infer<typeof CreateEvidenceSchema>)
         source,
         collector_id: user.id,
         acquired_at: acquiredAt,
-        location
+        location,
       })
       .select()
       .single();
 
     if (error) throw error;
 
-    // Log the initial custody event
-    await supabase.from('evidence_custody_events').insert({
-      firm_id: membership.firm_id,
-      evidence_id: evidence.id,
-      event_type: 'acquired',
-      actor_id: user.id,
-      notes: 'Initial acquisition'
-    });
+    const { error: custodyError } = await supabase
+      .from('evidence_custody_events')
+      .insert({
+        firm_id: membership.firm_id,
+        evidence_id: evidence.id,
+        event_type: 'acquired',
+        actor_id: user.id,
+        notes: 'Initial acquisition',
+      });
+
+    if (custodyError) throw custodyError;
 
     revalidatePath(`/dashboard/matters/${matterId}/evidence`);
     return { ok: true };
-  } catch (err: any) {
-    return { ok: false, message: err.message || 'Failed to record evidence' };
+  } catch (error: unknown) {
+    return {
+      ok: false,
+      message: error instanceof Error && error.message
+        ? error.message
+        : 'Failed to record evidence',
+    };
   }
 }

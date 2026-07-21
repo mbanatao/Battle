@@ -1,45 +1,51 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { convertIntakeToMatter } from '@/app/actions/engagement-actions';
 import { useRouter } from 'next/navigation';
+import { convertIntakeToMatter } from '@/app/actions/engagement-actions';
 
-export function ConvertMatterForm({ 
-  intakeId, 
+type LawyerOption = {
+  user_id: string;
+  profiles: { display_name: string | null } | null;
+};
+
+type ClientOption = {
+  contact_id: string;
+  display_name: string | null;
+};
+
+export function ConvertMatterForm({
+  intakeId,
   lawyers,
   clients,
-  defaultTitle
-}: { 
-  intakeId: string, 
-  lawyers: any[],
-  clients: any[],
-  defaultTitle: string
+  defaultTitle,
+}: {
+  intakeId: string;
+  lawyers: LawyerOption[];
+  clients: ClientOption[];
+  defaultTitle: string;
 }) {
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
-  
   const [matterNumber, setMatterNumber] = useState('');
   const [title, setTitle] = useState(defaultTitle);
   const [responsibleLawyerId, setResponsibleLawyerId] = useState('');
   const [clientContactId, setClientContactId] = useState(clients[0]?.contact_id || '');
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
     startTransition(async () => {
-      const res = await convertIntakeToMatter({ 
-        intakeId, 
+      const result = await convertIntakeToMatter({
+        intakeId,
         matterNumber,
         title,
         responsibleLawyerId,
-        clientContactId
+        clientContactId,
       });
-      if (res.ok) {
-        // Optional: wait a moment or just let the redirect happen.
-        // It's handled by server action revalidatePath, but we can also push here.
-        // Wait, convertIntakeToMatter returns matterId, but page.tsx will render the success block.
+      if (result.ok) {
         router.refresh();
       } else {
-        alert(res.message);
+        alert(result.message);
       }
     });
   };
@@ -52,7 +58,7 @@ export function ConvertMatterForm({
           type="text"
           required
           value={matterNumber}
-          onChange={(e) => setMatterNumber(e.target.value)}
+          onChange={(event) => setMatterNumber(event.target.value)}
           className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
           placeholder="e.g. 2026-0001"
         />
@@ -63,7 +69,7 @@ export function ConvertMatterForm({
           type="text"
           required
           value={title}
-          onChange={(e) => setTitle(e.target.value)}
+          onChange={(event) => setTitle(event.target.value)}
           className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
           placeholder="e.g. Smith vs Jones"
         />
@@ -73,13 +79,13 @@ export function ConvertMatterForm({
         <select
           required
           value={clientContactId}
-          onChange={(e) => setClientContactId(e.target.value)}
+          onChange={(event) => setClientContactId(event.target.value)}
           className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
         >
           <option value="" disabled>Select a client...</option>
-          {clients.map((c: any) => (
-            <option key={c.contact_id} value={c.contact_id}>
-              {c.display_name}
+          {clients.map((client) => (
+            <option key={client.contact_id} value={client.contact_id}>
+              {client.display_name || 'Unnamed client'}
             </option>
           ))}
         </select>
@@ -89,13 +95,13 @@ export function ConvertMatterForm({
         <select
           required
           value={responsibleLawyerId}
-          onChange={(e) => setResponsibleLawyerId(e.target.value)}
+          onChange={(event) => setResponsibleLawyerId(event.target.value)}
           className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
         >
           <option value="" disabled>Select a lawyer...</option>
-          {lawyers.map((l: any) => (
-            <option key={l.user_id} value={l.user_id}>
-              {l.profiles?.display_name || 'Unknown Lawyer'}
+          {lawyers.map((lawyer) => (
+            <option key={lawyer.user_id} value={lawyer.user_id}>
+              {lawyer.profiles?.display_name || 'Unknown Lawyer'}
             </option>
           ))}
         </select>

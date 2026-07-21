@@ -3,25 +3,29 @@
 import { useState, useTransition } from 'react';
 import { saveRecommendation } from '@/app/actions/conflict-actions';
 
-export function RecommendationForm({ 
-  intakeId, 
-  initialContent, 
-  initialStatus 
-}: { 
-  intakeId: string, 
-  initialContent: string,
-  initialStatus: string 
+type RecommendationStatus = 'draft' | 'ready_for_review';
+
+export function RecommendationForm({
+  intakeId,
+  initialContent,
+  initialStatus,
+}: {
+  intakeId: string;
+  initialContent: string;
+  initialStatus: string;
 }) {
   const [isPending, startTransition] = useTransition();
   const [content, setContent] = useState(initialContent);
-  const [status, setStatus] = useState<any>(initialStatus === 'draft' ? 'draft' : 'ready_for_review');
+  const [status, setStatus] = useState<RecommendationStatus>(
+    initialStatus === 'draft' ? 'draft' : 'ready_for_review',
+  );
 
-  const handleSave = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSave = (event: React.FormEvent) => {
+    event.preventDefault();
     startTransition(async () => {
-      const res = await saveRecommendation({ intakeId, content, status });
-      if (!res.ok) {
-        alert(res.message);
+      const result = await saveRecommendation({ intakeId, content, status });
+      if (!result.ok) {
+        alert(result.message);
       }
     });
   };
@@ -34,8 +38,8 @@ export function RecommendationForm({
           <textarea
             required
             value={content}
-            onChange={(e) => setContent(e.target.value)}
-            className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm h-32"
+            onChange={(event) => setContent(event.target.value)}
+            className="mt-1 h-32 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
             placeholder="Type your analysis and recommendation here..."
           />
         </div>
@@ -43,7 +47,7 @@ export function RecommendationForm({
           <label className="text-xs font-medium text-muted-foreground">Status</label>
           <select
             value={status}
-            onChange={(e) => setStatus(e.target.value)}
+            onChange={(event) => setStatus(event.target.value as RecommendationStatus)}
             className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
           >
             <option value="draft">Draft</option>

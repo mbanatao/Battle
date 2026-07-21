@@ -3,28 +3,32 @@
 import { useState, useTransition } from 'react';
 import { scheduleConsultation } from '@/app/actions/consultation-actions';
 
-export function ScheduleConsultationForm({ intakeId, lawyers }: { intakeId: string, lawyers: any[] }) {
+type LawyerOption = {
+  user_id: string;
+  profiles: { display_name: string | null } | null;
+};
+
+export function ScheduleConsultationForm({ intakeId, lawyers }: { intakeId: string; lawyers: LawyerOption[] }) {
   const [isPending, startTransition] = useTransition();
   const [lawyerId, setLawyerId] = useState('');
   const [scheduledStart, setScheduledStart] = useState('');
   const [durationMinutes, setDurationMinutes] = useState(60);
   const [location, setLocation] = useState('Office');
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
     startTransition(async () => {
-      // convert local datetime-local string to ISO string for backend
       const isoStart = new Date(scheduledStart).toISOString();
-      const res = await scheduleConsultation({
+      const result = await scheduleConsultation({
         intakeId,
         lawyerId,
         scheduledStart: isoStart,
         durationMinutes,
-        location
+        location,
       });
-      
-      if (!res.ok) {
-        alert(res.message);
+
+      if (!result.ok) {
+        alert(result.message);
       }
     });
   };
@@ -36,13 +40,13 @@ export function ScheduleConsultationForm({ intakeId, lawyers }: { intakeId: stri
         <select
           required
           value={lawyerId}
-          onChange={(e) => setLawyerId(e.target.value)}
+          onChange={(event) => setLawyerId(event.target.value)}
           className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
         >
           <option value="" disabled>Select a lawyer...</option>
-          {lawyers.map((l: any) => (
-            <option key={l.user_id} value={l.user_id}>
-              {l.profiles?.display_name || 'Unknown Lawyer'}
+          {lawyers.map((lawyer) => (
+            <option key={lawyer.user_id} value={lawyer.user_id}>
+              {lawyer.profiles?.display_name || 'Unknown Lawyer'}
             </option>
           ))}
         </select>
@@ -55,7 +59,7 @@ export function ScheduleConsultationForm({ intakeId, lawyers }: { intakeId: stri
             type="datetime-local"
             required
             value={scheduledStart}
-            onChange={(e) => setScheduledStart(e.target.value)}
+            onChange={(event) => setScheduledStart(event.target.value)}
             className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
           />
         </div>
@@ -67,7 +71,7 @@ export function ScheduleConsultationForm({ intakeId, lawyers }: { intakeId: stri
             min={15}
             max={480}
             value={durationMinutes}
-            onChange={(e) => setDurationMinutes(parseInt(e.target.value))}
+            onChange={(event) => setDurationMinutes(Number.parseInt(event.target.value, 10))}
             className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
           />
         </div>
@@ -79,7 +83,7 @@ export function ScheduleConsultationForm({ intakeId, lawyers }: { intakeId: stri
           type="text"
           required
           value={location}
-          onChange={(e) => setLocation(e.target.value)}
+          onChange={(event) => setLocation(event.target.value)}
           className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
         />
       </div>

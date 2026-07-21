@@ -3,19 +3,21 @@
 import { useState, useTransition } from 'react';
 import { recordConflictDecision } from '@/app/actions/conflict-actions';
 
-export function LawyerDecisionForm({ intakeId, checkId, disabled }: { intakeId: string, checkId?: string, disabled: boolean }) {
+type Disposition = 'clear' | 'block' | 'request_info';
+
+export function LawyerDecisionForm({ intakeId, checkId, disabled }: { intakeId: string; checkId?: string; disabled: boolean }) {
   const [isPending, startTransition] = useTransition();
-  const [disposition, setDisposition] = useState<'clear' | 'block' | 'request_info'>('clear');
+  const [disposition, setDisposition] = useState<Disposition>('clear');
   const [conditions, setConditions] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
     if (!checkId) return;
-    
+
     startTransition(async () => {
-      const res = await recordConflictDecision({ intakeId, checkId, disposition, conditions });
-      if (!res.ok) {
-        alert(res.message);
+      const result = await recordConflictDecision({ intakeId, checkId, disposition, conditions });
+      if (!result.ok) {
+        alert(result.message);
       }
     });
   };
@@ -30,7 +32,7 @@ export function LawyerDecisionForm({ intakeId, checkId, disabled }: { intakeId: 
         <label className="text-xs font-medium text-muted-foreground">Decision</label>
         <select
           value={disposition}
-          onChange={(e: any) => setDisposition(e.target.value)}
+          onChange={(event) => setDisposition(event.target.value as Disposition)}
           className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
         >
           <option value="clear">Clear Conflict (Proceed to Consult)</option>
@@ -42,8 +44,8 @@ export function LawyerDecisionForm({ intakeId, checkId, disabled }: { intakeId: 
         <label className="text-xs font-medium text-muted-foreground">Conditions / Written Reason</label>
         <textarea
           value={conditions}
-          onChange={(e) => setConditions(e.target.value)}
-          className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm h-24"
+          onChange={(event) => setConditions(event.target.value)}
+          className="mt-1 h-24 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
           placeholder="Document the legal reasoning for this decision..."
           required={disposition !== 'clear'}
         />

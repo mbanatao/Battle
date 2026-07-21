@@ -1,226 +1,187 @@
 import { notFound } from 'next/navigation';
 import { requireFirmContext } from '@/lib/auth/current-firm';
 import { createClient } from '@/lib/supabase/server';
+import { PrintPacketButton } from './PrintPacketButton';
 
-export default async function PrintPacketPage({ params }: { params: { id: string } }) {
+type Inquiry = {
+  full_name: string;
+  email: string | null;
+  phone: string | null;
+  subject: string;
+  message: string;
+  created_at: string;
+};
+
+type PrintableParty = {
+  id: string;
+  proposed_role: string;
+  is_adverse: boolean;
+  contact: { display_name: string | null } | null;
+};
+
+type RawPrintableParty = Omit<PrintableParty, 'contact'> & {
+  contact: { display_name: string | null } | { display_name: string | null }[] | null;
+};
+
+type PrintableIntake = {
+  intake_reference: string;
+  status: string;
+  created_at: string;
+  inquiry: Inquiry | Inquiry[] | null;
+  parties: RawPrintableParty[] | null;
+};
+
+function firstRelated<T>(value: T | T[] | null | undefined): T | null {
+  if (Array.isArray(value)) return value[0] ?? null;
+  return value ?? null;
+}
+
+export default async function IntakePrintPacketPage({ params }: { params: { id: string } }) {
   const context = await requireFirmContext();
   const supabase = await createClient();
 
-  const { data: intake } = await supabase
+  const { data: intakeData } = await supabase
     .from('intakes')
     .select(`
-      *,
-      inquiries(*),
-      parties:intake_parties(*),
-      referral_attributions(*)
+      intake_reference,
+      status,
+      created_at,
+      inquiry:inquiries(full_name, email, phone, subject, message, created_at),
+      parties:intake_parties(
+        id,
+        proposed_role,
+        is_adverse,
+        contact:contacts(display_name)
+      )
     `)
     .eq('firm_id', context.firm.id)
     .eq('id', params.id)
     .single();
 
-  if (!intake) notFound();
+  if (!intakeData) notFound();
 
-  const { data: check } = await supabase
-    .from('conflict_checks')
-    .select('*, candidates:conflict_candidates(*), requested_by_user:requested_by')
-    .eq('firm_id', context.firm.id)
-    .eq('intake_id', intake.id)
-    .order('created_at', { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const intake = intakeData as unknown as PrintableIntake;
+  const inquiry = firstRelated(intake.inquiry);
+  const parties: PrintableParty[] = (intake.parties ?? []).map((party) => ({
+    id: party.id,
+    proposed_role: party.proposed_role,
+    is_adverse: party.is_adverse,
+    contact: firstRelated(party.contact),
+  }));
 
   const { data: recommendation } = await supabase
     .from('recommendations')
-    .select('*, author:author_id')
+    .select('content, status, created_at')
     .eq('firm_id', context.firm.id)
-    .eq('intake_id', intake.id)
+    .eq('intake_id', params.id)
     .maybeSingle();
 
   const { data: decision } = await supabase
     .from('conflict_decisions')
-    .select('*, lawyer:lawyer_id')
+    .select('disposition, conditions, created_at')
     .eq('firm_id', context.firm.id)
-    .eq('intake_id', intake.id)
+    .eq('intake_id', params.id)
     .maybeSingle();
 
   const { data: consultation } = await supabase
     .from('consultations')
-    .select('*, lawyer:assigned_lawyer_id')
+    .select('scheduled_start, duration_minutes, location, status')
     .eq('firm_id', context.firm.id)
-    .eq('intake_id', intake.id)
+    .eq('intake_id', params.id)
     .maybeSingle();
 
-  const printTimestamp = new Date().toLocaleString();
-  const versionDate = intake.updated_at ? new Date(intake.updated_at).toLocaleDateString() : new Date().toLocaleDateString();
-
   return (
-    <div className="bg-white text-black min-h-screen p-8 print:p-0 font-sans max-w-4xl mx-auto border print:border-none shadow-sm print:shadow-none">
-      {/* Identity Header */}
-      <div className="border-b-2 border-black pb-4 mb-8 flex justify-between items-end">
-        <div>
-          <h1 className="text-2xl font-bold uppercase tracking-widest">Batalla & Associates</h1>
-          <p className="text-sm font-semibold mt-1">INTAKE PACKET - CONFIDENTIAL</p>
-        </div>
-        <div className="text-right text-xs space-y-1">
-          <p><span className="font-semibold">Public Ref:</span> {intake.inquiries?.public_reference || 'N/A'}</p>
-          <p><span className="font-semibold">Internal Ref:</span> {intake.intake_reference}</p>
-          <p><span className="font-semibold">Print Time:</span> {printTimestamp}</p>
-          <p><span className="font-semibold">Version Date:</span> {versionDate}</p>
-        </div>
+    <main className="mx-auto max-w-4xl bg-white p-8 text-black print:max-w-none print:p-0">
+      <div className="mb-6 flex justify-end print:hidden">
+        <PrintPacketButton />
       </div>
 
-      {/* 1. Client & Inquiry Details */}
-      <section className="mb-8">
-        <h2 className="text-lg font-bold uppercase border-b border-gray-300 mb-4 pb-1">1. Prospect Details</h2>
-        <div className="grid grid-cols-2 gap-4 text-sm">
-          <div>
-            <p className="font-semibold text-gray-600 uppercase text-xs">Primary Contact</p>
-            <p className="font-medium text-base">{intake.inquiries?.full_name}</p>
-            <p>{intake.inquiries?.email}</p>
-          </div>
-          <div>
-            <p className="font-semibold text-gray-600 uppercase text-xs">Matter Subject</p>
-            <p className="font-medium">{intake.inquiries?.subject}</p>
-            <p className="text-gray-600">Current Status: {intake.status.replace('_', ' ').toUpperCase()}</p>
-          </div>
-        </div>
-        <div className="mt-4">
-          <p className="font-semibold text-gray-600 uppercase text-xs">Initial Message</p>
-          <p className="whitespace-pre-wrap text-sm border p-3 bg-gray-50 mt-1">{intake.inquiries?.message}</p>
-        </div>
+      <header className="border-b-2 border-black pb-4 text-center">
+        <h1 className="text-2xl font-bold">Batalla & Associates</h1>
+        <p className="text-sm">Law & Business Offices</p>
+        <h2 className="mt-4 text-xl font-semibold">Intake and Conflict Review Packet</h2>
+      </header>
+
+      <section className="mt-6 grid grid-cols-2 gap-4 border-b pb-4 text-sm">
+        <div><span className="font-semibold">Intake Reference:</span> {intake.intake_reference}</div>
+        <div><span className="font-semibold">Status:</span> {intake.status.replaceAll('_', ' ')}</div>
+        <div><span className="font-semibold">Created:</span> {new Date(intake.created_at).toLocaleString()}</div>
+        <div><span className="font-semibold">Printed:</span> {new Date().toLocaleString()}</div>
       </section>
 
-      {/* 2. Parties & Referral */}
-      <section className="mb-8">
-        <h2 className="text-lg font-bold uppercase border-b border-gray-300 mb-4 pb-1">2. Involved Parties & Provenance</h2>
-        <table className="w-full text-sm text-left border-collapse">
-          <thead>
-            <tr className="bg-gray-100">
-              <th className="border p-2 font-semibold">Name</th>
-              <th className="border p-2 font-semibold">Role</th>
-              <th className="border p-2 font-semibold">Adverse?</th>
-            </tr>
-          </thead>
-          <tbody>
-            {intake.parties && intake.parties.length > 0 ? (
-              intake.parties.map((p: any) => (
-                <tr key={p.id}>
-                  <td className="border p-2">{p.display_name}</td>
-                  <td className="border p-2">{p.role}</td>
-                  <td className="border p-2 font-bold">{p.is_adverse ? 'YES' : 'NO'}</td>
-                </tr>
-              ))
-            ) : (
-              <tr><td colSpan={3} className="border p-2 text-center italic">No parties recorded</td></tr>
-            )}
-          </tbody>
-        </table>
-        {intake.referral_attributions && intake.referral_attributions.length > 0 && (
-          <div className="mt-4 text-sm">
-            <p className="font-semibold text-gray-600 uppercase text-xs">Referral Channel</p>
-            <p>{intake.referral_attributions[0].channel} - {intake.referral_attributions[0].provenance}</p>
-          </div>
-        )}
-      </section>
-
-      {/* 3. Conflict Review & Decisions */}
-      <section className="mb-8 print:break-inside-avoid">
-        <h2 className="text-lg font-bold uppercase border-b border-gray-300 mb-4 pb-1">3. Conflict Review</h2>
-        
-        <div className="grid grid-cols-2 gap-6">
-          {/* Recommendation */}
-          <div>
-            <p className="font-semibold text-gray-600 uppercase text-xs mb-2">Associate Recommendation</p>
-            {recommendation ? (
-              <div className="text-sm border p-3 bg-gray-50">
-                <p className="mb-2"><span className="font-semibold">Author:</span> {recommendation.author || 'Dan (Senior Associate)'}</p>
-                <p className="mb-2"><span className="font-semibold">Status:</span> {recommendation.status.toUpperCase()}</p>
-                <p className="whitespace-pre-wrap">{recommendation.content}</p>
-              </div>
-            ) : (
-              <p className="text-sm italic text-gray-500">No recommendation provided.</p>
-            )}
-          </div>
-
-          {/* Final Decision */}
-          <div>
-            <p className="font-semibold text-gray-600 uppercase text-xs mb-2">Final Lawyer Decision</p>
-            {decision ? (
-              <div className="text-sm border p-3 bg-gray-50">
-                <p className="mb-2"><span className="font-semibold">Reviewer:</span> {decision.lawyer || 'Managing Partner'}</p>
-                <p className="mb-2 font-bold text-base uppercase">
-                  Decision: {decision.disposition === 'clear' ? 'CLEARED' : decision.disposition === 'block' ? 'BLOCKED' : 'REQUEST INFO'}
-                </p>
-                {decision.conditions && (
-                  <div>
-                    <span className="font-semibold">Reasoning:</span>
-                    <p className="whitespace-pre-wrap mt-1">{decision.conditions}</p>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <p className="text-sm italic text-gray-500 text-red-600 font-semibold">PENDING FINAL DECISION</p>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* 4. Consultation & Instructions */}
-      <section className="mb-8 print:break-inside-avoid">
-        <h2 className="text-lg font-bold uppercase border-b border-gray-300 mb-4 pb-1">4. Consultation Schedule</h2>
-        {consultation ? (
-          <div className="text-sm border p-4 bg-gray-50">
-            <div className="grid grid-cols-2 gap-4 mb-4">
-              <div>
-                <p className="font-semibold text-gray-600 uppercase text-xs">Date & Time</p>
-                <p className="text-lg font-medium">{new Date(consultation.scheduled_start).toLocaleString()}</p>
-              </div>
-              <div>
-                <p className="font-semibold text-gray-600 uppercase text-xs">Assigned To</p>
-                <p className="text-lg font-medium">{consultation.lawyer || consultation.assigned_lawyer_id}</p>
-              </div>
-              <div>
-                <p className="font-semibold text-gray-600 uppercase text-xs">Location</p>
-                <p>{consultation.location}</p>
-              </div>
-              <div>
-                <p className="font-semibold text-gray-600 uppercase text-xs">Duration</p>
-                <p>{consultation.duration_minutes} minutes</p>
-              </div>
-            </div>
-          </div>
+      <section className="mt-6">
+        <h3 className="border-b border-black pb-1 text-lg font-semibold">1. Prospective Client Submission</h3>
+        {inquiry ? (
+          <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
+            <div><dt className="font-semibold">Name</dt><dd>{inquiry.full_name}</dd></div>
+            <div><dt className="font-semibold">Submitted</dt><dd>{new Date(inquiry.created_at).toLocaleString()}</dd></div>
+            <div><dt className="font-semibold">Email</dt><dd>{inquiry.email || 'Not provided'}</dd></div>
+            <div><dt className="font-semibold">Phone</dt><dd>{inquiry.phone || 'Not provided'}</dd></div>
+            <div className="col-span-2"><dt className="font-semibold">Subject</dt><dd>{inquiry.subject}</dd></div>
+            <div className="col-span-2"><dt className="font-semibold">Message</dt><dd className="mt-1 whitespace-pre-wrap border p-3">{inquiry.message}</dd></div>
+          </dl>
         ) : (
-          <p className="text-sm italic text-gray-500">Not scheduled yet.</p>
+          <p className="mt-3 text-sm">This intake was created without a linked public inquiry.</p>
         )}
-
-        <div className="mt-8 border-t-2 border-black pt-4">
-          <h3 className="font-bold uppercase mb-2">Instructions for Client</h3>
-          <p className="text-sm mb-2">Please bring the following to your consultation:</p>
-          <ul className="list-disc pl-5 text-sm space-y-1">
-            <li>Any valid government-issued ID for identity verification.</li>
-            <li>Originals or printed copies of all documents related to the matter (contracts, letters, court orders).</li>
-            <li>A timeline or summary of events, if possible.</li>
-            <li>This printed packet (if provided to you by the office).</li>
-          </ul>
-          <p className="text-xs text-gray-500 mt-4 italic">Note: Providing this packet and meeting for a consultation does not create an attorney-client relationship until an engagement contract is signed.</p>
-        </div>
       </section>
 
-      <div className="mt-12 text-center print:hidden">
-        <button 
-          onClick={() => window.print()} 
-          className="bg-black text-white px-6 py-2 font-medium uppercase tracking-widest text-sm"
-        >
-          Print Packet
-        </button>
-      </div>
+      <section className="mt-6">
+        <h3 className="border-b border-black pb-1 text-lg font-semibold">2. Parties for Conflict Search</h3>
+        {parties.length === 0 ? (
+          <p className="mt-3 text-sm">No parties recorded.</p>
+        ) : (
+          <table className="mt-3 w-full border-collapse text-sm">
+            <thead><tr><th className="border p-2 text-left">Name</th><th className="border p-2 text-left">Proposed Role</th><th className="border p-2 text-left">Adverse</th></tr></thead>
+            <tbody>
+              {parties.map((party) => (
+                <tr key={party.id}>
+                  <td className="border p-2">{party.contact?.display_name || 'Unnamed contact'}</td>
+                  <td className="border p-2">{party.proposed_role}</td>
+                  <td className="border p-2">{party.is_adverse ? 'Yes' : 'No'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
 
-      <style dangerouslySetInnerHTML={{__html: `
-        @media print {
-          body { -webkit-print-color-adjust: exact; }
-          @page { margin: 0.5in; }
-        }
-      `}} />
-    </div>
+      <section className="mt-6">
+        <h3 className="border-b border-black pb-1 text-lg font-semibold">3. Associate Recommendation</h3>
+        {recommendation ? (
+          <div className="mt-3 text-sm">
+            <p><span className="font-semibold">Status:</span> {recommendation.status.replaceAll('_', ' ')}</p>
+            <p className="mt-2 whitespace-pre-wrap border p-3">{recommendation.content}</p>
+          </div>
+        ) : <p className="mt-3 text-sm">No recommendation recorded.</p>}
+      </section>
+
+      <section className="mt-6">
+        <h3 className="border-b border-black pb-1 text-lg font-semibold">4. Final Conflict Decision</h3>
+        {decision ? (
+          <div className="mt-3 text-sm">
+            <p><span className="font-semibold">Disposition:</span> {decision.disposition.replaceAll('_', ' ')}</p>
+            <p className="mt-2"><span className="font-semibold">Written reason or conditions:</span></p>
+            <p className="mt-1 min-h-20 whitespace-pre-wrap border p-3">{decision.conditions || 'None recorded.'}</p>
+          </div>
+        ) : <div className="mt-3 min-h-24 border p-3 text-sm">Final lawyer decision pending.</div>}
+      </section>
+
+      <section className="mt-6">
+        <h3 className="border-b border-black pb-1 text-lg font-semibold">5. Consultation Schedule</h3>
+        {consultation ? (
+          <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
+            <div><dt className="font-semibold">Date and Time</dt><dd>{new Date(consultation.scheduled_start).toLocaleString()}</dd></div>
+            <div><dt className="font-semibold">Duration</dt><dd>{consultation.duration_minutes} minutes</dd></div>
+            <div><dt className="font-semibold">Location</dt><dd>{consultation.location}</dd></div>
+            <div><dt className="font-semibold">Status</dt><dd>{consultation.status.replaceAll('_', ' ')}</dd></div>
+          </dl>
+        ) : <div className="mt-3 min-h-20 border p-3 text-sm">Consultation not yet scheduled.</div>}
+      </section>
+
+      <footer className="mt-10 grid grid-cols-2 gap-12 text-sm">
+        <div className="border-t border-black pt-2">Prepared / Reviewed by</div>
+        <div className="border-t border-black pt-2">Authorized Lawyer</div>
+      </footer>
+    </main>
   );
 }

@@ -1,6 +1,6 @@
 begin;
 
-select plan(20);
+select plan(19);
 
 -- Schema tests
 select has_table('public', 'conflict_checks', 'Table conflict_checks exists');
@@ -43,10 +43,10 @@ values (
   'conflict@test.com',
   'email',
   'Conflict',
-  'Msg',
+  'Conflict test message with enough detail.',
   now(),
   'reviewing',
-  'INQ-C-1234',
+  'INQ-1234567812345678',
   'test',
   gen_random_uuid(),
   gen_random_uuid()
@@ -79,7 +79,7 @@ select lives_ok(
 
 -- Test Associate Conflict Decisions RLS (Should Fail)
 select throws_ok(
-  $$ insert into public.conflict_decisions (firm_id, intake_id, check_id, disposition, lawyer_id) 
+  $$ insert into public.conflict_decisions (firm_id, intake_id, check_id, disposition, lawyer_id)
      select '00000000-0000-0000-0000-000000000001', '50000000-0000-0000-0000-000000000005', id, 'clear', '20000000-0000-0000-0000-000000000002' from public.conflict_checks $$,
   '42501',
   'new row violates row-level security policy for table "conflict_decisions"',
@@ -98,30 +98,31 @@ select throws_ok(
 -- Test Managing Partner Conflict Decisions RLS (Should Succeed)
 select set_config('request.jwt.claims', '{"sub": "10000000-0000-0000-0000-000000000001"}', true);
 select lives_ok(
-  $$ insert into public.conflict_decisions (firm_id, intake_id, check_id, disposition, lawyer_id) 
+  $$ insert into public.conflict_decisions (firm_id, intake_id, check_id, disposition, lawyer_id)
      select '00000000-0000-0000-0000-000000000001', '50000000-0000-0000-0000-000000000005', id, 'clear', '10000000-0000-0000-0000-000000000001' from public.conflict_checks $$,
   'Managing Partner can create final decision'
 );
 
--- Switch to anon to verify RLS blocks
+-- Switch to anon to verify hard table privilege denial
 select set_config('role', 'anon', true);
-select results_eq(
+select throws_ok(
   $$ select count(*)::integer from public.conflict_decisions $$,
-  $$ values (0::integer) $$,
+  '42501',
+  'permission denied for table conflict_decisions',
   'Anon cannot see decisions'
 );
 
 select throws_ok(
   $$ update public.recommendations set content = 'hacked' $$,
   '42501',
-  'new row violates row-level security policy for table "recommendations"',
+  'permission denied for table recommendations',
   'Anon cannot update recommendations'
 );
 
 select throws_ok(
   $$ delete from public.conflict_decisions $$,
   '42501',
-  'new row violates row-level security policy for table "conflict_decisions"',
+  'permission denied for table conflict_decisions',
   'Anon cannot delete decisions'
 );
 

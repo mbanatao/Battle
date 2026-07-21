@@ -32,41 +32,37 @@ values ('30000000-0000-0000-0000-000000000030', '00000000-0000-0000-0000-0000000
 select set_config('request.jwt.claims', '{"sub": "10000000-0000-0000-0000-000000000030"}', true);
 select set_config('role', 'authenticated', true);
 
--- Test optimistic concurrency function for deadlines
--- First call should succeed (version 1)
 select lives_ok(
   $$ select public.update_deadline_concurrently(
-       '00000000-0000-0000-0000-000000000030', -- firm_id
-       '30000000-0000-0000-0000-000000000030', -- deadline_id
-       1, -- expected_version
-       'Updated Deadline', -- title
-       '2026-08-05 12:00:00+00', -- due_date
-       'Judge granted extension', -- reason
-       '10000000-0000-0000-0000-000000000030' -- actor
+       '00000000-0000-0000-0000-000000000030',
+       '30000000-0000-0000-0000-000000000030',
+       1,
+       'Updated Deadline',
+       '2026-08-05 12:00:00+00',
+       'Judge granted extension',
+       '10000000-0000-0000-0000-000000000030'
      ) $$,
   'Deadline updated successfully with correct version'
 );
 
--- Check that revision event was created
 select results_eq(
   $$ select reason from public.deadline_revisions where deadline_id = '30000000-0000-0000-0000-000000000030' $$,
   $$ values ('Judge granted extension'::text) $$,
   'Deadline revision successfully recorded'
 );
 
--- Second call with stale version (version 1) should fail
 select throws_ok(
   $$ select public.update_deadline_concurrently(
        '00000000-0000-0000-0000-000000000030',
        '30000000-0000-0000-0000-000000000030',
-       1, -- stale version
+       1,
        'Failed Update',
        '2026-08-10 12:00:00+00',
        'Another extension',
        '10000000-0000-0000-0000-000000000030'
      ) $$,
   'P0001',
-  'Concurrent modification detected.',
+  'Concurrent modification detected. Refresh and try again.',
   'Optimistic locking prevents stale deadline update'
 );
 

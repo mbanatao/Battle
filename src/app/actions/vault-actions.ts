@@ -1,8 +1,8 @@
 'use server';
 
-import { createClient } from '@/lib/supabase/server';
-import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
+import { z } from 'zod';
+import { createClient } from '@/lib/supabase/server';
 
 const CreateFolderSchema = z.object({
   matterId: z.string().uuid(),
@@ -13,8 +13,8 @@ const CreateFolderSchema = z.object({
 export async function createFolder(data: z.infer<typeof CreateFolderSchema>) {
   try {
     const { matterId, name, parentId } = CreateFolderSchema.parse(data);
-    const supabase = createClient();
-    
+    const supabase = await createClient();
+
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { ok: false, message: 'Not authenticated' };
 
@@ -40,11 +40,12 @@ export async function createFolder(data: z.infer<typeof CreateFolderSchema>) {
 
     revalidatePath(`/dashboard/matters/${matterId}/vault`);
     return { ok: true };
-  } catch (err: any) {
-    return { ok: false, message: err.message || 'Failed to create folder' };
+  } catch (error: unknown) {
+    return {
+      ok: false,
+      message: error instanceof Error && error.message
+        ? error.message
+        : 'Failed to create folder',
+    };
   }
 }
-
-// In a real implementation, uploading a file would happen on the client direct to Supabase Storage,
-// then the client would call a server action to create the `documents` and `document_versions` records,
-// followed by creating a `document_access_events` record to log the upload.
