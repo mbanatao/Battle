@@ -136,7 +136,7 @@ select lives_ok(
 );
 select lives_ok(
   $$ insert into public.conflict_decisions (firm_id, intake_id, check_id, disposition, conditions, lawyer_id)
-     values ('00000000-0000-0000-0000-0000000000d1', 'd0000000-0000-0000-00000000000b', 'e0000000-0000-0000-0000-00000000000b', 'clear', 'No conflict.', 'a0000000-0000-0000-0000-0000000000d1') $$,
+     values ('00000000-0000-0000-0000-0000000000d1', 'd0000000-0000-0000-0000-00000000000b', 'e0000000-0000-0000-0000-00000000000b', 'clear', 'No conflict.', 'a0000000-0000-0000-0000-0000000000d1') $$,
   'request_info can be followed by a terminal clear'
 );
 -- A terminal decision now exists; no further decision is allowed
