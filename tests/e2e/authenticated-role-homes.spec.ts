@@ -1,6 +1,7 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 
 const PASSWORD = 'testingthelaw';
+const PHYSICAL_FOLDER_ID = '20000000-0000-0000-0000-000000000009';
 
 const accounts = {
   attorney: 'pilot.attorney@batalla.test',
@@ -86,7 +87,7 @@ test.describe('authenticated four-role pilot', () => {
     await captureEvidence(page, testInfo, 'dan-desk');
   });
 
-  test('the secretary receives the Quick Desk and can find the approved paper folder', async ({ page }, testInfo) => {
+  test('the secretary receives the Quick Desk, finds the paper folder and prints its authenticated QR', async ({ page }, testInfo) => {
     await signInOffice(page, accounts.secretary);
 
     const roleHome = page.getByTestId('role-home');
@@ -109,6 +110,23 @@ test.describe('authenticated four-role pilot', () => {
     await expectNoHorizontalOverflow(page);
 
     await captureEvidence(page, testInfo, 'secretary-find-folder');
+
+    await page.getByText('PILOT-LOCAL-001-V1', { exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`/dashboard/folders/${PHYSICAL_FOLDER_ID}$`));
+    await page.getByRole('link', { name: 'Print cover and movement slip' }).click();
+    await expect(page).toHaveURL(new RegExp(`/dashboard/folders/${PHYSICAL_FOLDER_ID}/print$`));
+
+    const qr = page.getByRole('img', {
+      name: 'Authenticated folder lookup for PILOT-LOCAL-001-V1',
+    });
+    await expect(qr).toBeVisible();
+    await expect(qr).toHaveAttribute(
+      'data-qr-value',
+      new RegExp(`^http://(?:127\\.0\\.0\\.1|localhost):3000/dashboard/folders/${PHYSICAL_FOLDER_ID}$`),
+    );
+    await expect(page.getByText('No folder identity is sent to a public QR-generation service.')).toBeVisible();
+
+    await captureEvidence(page, testInfo, 'physical-folder-cover-with-authenticated-qr');
   });
 
   test('the client sees one approved matter and cannot enter the internal dashboard', async ({ page }, testInfo) => {
