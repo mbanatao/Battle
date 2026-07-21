@@ -6,6 +6,8 @@ import { LogoutButton } from '@/components/dashboard/LogoutButton';
 import { requirePortalUser } from '@/lib/auth/portal';
 import { Button } from '@/components/ui/button';
 
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = {
   title: 'Portal Access Pending',
   robots: { index: false, follow: false },
