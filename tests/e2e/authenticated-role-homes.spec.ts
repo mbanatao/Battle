@@ -48,14 +48,14 @@ test.describe('authenticated four-role pilot', () => {
 
     const roleHome = page.getByTestId('role-home');
     await expect(roleHome).toHaveAttribute('data-workspace', 'executive_command_center');
-    await expect(page.getByText('Executive Command Center', { exact: true })).toBeVisible();
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Atty. Batalla');
+    await expect(roleHome.getByText('Executive Command Center', { exact: true })).toBeVisible();
+    await expect(roleHome.getByRole('heading', { level: 1 })).toContainText('Atty. Batalla');
     await expectMetric(page, 'New inquiries', 1);
     await expectMetric(page, 'Appointment requests', 1);
     await expectMetric(page, 'Pending Decisions', 1);
     await expectMetric(page, 'Open cases', 1);
     await expectMetric(page, 'Urgent work', 1);
-    await expect(page.getByText("Dan's Recommendation remains separate", { exact: false })).toHaveCount(0);
+    await expect(roleHome.getByText("Dan's Recommendation remains separate", { exact: false })).toHaveCount(0);
 
     await captureEvidence(page, testInfo, 'executive-command-center');
   });
@@ -65,13 +65,13 @@ test.describe('authenticated four-role pilot', () => {
 
     const roleHome = page.getByTestId('role-home');
     await expect(roleHome).toHaveAttribute('data-workspace', 'dan_desk');
-    await expect(page.getByText("Dan's Desk", { exact: true })).toBeVisible();
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Dan');
+    await expect(roleHome.getByText("Dan's Desk", { exact: true })).toBeVisible();
+    await expect(roleHome.getByRole('heading', { level: 1 })).toContainText('Dan');
     await expectMetric(page, 'My open cases', 1);
     await expectMetric(page, 'Reviews for me', 1);
     await expectMetric(page, 'Pending Conflict Checks', 1);
-    await expect(page.getByText("Dan's Recommendation remains separate", { exact: false })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'New Client' })).toHaveCount(0);
+    await expect(roleHome.getByText("Dan's Recommendation remains separate", { exact: false })).toBeVisible();
+    await expect(roleHome.getByRole('heading', { name: 'New Client' })).toHaveCount(0);
 
     await captureEvidence(page, testInfo, 'dan-desk');
   });
@@ -81,12 +81,12 @@ test.describe('authenticated four-role pilot', () => {
 
     const roleHome = page.getByTestId('role-home');
     await expect(roleHome).toHaveAttribute('data-workspace', 'secretary_quick_desk');
-    await expect(page.getByText('Secretary Quick Desk', { exact: true })).toBeVisible();
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Pilot Secretary');
+    await expect(roleHome.getByText('Secretary Quick Desk', { exact: true })).toBeVisible();
+    await expect(roleHome.getByRole('heading', { level: 1 })).toContainText('Pilot Secretary');
     await expectMetric(page, 'New inquiries', 1);
     await expectMetric(page, 'Appointment requests', 1);
-    await expect(page.getByRole('heading', { name: 'New Client' })).toBeVisible();
-    await expect(page.getByText("Dan's Desk", { exact: true })).toHaveCount(0);
+    await expect(roleHome.getByRole('heading', { name: 'New Client' })).toBeVisible();
+    await expect(roleHome.getByText("Dan's Desk", { exact: true })).toHaveCount(0);
 
     await captureEvidence(page, testInfo, 'secretary-quick-desk');
   });
@@ -104,6 +104,6 @@ test.describe('authenticated four-role pilot', () => {
 
     await page.goto('/dashboard');
     await expect(page).toHaveURL(/\/access-pending$/);
-    await expect(page.getByText('office access', { exact: false })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Firm access is not assigned.' })).toBeVisible();
   });
 });
