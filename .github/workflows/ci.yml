@@ -43,7 +43,19 @@ jobs:
       - name: Start local Supabase
         run: supabase start
       - name: Run database and RLS tests
-        run: supabase test db
+        shell: bash
+        run: |
+          set -o pipefail
+          if ! supabase test db > /tmp/supabase-test.log 2>&1; then
+            echo "::group::Database test failure summary"
+            grep -nE 'not ok|Failed|ERROR|Bail out|permission denied|Looks like you failed|Dubious' /tmp/supabase-test.log || true
+            echo "::endgroup::"
+            echo "::group::Database test log tail"
+            tail -n 200 /tmp/supabase-test.log
+            echo "::endgroup::"
+            exit 1
+          fi
+          cat /tmp/supabase-test.log
       - name: Stop local Supabase
         if: always()
         run: supabase stop --no-backup
