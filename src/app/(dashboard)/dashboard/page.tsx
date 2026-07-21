@@ -163,7 +163,17 @@ async function getHomeSnapshot(
 
 export default async function DashboardPage() {
   const context = await requireFirmContext();
-  const presentation = getWorkspacePresentation(context);
+  const basePresentation = getWorkspacePresentation(context);
+  const presentation = basePresentation.kind === 'secretary_quick_desk'
+    ? {
+        ...basePresentation,
+        actions: basePresentation.actions.map((action) =>
+          action.key === 'find_folder'
+            ? { ...action, href: '/dashboard/folders', availability: 'available' as const }
+            : action,
+        ),
+      }
+    : basePresentation;
   const snapshot = await getHomeSnapshot(presentation.kind, context.firm.id, context.userId);
 
   return <RoleHome presentation={presentation} {...snapshot} />;

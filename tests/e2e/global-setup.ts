@@ -10,6 +10,8 @@ const CONSULTATION_REQUEST_ID = '20000000-0000-0000-0000-000000000005';
 const DAN_TASK_ID = '20000000-0000-0000-0000-000000000006';
 const URGENT_TASK_ID = '20000000-0000-0000-0000-000000000007';
 const PORTAL_GRANT_ID = '20000000-0000-0000-0000-000000000008';
+const PHYSICAL_FOLDER_ID = '20000000-0000-0000-0000-000000000009';
+const PHYSICAL_FOLDER_MOVEMENT_ID = '20000000-0000-0000-0000-000000000010';
 
 const accounts = {
   attorney: {
@@ -127,8 +129,9 @@ function seedDatabase({
           status = excluded.status,
           responsible_lawyer_id = excluded.responsible_lawyer_id;
 
-    insert into public.matter_memberships (firm_id, matter_id, user_id, access_level)
-    values ('${FIRM_ID}', '${MATTER_ID}', '${danId}', 'contributor')
+    insert into public.matter_memberships (firm_id, matter_id, user_id, access_level) values
+      ('${FIRM_ID}', '${MATTER_ID}', '${danId}', 'contributor'),
+      ('${FIRM_ID}', '${MATTER_ID}', '${secretaryId}', 'contributor')
     on conflict (matter_id, user_id) do update set access_level = excluded.access_level;
 
     insert into public.inquiries (
@@ -190,6 +193,31 @@ function seedDatabase({
       set user_id = excluded.user_id,
           status = excluded.status,
           claimed_at = excluded.claimed_at;
+
+    select set_config('app.physical_folder_write', 'allowed', true);
+    insert into public.physical_folders (
+      id, firm_id, matter_id, folder_code, volume_number,
+      cabinet, drawer, shelf, status, created_by, updated_by
+    ) values (
+      '${PHYSICAL_FOLDER_ID}', '${FIRM_ID}', '${MATTER_ID}', 'PILOT-LOCAL-001-V1', 1,
+      'Cabinet A', 'Drawer 2', 'Pilot files', 'in_storage', '${secretaryId}', '${secretaryId}'
+    )
+    on conflict (id) do update
+      set cabinet = excluded.cabinet,
+          drawer = excluded.drawer,
+          shelf = excluded.shelf,
+          status = excluded.status,
+          updated_by = excluded.updated_by;
+
+    select set_config('app.physical_folder_movement_write', 'allowed', true);
+    insert into public.physical_folder_movements (
+      id, firm_id, folder_id, action, actor_user_id,
+      from_status, to_status, to_cabinet, to_drawer, to_shelf, note
+    ) values (
+      '${PHYSICAL_FOLDER_MOVEMENT_ID}', '${FIRM_ID}', '${PHYSICAL_FOLDER_ID}',
+      'registered', '${secretaryId}', null, 'in_storage',
+      'Cabinet A', 'Drawer 2', 'Pilot files', 'Synthetic local-only paper file.'
+    ) on conflict (id) do nothing;
 
     commit;
   `;
