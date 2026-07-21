@@ -11,22 +11,43 @@ type SignatureSigner = {
   role?: string;
 };
 
+type DocumentSummary = { title: string | null };
+
+type SignatureDocumentVersion = {
+  file_name: string;
+  documents: DocumentSummary | null;
+};
+
 type SignatureRequest = {
   id: string;
   status: string;
   created_at: string;
   signers: SignatureSigner[] | null;
-  document_versions: {
-    file_name: string;
-    documents: { title: string | null } | null;
-  } | null;
+  document_versions: SignatureDocumentVersion | null;
+};
+
+type RawSignatureDocumentVersion = Omit<SignatureDocumentVersion, 'documents'> & {
+  documents: DocumentSummary | DocumentSummary[] | null;
+};
+
+type RawSignatureRequest = Omit<SignatureRequest, 'document_versions'> & {
+  document_versions: RawSignatureDocumentVersion | RawSignatureDocumentVersion[] | null;
 };
 
 type AvailableDocument = {
   id: string;
   file_name: string;
-  documents: { title: string | null } | null;
+  documents: DocumentSummary | null;
 };
+
+type RawAvailableDocument = Omit<AvailableDocument, 'documents'> & {
+  documents: DocumentSummary | DocumentSummary[] | null;
+};
+
+function firstRelated<T>(value: T | T[] | null | undefined): T | null {
+  if (Array.isArray(value)) return value[0] ?? null;
+  return value ?? null;
+}
 
 export default async function MatterSignaturesPage({ params }: { params: { id: string } }) {
   const context = await requireFirmContext();
@@ -54,8 +75,26 @@ export default async function MatterSignaturesPage({ params }: { params: { id: s
     .eq('firm_id', context.firm.id)
     .eq('documents.matter_id', matter.id);
 
-  const requests = (requestsData ?? []) as SignatureRequest[];
-  const documents = (documentsData ?? []) as AvailableDocument[];
+  const requests: SignatureRequest[] = ((requestsData ?? []) as unknown as RawSignatureRequest[]).map((request) => {
+    const documentVersion = firstRelated(request.document_versions);
+    return {
+      id: request.id,
+      status: request.status,
+      created_at: request.created_at,
+      signers: request.signers,
+      document_versions: documentVersion
+        ? {
+            file_name: documentVersion.file_name,
+            documents: firstRelated(documentVersion.documents),
+          }
+        : null,
+    };
+  });
+  const documents: AvailableDocument[] = ((documentsData ?? []) as unknown as RawAvailableDocument[]).map((document) => ({
+    id: document.id,
+    file_name: document.file_name,
+    documents: firstRelated(document.documents),
+  }));
 
   return (
     <div className="space-y-8">
@@ -105,7 +144,7 @@ export default async function MatterSignaturesPage({ params }: { params: { id: s
                           {request.status}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">
+                      <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
                         {new Date(request.created_at).toLocaleDateString()}
                       </td>
                     </tr>
