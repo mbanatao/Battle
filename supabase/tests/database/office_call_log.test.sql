@@ -1,6 +1,6 @@
 begin;
 
-select plan(20);
+select plan(21);
 
 select has_table('public', 'office_calls', 'office call register exists');
 select has_table('public', 'office_call_events', 'append-only call event ledger exists');
