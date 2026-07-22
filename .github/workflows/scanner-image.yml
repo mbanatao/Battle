@@ -1,0 +1,97 @@
+name: Private Scanner Image
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - services/document-scanner/**
+      - package.json
+      - pnpm-lock.yaml
+      - .github/workflows/scanner-image.yml
+  push:
+    branches: [main]
+    paths:
+      - services/document-scanner/**
+      - package.json
+      - pnpm-lock.yaml
+      - .github/workflows/scanner-image.yml
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write
+  attestations: write
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: mbanatao/battle-document-scanner
+
+jobs:
+  publish:
+    name: Build, publish, and attest scanner image
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Generate image metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=raw,value=${{ github.sha }}
+            type=sha,format=long,prefix=sha-
+            type=raw,value=latest,enable={{is_default_branch}}
+          labels: |
+            org.opencontainers.image.title=Battle Private Document Scanner
+            org.opencontainers.image.description=Private ClamAV worker for Battle's fail-closed legal-document quarantine queue
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+
+      - name: Build scanner image
+        id: push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: services/document-scanner/Dockerfile
+          platforms: linux/amd64
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=document-scanner
+          cache-to: type=gha,mode=max,scope=document-scanner
+
+      - name: Attest published image provenance
+        if: github.event_name != 'pull_request'
+        uses: actions/attest@v4
+        with:
+          subject-name: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
+
+      - name: Write immutable deployment reference
+        if: github.event_name != 'pull_request'
+        run: |
+          {
+            echo "### Published private scanner image"
+            echo
+            echo '```text'
+            echo "${REGISTRY}/${IMAGE_NAME}@${{ steps.push.outputs.digest }}"
+            echo '```'
+            echo
+            echo "Source commit: \`${GITHUB_SHA}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

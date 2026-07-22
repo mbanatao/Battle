@@ -1,0 +1,39 @@
+services:
+  clamav:
+    image: clamav/clamav:1.4.5
+    restart: unless-stopped
+    expose:
+      - "3310"
+    volumes:
+      - clamav-definitions:/var/lib/clamav
+    healthcheck:
+      test: ["CMD", "clamdscan", "--ping", "1"]
+      interval: 30s
+      timeout: 10s
+      retries: 20
+      start_period: 5m
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+
+  scanner:
+    image: ${SCANNER_IMAGE:?Set SCANNER_IMAGE to an immutable ghcr.io digest}
+    restart: unless-stopped
+    env_file:
+      - .env
+    depends_on:
+      clamav:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "127.0.0.1:8080:8080"
+
+volumes:
+  clamav-definitions:
