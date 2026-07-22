@@ -1,16 +1,13 @@
 import { NextResponse } from 'next/server';
+import { sanitizeOfficeDestination, shouldChallengeMfa } from '@/lib/auth/mfa';
 import { createClient } from '@/lib/supabase/server';
 
 function resolveDestination(requestedPath: string | null) {
-  if (requestedPath?.startsWith('/dashboard')) {
+  if (requestedPath?.startsWith('/portal') && !requestedPath.startsWith('//') && !requestedPath.includes('\\')) {
     return requestedPath;
   }
 
-  if (requestedPath?.startsWith('/portal')) {
-    return requestedPath;
-  }
-
-  return '/dashboard';
+  return sanitizeOfficeDestination(requestedPath);
 }
 
 export async function GET(request: Request) {
@@ -22,7 +19,18 @@ export async function GET(request: Request) {
   if (code) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
+
     if (!error) {
+      if (destination.startsWith('/dashboard')) {
+        const assurance = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+
+        if (!assurance.error && shouldChallengeMfa(assurance.data)) {
+          const challengeUrl = new URL('/login/mfa', url.origin);
+          challengeUrl.searchParams.set('next', destination);
+          return NextResponse.redirect(challengeUrl);
+        }
+      }
+
       return NextResponse.redirect(new URL(destination, url.origin));
     }
   }
