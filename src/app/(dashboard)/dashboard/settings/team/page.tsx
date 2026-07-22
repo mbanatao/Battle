@@ -1,8 +1,9 @@
 import { redirect } from 'next/navigation';
-import { CheckCircle2, Clock3, ShieldCheck, UsersRound } from 'lucide-react';
+import { Ban, CheckCircle2, Clock3, ShieldCheck, UsersRound } from 'lucide-react';
 import { PageHeader } from '@/components/dashboard/PageHeader';
 import { TeamInvitationActions } from '@/components/dashboard/TeamInvitationActions';
 import { TeamInvitationForm } from '@/components/dashboard/TeamInvitationForm';
+import { TeamMembershipActions } from '@/components/dashboard/TeamMembershipActions';
 import { requireFirmContext } from '@/lib/auth/current-firm';
 import { formatRole } from '@/lib/dashboard/workspace';
 import { createClient } from '@/lib/supabase/server';
@@ -61,6 +62,7 @@ export default async function TeamSettingsPage() {
       .map((invitation) => [invitation.accepted_by as string, invitation]),
   );
   const activeMemberships = memberships.filter((membership) => membership.status === 'active');
+  const disabledMemberships = memberships.filter((membership) => membership.status === 'disabled');
   const pendingInvitations = invitations.filter((invitation) => invitation.status === 'pending');
 
   return (
@@ -68,13 +70,14 @@ export default async function TeamSettingsPage() {
       <PageHeader
         eyebrow="Administration"
         title="Attorneys and office staff"
-        description="Invite each person with the exact email, role, and home panel they should receive. Access activates only after email verification."
+        description="Invite each person with the exact email, role, and home panel they should receive. Suspension and restoration require an MFA-verified administrator session."
       />
 
-      <div className="grid gap-5 md:grid-cols-3">
+      <div className="grid gap-5 md:grid-cols-4">
         <Stat icon={UsersRound} label="Active office users" value={activeMemberships.length} />
+        <Stat icon={Ban} label="Disabled memberships" value={disabledMemberships.length} />
         <Stat icon={Clock3} label="Pending invitations" value={pendingInvitations.length} />
-        <Stat icon={ShieldCheck} label="Privileged invite rule" value="MFA required" />
+        <Stat icon={ShieldCheck} label="Offboarding rule" value="AAL2 required" />
       </div>
 
       <div className="mt-8 grid gap-8 xl:grid-cols-[420px_1fr] xl:items-start">
@@ -84,39 +87,46 @@ export default async function TeamSettingsPage() {
           <section className="border border-border bg-card">
             <div className="border-b border-border p-5">
               <h2 className="text-xl font-semibold">Active team</h2>
-              <p className="mt-2 text-sm text-muted-foreground">The dashboard automatically changes to match each active membership.</p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Disabling a membership immediately removes active office and matter authorization. The server also bans further Auth sign-in.
+              </p>
             </div>
             <div className="divide-y divide-border">
-              {activeMemberships.map((membership) => {
-                const invitation = invitationByUser.get(membership.user_id);
-                const isCurrentUser = membership.user_id === context.userId;
-
-                return (
-                  <article key={membership.id} className="grid gap-4 p-5 md:grid-cols-[1fr_auto] md:items-center">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-semibold">
-                          {isCurrentUser
-                            ? context.profile.display_name ?? context.userEmail ?? 'Current office user'
-                            : invitation?.display_name ?? invitation?.email ?? `Office user ${membership.user_id.slice(0, 8)}`}
-                        </p>
-                        {isCurrentUser ? (
-                          <span className="rounded-full bg-primary/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-primary">You</span>
-                        ) : null}
-                      </div>
-                      <p className="mt-2 text-sm text-muted-foreground">
-                        {invitation?.email ?? (isCurrentUser ? context.userEmail : 'Activated office account')}
-                      </p>
-                    </div>
-                    <div className="md:text-right">
-                      <p className="text-sm font-medium">{formatRole(membership.role)}</p>
-                      <p className="mt-1 text-xs text-muted-foreground">{workspaceLabel(membership.workspace_profile)}</p>
-                    </div>
-                  </article>
-                );
-              })}
+              {activeMemberships.map((membership) => (
+                <MembershipRow
+                  key={membership.id}
+                  membership={membership}
+                  invitation={invitationByUser.get(membership.user_id)}
+                  currentUserId={context.userId}
+                  currentDisplayName={context.profile.display_name}
+                  currentEmail={context.userEmail}
+                />
+              ))}
             </div>
           </section>
+
+          {disabledMemberships.length > 0 ? (
+            <section className="border border-amber-500/40 bg-card">
+              <div className="border-b border-border p-5">
+                <h2 className="text-xl font-semibold">Disabled office access</h2>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  These accounts cannot resolve an active membership. Restoration also requires an MFA-verified administrator and an attributed reason.
+                </p>
+              </div>
+              <div className="divide-y divide-border">
+                {disabledMemberships.map((membership) => (
+                  <MembershipRow
+                    key={membership.id}
+                    membership={membership}
+                    invitation={invitationByUser.get(membership.user_id)}
+                    currentUserId={context.userId}
+                    currentDisplayName={context.profile.display_name}
+                    currentEmail={context.userEmail}
+                  />
+                ))}
+              </div>
+            </section>
+          ) : null}
 
           <section className="border border-border bg-card">
             <div className="border-b border-border p-5">
@@ -157,6 +167,54 @@ export default async function TeamSettingsPage() {
         </div>
       </div>
     </>
+  );
+}
+
+function MembershipRow({
+  membership,
+  invitation,
+  currentUserId,
+  currentDisplayName,
+  currentEmail,
+}: {
+  membership: FirmMembership;
+  invitation: FirmInvitationRow | undefined;
+  currentUserId: string;
+  currentDisplayName: string | null;
+  currentEmail: string | null;
+}) {
+  const isCurrentUser = membership.user_id === currentUserId;
+
+  return (
+    <article className="grid gap-5 p-5 lg:grid-cols-[1fr_auto_auto] lg:items-center">
+      <div>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="font-semibold">
+            {isCurrentUser
+              ? currentDisplayName ?? currentEmail ?? 'Current office user'
+              : invitation?.display_name ?? invitation?.email ?? `Office user ${membership.user_id.slice(0, 8)}`}
+          </p>
+          {isCurrentUser ? (
+            <span className="rounded-full bg-primary/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-primary">You</span>
+          ) : null}
+          {membership.status === 'disabled' ? (
+            <span className="rounded-full bg-amber-500/15 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-amber-700">Disabled</span>
+          ) : null}
+        </div>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {invitation?.email ?? (isCurrentUser ? currentEmail : 'Activated office account')}
+        </p>
+      </div>
+      <div className="lg:text-right">
+        <p className="text-sm font-medium">{formatRole(membership.role)}</p>
+        <p className="mt-1 text-xs text-muted-foreground">{workspaceLabel(membership.workspace_profile)}</p>
+      </div>
+      <TeamMembershipActions
+        membershipId={membership.id}
+        status={membership.status}
+        isCurrentUser={isCurrentUser}
+      />
+    </article>
   );
 }
 
