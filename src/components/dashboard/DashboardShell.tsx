@@ -60,6 +60,11 @@ const administrationItems = [
   { href: '/dashboard/settings', label: 'Settings', icon: Settings },
 ];
 
+const secretaryLiveRoutes: Record<string, string> = {
+  scan: '/dashboard/scan',
+  find_folder: '/dashboard/folders',
+};
+
 export function DashboardShell({ context, children }: { context: FirmContext; children: React.ReactNode }) {
   const presentation = getWorkspacePresentation(context);
   const canSeeAdministration = ['firm_admin', 'managing_partner'].includes(context.membership.role);
@@ -103,9 +108,14 @@ export function DashboardShell({ context, children }: { context: FirmContext; ch
           {presentation.actions
             .filter((action) => action.key !== 'today')
             .map((action) => {
+              const secretaryHref = presentation.kind === 'secretary_quick_desk'
+                ? secretaryLiveRoutes[action.key]
+                : undefined;
+              const href = secretaryHref ?? action.href;
+              const availability = secretaryHref ? 'available' : action.availability;
               const Icon = navIcons[action.icon];
 
-              if (action.availability === 'next_slice' || !action.href) {
+              if (availability === 'next_slice' || !href) {
                 return (
                   <div
                     key={action.key}
@@ -124,7 +134,7 @@ export function DashboardShell({ context, children }: { context: FirmContext; ch
               return (
                 <Link
                   key={action.key}
-                  href={action.href}
+                  href={href}
                   className="flex shrink-0 items-center gap-3 rounded-md px-3 py-3 text-sm text-muted-foreground transition hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:w-full"
                 >
                   <Icon className="h-5 w-5" aria-hidden="true" />
@@ -132,6 +142,13 @@ export function DashboardShell({ context, children }: { context: FirmContext; ch
                 </Link>
               );
             })}
+          <Link
+            href="/dashboard/guide"
+            className="flex shrink-0 items-center gap-3 rounded-md px-3 py-3 text-sm text-muted-foreground transition hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:w-full"
+          >
+            <BookOpen className="h-5 w-5" aria-hidden="true" />
+            Role Guide
+          </Link>
           {canSeeClientPortal ? (
             <Link
               href="/dashboard/client-portal"

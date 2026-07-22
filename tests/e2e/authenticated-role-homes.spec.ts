@@ -57,9 +57,14 @@ test.describe('authenticated four-role pilot', () => {
     await signInOffice(page, accounts.attorney);
 
     const roleHome = page.getByTestId('role-home');
+    const navigation = page.getByRole('navigation', { name: 'Executive Command Center navigation' });
     await expect(roleHome).toHaveAttribute('data-workspace', 'executive_command_center');
     await expect(roleHome.getByText('Executive Command Center', { exact: true })).toBeVisible();
     await expect(roleHome.getByRole('heading', { level: 1 })).toContainText('Atty. Batalla');
+    await expect(navigation.getByRole('link', { name: 'Role Guide', exact: true })).toHaveAttribute(
+      'href',
+      '/dashboard/guide',
+    );
     await expectMetric(page, 'New inquiries', 1);
     await expectMetric(page, 'Appointment requests', 1);
     await expectMetric(page, 'Pending Decisions', 1);
@@ -75,9 +80,14 @@ test.describe('authenticated four-role pilot', () => {
     await signInOffice(page, accounts.dan);
 
     const roleHome = page.getByTestId('role-home');
+    const navigation = page.getByRole('navigation', { name: "Dan's Desk navigation" });
     await expect(roleHome).toHaveAttribute('data-workspace', 'dan_desk');
     await expect(roleHome.getByText("Dan's Desk", { exact: true })).toBeVisible();
     await expect(roleHome.getByRole('heading', { level: 1 })).toContainText('Dan');
+    await expect(navigation.getByRole('link', { name: 'Role Guide', exact: true })).toHaveAttribute(
+      'href',
+      '/dashboard/guide',
+    );
     await expectMetric(page, 'My open cases', 1);
     await expectMetric(page, 'Reviews for me', 1);
     await expectMetric(page, 'Pending Conflict Checks', 1);
@@ -92,9 +102,22 @@ test.describe('authenticated four-role pilot', () => {
     await signInOffice(page, accounts.secretary);
 
     const roleHome = page.getByTestId('role-home');
+    const navigation = page.getByRole('navigation', { name: 'Secretary Quick Desk navigation' });
     await expect(roleHome).toHaveAttribute('data-workspace', 'secretary_quick_desk');
     await expect(roleHome.getByText('Secretary Quick Desk', { exact: true })).toBeVisible();
     await expect(roleHome.getByRole('heading', { level: 1 })).toContainText('Pilot Secretary');
+    await expect(navigation.getByRole('link', { name: 'Scan', exact: true })).toHaveAttribute(
+      'href',
+      '/dashboard/scan',
+    );
+    await expect(navigation.getByRole('link', { name: 'Find Folder', exact: true })).toHaveAttribute(
+      'href',
+      '/dashboard/folders',
+    );
+    await expect(navigation.getByRole('link', { name: 'Role Guide', exact: true })).toHaveAttribute(
+      'href',
+      '/dashboard/guide',
+    );
     await expectMetric(page, 'New inquiries', 1);
     await expectMetric(page, 'Appointment requests', 1);
     await expect(roleHome.getByRole('heading', { name: 'New Client' })).toBeVisible();
@@ -103,7 +126,7 @@ test.describe('authenticated four-role pilot', () => {
 
     await captureEvidence(page, testInfo, 'secretary-quick-desk');
 
-    await roleHome.getByRole('link', { name: /Find Folder/ }).click();
+    await navigation.getByRole('link', { name: 'Find Folder', exact: true }).click();
     await expect(page).toHaveURL(/\/dashboard\/folders$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Find Folder' })).toBeVisible();
     await expect(page.getByText('PILOT-LOCAL-001-V1', { exact: true })).toBeVisible();
@@ -133,8 +156,8 @@ test.describe('authenticated four-role pilot', () => {
   test('the secretary scans, confirms, uploads and quarantines a paper document', async ({ page }, testInfo) => {
     await signInOffice(page, accounts.secretary);
 
-    const roleHome = page.getByTestId('role-home');
-    await roleHome.getByRole('link', { name: /Scan/ }).click();
+    const navigation = page.getByRole('navigation', { name: 'Secretary Quick Desk navigation' });
+    await navigation.getByRole('link', { name: 'Scan', exact: true }).click();
     await expect(page).toHaveURL(/\/dashboard\/scan$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Scan and File' })).toBeVisible();
     await expect(page.getByRole('combobox', { name: 'Matter', exact: true })).toHaveValue(MATTER_ID);
