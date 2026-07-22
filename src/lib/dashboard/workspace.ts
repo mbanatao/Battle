@@ -170,8 +170,8 @@ const secretaryActions: WorkspaceAction[] = [
     label: 'Scan',
     description: 'Preview pages and confirm the correct file before saving.',
     icon: 'scan',
-    href: null,
-    availability: 'next_slice',
+    href: '/dashboard/scan',
+    availability: 'available',
   },
   {
     key: 'schedule',
@@ -194,16 +194,16 @@ const secretaryActions: WorkspaceAction[] = [
     label: 'Calls',
     description: 'Record and follow up office calls using a short guided form.',
     icon: 'calls',
-    href: null,
-    availability: 'next_slice',
+    href: '/dashboard/calls',
+    availability: 'available',
   },
   {
     key: 'find_folder',
     label: 'Find Folder',
     description: 'Find the approved physical-folder location and current holder.',
     icon: 'folder',
-    href: null,
-    availability: 'next_slice',
+    href: '/dashboard/folders',
+    availability: 'available',
   },
 ];
 
