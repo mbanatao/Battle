@@ -137,7 +137,7 @@ test.describe('authenticated four-role pilot', () => {
     await roleHome.getByRole('link', { name: /Scan/ }).click();
     await expect(page).toHaveURL(/\/dashboard\/scan$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Scan and File' })).toBeVisible();
-    await expect(page.getByLabel('Matter')).toHaveValue(MATTER_ID);
+    await expect(page.getByRole('combobox', { name: 'Matter', exact: true })).toHaveValue(MATTER_ID);
     await expect(page.getByText('Authenticated Role Pilot Matter', { exact: true })).toBeVisible();
     await expectNoHorizontalOverflow(page);
 
