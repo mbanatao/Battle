@@ -122,7 +122,7 @@ test.describe('authenticated four-role pilot', () => {
     await expect(qr).toBeVisible();
     await expect(qr).toHaveAttribute(
       'data-qr-value',
-      new RegExp(`^http://(?:127\\.0\\.1|localhost):3000/dashboard/folders/${PHYSICAL_FOLDER_ID}$`),
+      new RegExp(`^http://(?:127\\.0\\.0\\.1|localhost):3000/dashboard/folders/${PHYSICAL_FOLDER_ID}$`),
     );
     await expect(page.getByText('No folder identity is sent to a public QR-generation service.')).toBeVisible();
 
