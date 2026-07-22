@@ -131,7 +131,7 @@ export default async function OfficeCallsPage() {
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">Incoming call</p>
           <h2 id="record-call-heading" className="mt-2 text-2xl font-semibold">Record the message</h2>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            Confirm the caller's name and number, write the message, then state who must call back and by when. Urgent legal questions must be handed to the lawyer workflow.
+            Confirm the caller&apos;s name and number, write the message, then state who must call back and by when. Urgent legal questions must be handed to the lawyer workflow.
           </p>
         </div>
         <div className="mt-6">
