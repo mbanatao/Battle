@@ -13,8 +13,8 @@ select has_function(
 select has_function(
   'public',
   'record_document_scan_result',
-  array['uuid', 'text', 'boolean', 'text', 'text', 'jsonb'],
-  'record_document_scan_result exposes the verified-result contract'
+  array['uuid', 'uuid', 'text', 'text', 'boolean', 'text', 'text', 'jsonb'],
+  'record_document_scan_result exposes the leased verified-result contract'
 );
 select has_function(
   'public',
@@ -161,10 +161,10 @@ select set_config('role', 'service_role', true);
 select set_config('request.jwt.claims', '{"role":"service_role"}', true);
 
 select results_eq(
-  $$ select version_id, attempt_count
+  $$ select version_id, attempt_count, claim_token is not null, lease_expires_at > now()
      from public.claim_document_scan_job('worker-01', 'private-scanner') $$,
-  $$ values ('30000000-0000-0000-0000-00000000e005'::uuid, 1::integer) $$,
-  'The service worker atomically claims the oldest queued version'
+  $$ values ('30000000-0000-0000-0000-00000000e005'::uuid, 1::integer, true, true) $$,
+  'The service worker atomically claims the oldest queued version with a lease token'
 );
 
 select set_config('role', 'postgres', true);
@@ -191,6 +191,9 @@ select throws_ok(
   $$ select public.record_document_scan_result(
        (select id from public.document_scan_jobs
         where version_id = '30000000-0000-0000-0000-00000000e005'),
+       (select claim_token from public.document_scan_jobs
+        where version_id = '30000000-0000-0000-0000-00000000e005'),
+       'worker-01',
        'clean',
        false,
        'provider-clean-001',
@@ -206,23 +209,34 @@ select lives_ok(
   $$ select public.record_document_scan_result(
        (select id from public.document_scan_jobs
         where version_id = '30000000-0000-0000-0000-00000000e005'),
+       (select claim_token from public.document_scan_jobs
+        where version_id = '30000000-0000-0000-0000-00000000e005'),
+       'worker-01',
        'clean',
        true,
        'provider-clean-001',
        null,
-       '{"engine_version":"test-1"}'::jsonb
+       jsonb_build_object(
+         'engine_name', 'ClamAV',
+         'engine_version', '1.4.5',
+         'definition_version', '27680',
+         'object_sha256', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+         'scan_started_at', '2026-07-22T06:00:00Z',
+         'scan_completed_at', '2026-07-22T06:00:01Z'
+       )
      ) $$,
   'A verified clean result is accepted atomically'
 );
 
 select set_config('role', 'postgres', true);
 select results_eq(
-  $$ select job.status, version_record.malware_status, job.provider_job_id
+  $$ select job.status, version_record.malware_status, job.provider_job_id,
+            job.report_sha256 ~ '^[0-9a-f]{64}$'
      from public.document_scan_jobs job
      join public.document_versions version_record on version_record.id = job.version_id
      where job.version_id = '30000000-0000-0000-0000-00000000e005' $$,
-  $$ values ('clean'::text, 'clean'::text, 'provider-clean-001'::text) $$,
-  'The job and document version receive the same terminal clean verdict'
+  $$ values ('clean'::text, 'clean'::text, 'provider-clean-001'::text, true) $$,
+  'The job and document version receive the same terminal clean verdict and report hash'
 );
 
 select results_eq(
@@ -298,6 +312,9 @@ select lives_ok(
   $$ select public.record_document_scan_result(
        (select id from public.document_scan_jobs
         where version_id = '30000000-0000-0000-0000-00000000e006'),
+       (select claim_token from public.document_scan_jobs
+        where version_id = '30000000-0000-0000-0000-00000000e006'),
+       'worker-02',
        'error',
        false,
        null,
