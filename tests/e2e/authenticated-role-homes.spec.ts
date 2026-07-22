@@ -122,11 +122,41 @@ test.describe('authenticated four-role pilot', () => {
     await expect(qr).toBeVisible();
     await expect(qr).toHaveAttribute(
       'data-qr-value',
-      new RegExp(`^http://(?:127\\.0\\.0\\.1|localhost):3000/dashboard/folders/${PHYSICAL_FOLDER_ID}$`),
+      new RegExp(`^http://(?:127\\.0\\.1|localhost):3000/dashboard/folders/${PHYSICAL_FOLDER_ID}$`),
     );
     await expect(page.getByText('No folder identity is sent to a public QR-generation service.')).toBeVisible();
 
     await captureEvidence(page, testInfo, 'physical-folder-cover-with-authenticated-qr');
+  });
+
+  test('the secretary scans, confirms, uploads and quarantines a paper document', async ({ page }, testInfo) => {
+    await signInOffice(page, accounts.secretary);
+
+    const roleHome = page.getByTestId('role-home');
+    await roleHome.getByRole('link', { name: /Scan/ }).click();
+    await expect(page).toHaveURL(/\/dashboard\/scan$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Scan and File' })).toBeVisible();
+    await expect(page.getByText('PILOT-LOCAL-001', { exact: false }).first()).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+
+    const uniqueText = `Synthetic paper scan for ${testInfo.project.name}, retry ${testInfo.retry}, ${Date.now()}.`;
+    await page.getByLabel('Scanned file').setInputFiles({
+      name: `pilot-paper-scan-${testInfo.project.name}-${testInfo.retry}.txt`,
+      mimeType: 'text/plain',
+      buffer: Buffer.from(uniqueText),
+    });
+    await page.getByLabel('Document title').fill(`Pilot paper scan — ${testInfo.project.name} — ${testInfo.retry}`);
+    await page.getByLabel('Classification').selectOption('confidential');
+    await page.getByLabel(/I checked the paper folder label/).check();
+
+    await expect(page.getByText(uniqueText, { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Upload and quarantine scan' }).click();
+
+    await expect(page.getByRole('status')).toContainText('Scan recorded and quarantined', { timeout: 60_000 });
+    await expect(page.getByText(/Complete\. The document is quarantined until malware scanning clears it/)).toBeVisible();
+    await expect(page.getByText(/remains unavailable until the private malware scanner reports a verified clean result/)).toBeVisible();
+
+    await captureEvidence(page, testInfo, 'secretary-assisted-scan-quarantined');
   });
 
   test('the client sees one approved matter and cannot enter the internal dashboard', async ({ page }, testInfo) => {
