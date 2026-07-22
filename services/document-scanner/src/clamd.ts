@@ -42,9 +42,14 @@ function createSocket(options: ClamdClientOptions): Promise<Socket> {
 
 function write(socket: Socket, data: Uint8Array): Promise<void> {
   return new Promise((resolve, reject) => {
-    socket.write(data, (error) => {
-      if (error) reject(error);
-      else resolve();
+    const onError = (error: Error) => {
+      socket.off('error', onError);
+      reject(error);
+    };
+    socket.once('error', onError);
+    socket.write(data, () => {
+      socket.off('error', onError);
+      resolve();
     });
   });
 }
