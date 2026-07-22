@@ -10,6 +10,12 @@ function localDateTime(date: Date): string {
   return new Date(date.getTime() - offset * 60_000).toISOString().slice(0, 16);
 }
 
+function oneHourFromNow(): string {
+  const date = new Date();
+  date.setHours(date.getHours() + 1);
+  return localDateTime(date);
+}
+
 export function OfficeCallActions({
   callId,
   status,
@@ -30,7 +36,7 @@ export function OfficeCallActions({
   const [callbackDueAt, setCallbackDueAt] = useState(
     initialCallbackDueAt
       ? localDateTime(new Date(initialCallbackDueAt))
-      : localDateTime(new Date(Date.now() + 60 * 60 * 1000)),
+      : oneHourFromNow(),
   );
   const [note, setNote] = useState('');
   const [message, setMessage] = useState<string | null>(null);
