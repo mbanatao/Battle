@@ -198,14 +198,16 @@ select results_eq(
 );
 
 select results_eq(
-  $$ select metadata ->> 'capture_source', metadata ->> 'selected_classification'
+  $$ select count(*)::integer
      from public.document_versions
      where id = (
        select version_id from public.document_capture_sessions
        where id = '10000000-0000-0000-0000-00000000c105'
-     ) $$,
-  $$ values ('secretary_scan_station'::text, 'privileged'::text) $$,
-  'document version preserves capture provenance and classification metadata'
+     )
+       and not (metadata ? 'capture_source')
+       and not (metadata ? 'selected_classification') $$,
+  $$ values (1::integer) $$,
+  'capture provenance remains in the session and audit ledger without mutating version metadata'
 );
 
 select results_eq(
