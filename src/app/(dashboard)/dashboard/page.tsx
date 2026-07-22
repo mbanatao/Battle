@@ -164,20 +164,30 @@ async function getHomeSnapshot(
 export default async function DashboardPage() {
   const context = await requireFirmContext();
   const basePresentation = getWorkspacePresentation(context);
-  const presentation = basePresentation.kind === 'secretary_quick_desk'
-    ? {
-        ...basePresentation,
-        actions: basePresentation.actions.map((action) => {
-          if (action.key === 'scan') {
-            return { ...action, href: '/dashboard/scan', availability: 'available' as const };
-          }
-          if (action.key === 'find_folder') {
-            return { ...action, href: '/dashboard/folders', availability: 'available' as const };
-          }
-          return action;
-        }),
-      }
-    : basePresentation;
+  const roleGuideAction = {
+    key: 'role_guide',
+    label: 'Role Guide',
+    description: 'Open the one-page routine, stop rules and observed-pilot checklist for this desk.',
+    icon: 'knowledge' as const,
+    href: '/dashboard/guide',
+    availability: 'available' as const,
+  };
+
+  const presentation = {
+    ...basePresentation,
+    actions: [
+      ...basePresentation.actions.map((action) => {
+        if (basePresentation.kind === 'secretary_quick_desk' && action.key === 'scan') {
+          return { ...action, href: '/dashboard/scan', availability: 'available' as const };
+        }
+        if (basePresentation.kind === 'secretary_quick_desk' && action.key === 'find_folder') {
+          return { ...action, href: '/dashboard/folders', availability: 'available' as const };
+        }
+        return action;
+      }),
+      roleGuideAction,
+    ],
+  };
   const snapshot = await getHomeSnapshot(presentation.kind, context.firm.id, context.userId);
 
   return <RoleHome presentation={presentation} {...snapshot} />;
