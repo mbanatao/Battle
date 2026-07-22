@@ -46,6 +46,7 @@ create temporary table scan_claim_tokens (
   label text primary key,
   token uuid not null
 );
+grant select on scan_claim_tokens to service_role;
 
 insert into public.firms (id, name, slug)
 values (
