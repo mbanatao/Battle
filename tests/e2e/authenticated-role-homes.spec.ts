@@ -156,7 +156,7 @@ test.describe('authenticated four-role pilot', () => {
 
     await expect(page.getByRole('status')).toContainText('Scan recorded and quarantined', { timeout: 60_000 });
     await expect(page.getByText(/Complete\. The document is quarantined until malware scanning clears it/)).toBeVisible();
-    await expect(page.getByText(/remains unavailable until the private malware scanner reports a verified clean result/)).toBeVisible();
+    await expect(page.getByText(/successful upload is still unavailable until the private malware scanner reports a verified clean result/)).toBeVisible();
 
     await captureEvidence(page, testInfo, 'secretary-assisted-scan-quarantined');
   });
