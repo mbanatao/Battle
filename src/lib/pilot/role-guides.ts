@@ -154,19 +154,24 @@ const secretaryGuide: PilotRoleGuide = {
   label: 'Secretary Quick Desk Pilot Guide',
   audience: 'Legal secretary / paper-first office operator',
   purpose:
-    'Complete one guided clerical routine at a time: first contact, scheduling, finding a paper folder, or scanning and filing a document.',
+    'Complete one guided clerical routine at a time: first contact, scheduling, recording calls, finding a paper folder, or scanning and filing a document.',
   authority:
-    'You may perform permitted clerical actions on accessible matters. You do not make conflict-clearance or final legal decisions and you do not use Dan’s professional workspace.',
+    'You may perform permitted clerical actions on accessible office records and matters. You do not make conflict-clearance or final legal decisions and you do not use Dan’s professional workspace.',
   steps: [
     {
       title: 'Choose the physical task first',
-      detail: 'Identify whether you are handling a new client, appointment, paper-folder lookup or incoming document before opening a screen.',
+      detail: 'Identify whether you are handling a new client, appointment, incoming call, paper-folder lookup or incoming document before opening a screen.',
       proof: 'Only one matching Quick Desk routine is open.',
     },
     {
-      title: 'Confirm identity and matter number',
-      detail: 'Read the name, inquiry reference or paper-folder label and match it to the digital record before saving.',
-      proof: 'The visible matter or intake number matches the paper source.',
+      title: 'Confirm identity and reference',
+      detail: 'Read the caller name, inquiry reference, matter number or paper-folder label and match it to the correct office record before saving.',
+      proof: 'The visible caller, matter or intake identity matches the source at the desk.',
+    },
+    {
+      title: 'Use Calls for messages and callbacks',
+      detail: 'Record the caller’s name, number, message and urgency. When someone must call back, name the responsible person and due time.',
+      proof: 'The call appears once in the open queue with a clear callback owner and deadline.',
     },
     {
       title: 'Use Find Folder for custody',
@@ -186,6 +191,10 @@ const secretaryGuide: PilotRoleGuide = {
   ],
   stopRules: [
     {
+      trigger: 'A caller asks for urgent legal advice, a legal conclusion or confirmation that the firm has accepted the case.',
+      action: 'Do not answer or promise. Record the message and hand it to the authorized lawyer immediately.',
+    },
+    {
       trigger: 'The paper-folder label and digital matter number do not match.',
       action: 'Stop. Do not scan, move or rename the file until the mismatch is resolved.',
     },
@@ -203,6 +212,14 @@ const secretaryGuide: PilotRoleGuide = {
     },
   ],
   observationTasks: [
+    {
+      task: 'Record a synthetic incoming call that needs a callback.',
+      success: 'Captures the caller, message, urgency, named callback owner and due time without making a legal promise.',
+    },
+    {
+      task: 'Mark the synthetic callback completed.',
+      success: 'The call leaves the open queue and remains visible as read-only history with an attributed event.',
+    },
     {
       task: 'Find the synthetic paper folder and state its approved location.',
       success: 'Finds it without help and reads the correct cabinet, drawer and holder state.',
