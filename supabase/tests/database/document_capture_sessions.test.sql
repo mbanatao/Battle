@@ -210,6 +210,9 @@ select results_eq(
   'capture provenance remains in the session and audit ledger without mutating version metadata'
 );
 
+-- The worker queue is intentionally private. Verify it through the test harness
+-- role rather than granting office users visibility into scanner operations.
+select set_config('role', 'postgres', true);
 select results_eq(
   $$ select count(*)::integer
      from public.document_scan_jobs
@@ -222,6 +225,12 @@ select results_eq(
   'finalized capture remains quarantined in the malware scan queue'
 );
 
+select set_config('role', 'authenticated', true);
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"10000000-0000-0000-0000-00000000c102","is_anonymous":false}',
+  true
+);
 select lives_ok(
   $$ select * from public.finalize_document_capture_session(
     '10000000-0000-0000-0000-00000000c105',
