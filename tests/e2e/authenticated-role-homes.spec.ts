@@ -180,7 +180,7 @@ test.describe('authenticated four-role pilot', () => {
     await expect(page.getByRole('status')).toContainText('Call recorded and added to the callback queue.');
     const openCard = page.locator('article').filter({ hasText: callerName });
     await expect(openCard).toBeVisible();
-    await expect(openCard.getByText('Callback needed', { exact: true })).toBeVisible();
+    await expect(openCard.getByText('Callback needed', { exact: true }).first()).toBeVisible();
     await expect(openCard.getByText('Atty. Batalla', { exact: true })).toBeVisible();
     await expect(openCard.getByText('Urgent', { exact: true })).toBeVisible();
     await expectNoHorizontalOverflow(page);
