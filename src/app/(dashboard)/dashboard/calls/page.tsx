@@ -23,14 +23,9 @@ type OfficeCallRow = {
   callback_for: string | null;
   callback_due_at: string | null;
   received_at: string;
-  created_at: string;
 };
 
 function CallCard({ call }: { call: OfficeCallRow }) {
-  const overdue = call.status === 'callback_needed'
-    && call.callback_due_at
-    && new Date(call.callback_due_at).getTime() < Date.now();
-
   return (
     <article className="border border-border bg-card p-5 md:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -65,7 +60,7 @@ function CallCard({ call }: { call: OfficeCallRow }) {
       </div>
 
       {call.status === 'callback_needed' ? (
-        <dl className={`mt-5 grid gap-4 border p-4 text-sm md:grid-cols-2 ${overdue ? 'border-destructive/50 bg-destructive/5' : 'border-border bg-muted/20'}`}>
+        <dl className="mt-5 grid gap-4 border border-border bg-muted/20 p-4 text-sm md:grid-cols-2">
           <div>
             <dt className="font-semibold text-muted-foreground">Callback for</dt>
             <dd className="mt-1">{call.callback_for}</dd>
@@ -74,7 +69,6 @@ function CallCard({ call }: { call: OfficeCallRow }) {
             <dt className="font-semibold text-muted-foreground">Due</dt>
             <dd className="mt-1">
               {call.callback_due_at ? new Date(call.callback_due_at).toLocaleString() : 'Not set'}
-              {overdue ? <span className="ml-2 font-semibold text-destructive">Overdue</span> : null}
             </dd>
           </div>
         </dl>
@@ -108,8 +102,7 @@ export default async function OfficeCallsPage() {
       status,
       callback_for,
       callback_due_at,
-      received_at,
-      created_at
+      received_at
     `)
     .eq('firm_id', context.firm.id)
     .order('received_at', { ascending: false })
