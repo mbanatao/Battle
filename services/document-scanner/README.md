@@ -4,6 +4,8 @@ This service is the real worker for Battle's fail-closed `document_scan_jobs` qu
 
 It does **not** run on Vercel. Deploy it on a private office machine or private container host that stays online and can reach Supabase over HTTPS.
 
+For production, use the attested GHCR image and immutable-digest procedure in [`PRIVATE_HOST_DEPLOYMENT.md`](./PRIVATE_HOST_DEPLOYMENT.md). The build-from-source commands below are for local development and controlled validation.
+
 ## Security boundary
 
 - The ClamD TCP socket is exposed only to the internal Docker network. ClamD TCP has no encryption or authentication and must never be published to the internet.
@@ -19,7 +21,7 @@ It does **not** run on Vercel. Deploy it on a private office machine or private 
 
 ClamAV's official Docker guidance recommends approximately 4 GB RAM because loading and refreshing signature databases is memory intensive. Use the current supported `1.4` LTS patch line pinned in `docker-compose.yml`, and review ClamAV security releases before upgrading.
 
-## Start the private stack
+## Start the private stack from source
 
 ```bash
 cd services/document-scanner
