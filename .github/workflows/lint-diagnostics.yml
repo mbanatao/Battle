@@ -1,0 +1,41 @@
+name: Lint Diagnostics
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lint-diagnostics-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install locked dependencies
+        run: |
+          npx --yes pnpm@10.13.1 import
+          npx --yes pnpm@10.13.1 install --frozen-lockfile --ignore-scripts
+      - name: Capture lint output
+        shell: bash
+        run: |
+          set +e
+          npm run lint > /tmp/lint.log 2>&1
+          STATUS=$?
+          cat /tmp/lint.log
+          echo "LINT_STATUS=$STATUS" >> "$GITHUB_ENV"
+      - name: Upload lint output
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-diagnostics-${{ github.run_id }}
+          path: /tmp/lint.log
+          retention-days: 1
+      - name: Preserve lint result
+        run: exit "$LINT_STATUS"
