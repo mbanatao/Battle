@@ -171,7 +171,7 @@ test.describe('authenticated four-role pilot', () => {
     await page.getByLabel('Phone number').fill('+63 917 555 0101');
     await page.getByLabel('Email, if provided').fill('synthetic.caller@example.test');
     await page.getByLabel('What is the call about?').fill('Synthetic consultation follow-up');
-    await page.getByLabel('Message').fill('Please return this synthetic test call. No legal advice was requested.');
+    await page.getByRole('textbox', { name: 'Message', exact: true }).fill('Please return this synthetic test call. No legal advice was requested.');
     await page.getByLabel('Priority').selectOption('urgent');
     await page.getByLabel('Someone must return this call').check();
     await page.getByLabel('Callback for').fill('Atty. Batalla');
