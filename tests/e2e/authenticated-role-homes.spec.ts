@@ -110,6 +110,10 @@ test.describe('authenticated four-role pilot', () => {
       'href',
       '/dashboard/scan',
     );
+    await expect(navigation.getByRole('link', { name: 'Calls', exact: true })).toHaveAttribute(
+      'href',
+      '/dashboard/calls',
+    );
     await expect(navigation.getByRole('link', { name: 'Find Folder', exact: true })).toHaveAttribute(
       'href',
       '/dashboard/folders',
@@ -120,6 +124,7 @@ test.describe('authenticated four-role pilot', () => {
     );
     await expectMetric(page, 'New inquiries', 1);
     await expectMetric(page, 'Appointment requests', 1);
+    await expect(page.getByText('Calls to return', { exact: true })).toBeVisible();
     await expect(roleHome.getByRole('heading', { name: 'New Client' })).toBeVisible();
     await expect(roleHome.getByText("Dan's Desk", { exact: true })).toHaveCount(0);
     await expectNoHorizontalOverflow(page);
@@ -153,6 +158,43 @@ test.describe('authenticated four-role pilot', () => {
     await captureEvidence(page, testInfo, 'physical-folder-cover-with-authenticated-qr');
   });
 
+  test('the secretary records and completes a synthetic callback', async ({ page }, testInfo) => {
+    await signInOffice(page, accounts.secretary);
+
+    const navigation = page.getByRole('navigation', { name: 'Secretary Quick Desk navigation' });
+    await navigation.getByRole('link', { name: 'Calls', exact: true }).click();
+    await expect(page).toHaveURL(/\/dashboard\/calls$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Calls' })).toBeVisible();
+
+    const callerName = `Synthetic Callback ${testInfo.project.name} ${testInfo.retry} ${Date.now()}`;
+    await page.getByLabel('Caller name').fill(callerName);
+    await page.getByLabel('Phone number').fill('+63 917 555 0101');
+    await page.getByLabel('Email, if provided').fill('synthetic.caller@example.test');
+    await page.getByLabel('What is the call about?').fill('Synthetic consultation follow-up');
+    await page.getByLabel('Message').fill('Please return this synthetic test call. No legal advice was requested.');
+    await page.getByLabel('Priority').selectOption('urgent');
+    await page.getByLabel('Someone must return this call').check();
+    await page.getByLabel('Callback for').fill('Atty. Batalla');
+    await page.getByRole('button', { name: 'Record call' }).click();
+
+    await expect(page.getByRole('status')).toContainText('Call recorded and added to the callback queue.');
+    const openCard = page.locator('article').filter({ hasText: callerName });
+    await expect(openCard).toBeVisible();
+    await expect(openCard.getByText('Callback needed', { exact: true })).toBeVisible();
+    await expect(openCard.getByText('Atty. Batalla', { exact: true })).toBeVisible();
+    await expect(openCard.getByText('Urgent', { exact: true })).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+
+    await captureEvidence(page, testInfo, 'secretary-call-callback-needed');
+
+    await openCard.getByRole('button', { name: 'Mark completed' }).click();
+    const closedCard = page.locator('article').filter({ hasText: callerName });
+    await expect(closedCard.getByText('Completed', { exact: true })).toBeVisible();
+    await expect(closedCard.getByRole('button', { name: 'Mark completed' })).toHaveCount(0);
+
+    await captureEvidence(page, testInfo, 'secretary-call-completed');
+  });
+
   test('the secretary scans, confirms, uploads and quarantines a paper document', async ({ page }, testInfo) => {
     await signInOffice(page, accounts.secretary);
 
@@ -184,7 +226,7 @@ test.describe('authenticated four-role pilot', () => {
     await captureEvidence(page, testInfo, 'secretary-assisted-scan-quarantined');
   });
 
-  test('the client sees one approved matter and cannot enter the internal dashboard', async ({ page }, testInfo) => {
+  test('the client sees one approved matter and cannot enter internal office routes', async ({ page }, testInfo) => {
     await signInClient(page);
 
     await expect(page.getByRole('heading', { level: 1, name: 'My matters' })).toBeVisible();
@@ -196,7 +238,7 @@ test.describe('authenticated four-role pilot', () => {
 
     await captureEvidence(page, testInfo, 'client-portal');
 
-    await page.goto('/dashboard');
+    await page.goto('/dashboard/calls');
     await expect(page).toHaveURL(/\/access-pending$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Firm access is not assigned.' })).toBeVisible();
     await expectNoHorizontalOverflow(page);
