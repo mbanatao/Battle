@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Loader2, LockKeyhole, Mail } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { sanitizeOfficeDestination, shouldChallengeMfa } from '@/lib/auth/mfa';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -19,8 +20,24 @@ export function LoginForm() {
   const [submitting, setSubmitting] = useState(false);
   const [sendingLink, setSendingLink] = useState(false);
 
-  const requestedPath = searchParams.get('next');
-  const destination = requestedPath?.startsWith('/dashboard') ? requestedPath : '/dashboard';
+  const destination = sanitizeOfficeDestination(searchParams.get('next'));
+
+  async function continueAfterFirstFactor() {
+    const supabase = createClient();
+    const assurance = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+
+    if (assurance.error) {
+      throw new Error('The account security level could not be verified.');
+    }
+
+    if (shouldChallengeMfa(assurance.data)) {
+      router.replace(`/login/mfa?next=${encodeURIComponent(destination)}`);
+    } else {
+      router.replace(destination);
+    }
+
+    router.refresh();
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -40,8 +57,7 @@ export function LoginForm() {
         return;
       }
 
-      router.replace(destination);
-      router.refresh();
+      await continueAfterFirstFactor();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'The login service is unavailable.');
     } finally {
@@ -78,7 +94,7 @@ export function LoginForm() {
         return;
       }
 
-      setNotice('Check that email for a secure sign-in link. The link activates the invited office role after verification.');
+      setNotice('Check that email for a secure sign-in link. Enrolled accounts will still require their authenticator code.');
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'The login service is unavailable.');
     } finally {
@@ -130,7 +146,7 @@ export function LoginForm() {
       </Button>
       <p className="text-xs leading-5 text-muted-foreground">
         Accounts and roles are provisioned by the firm. New invited users may activate access with the secure email link.
-        Administrative users should enroll in multi-factor authentication before receiving sensitive permissions.
+        Privileged office accounts must enroll an individual authenticator before real client information is introduced.
       </p>
     </form>
   );
