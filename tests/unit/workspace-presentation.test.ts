@@ -69,7 +69,7 @@ describe('role-home presentation', () => {
     expect(presentation.guardrail).toContain('never expand access');
   });
 
-  it('keeps the secretary in a separate Quick Desk with clerical actions only', () => {
+  it('keeps the secretary in a separate Quick Desk with direct clerical workflows', () => {
     const presentation = getWorkspacePresentation(
       makeContext('legal_secretary', 'role_default', 'Synthetic Secretary'),
     );
@@ -83,6 +83,18 @@ describe('role-home presentation', () => {
       'Calls',
       'Find Folder',
     ]);
+    expect(presentation.actions.find((action) => action.key === 'scan')).toMatchObject({
+      href: '/dashboard/scan',
+      availability: 'available',
+    });
+    expect(presentation.actions.find((action) => action.key === 'calls')).toMatchObject({
+      href: '/dashboard/calls',
+      availability: 'available',
+    });
+    expect(presentation.actions.find((action) => action.key === 'find_folder')).toMatchObject({
+      href: '/dashboard/folders',
+      availability: 'available',
+    });
     expect(presentation.actions.map((action) => action.label)).not.toContain(
       'My Recommendations',
     );
