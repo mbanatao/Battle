@@ -14,9 +14,9 @@ concurrency:
 
 jobs:
   quality:
-    name: Lint, unit tests, build, strict types
+    name: Lint, unit tests, builds, strict types
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,6 +28,13 @@ jobs:
           npx --yes pnpm@10.13.1 install --frozen-lockfile --ignore-scripts
       - run: npm run lint
       - run: npm run test:unit
+      - name: Compile private scanner worker
+        run: npm run scanner:build
+      - name: Build private scanner image
+        shell: bash
+        run: |
+          set -o pipefail
+          docker build -f services/document-scanner/Dockerfile . 2>&1 | tee /tmp/scanner-build.log
       - name: Run production build
         shell: bash
         run: |
@@ -44,6 +51,7 @@ jobs:
         with:
           name: quality-failure-${{ github.run_id }}
           path: |
+            /tmp/scanner-build.log
             /tmp/quality-build.log
             /tmp/quality-typecheck.log
           if-no-files-found: ignore
