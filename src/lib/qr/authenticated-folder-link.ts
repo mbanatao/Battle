@@ -22,6 +22,12 @@ function requestOriginAllowed(origin: string): boolean {
   );
 }
 
+function requestProtocolForHost(host: string, forwardedProtocol?: string | null): 'http' | 'https' {
+  const hostname = host.split(':')[0].toLowerCase();
+  if (hostname === 'localhost' || hostname === '127.0.0.1') return 'http';
+  return forwardedProtocol === 'http' ? 'http' : 'https';
+}
+
 export function resolveApplicationOrigin({
   configuredOrigin,
   requestHost,
@@ -37,7 +43,9 @@ export function resolveApplicationOrigin({
   if (configured) return configured;
 
   const requestOrigin = normalizedHttpOrigin(
-    requestHost ? `${requestProtocol === 'http' ? 'http' : 'https'}://${requestHost}` : null,
+    requestHost
+      ? `${requestProtocolForHost(requestHost, requestProtocol)}://${requestHost}`
+      : null,
   );
   if (requestOrigin && requestOriginAllowed(requestOrigin)) return requestOrigin;
 
