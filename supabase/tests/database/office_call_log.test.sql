@@ -50,7 +50,7 @@ select lives_ok(
     false,
     null,
     null,
-    '2026-07-23 08:00:00+00'
+    now() - interval '1 minute'
   ) $$,
   'authorized secretary can record an incoming office call'
 );
