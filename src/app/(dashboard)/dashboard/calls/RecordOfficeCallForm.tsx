@@ -11,7 +11,9 @@ function localDateTime(date: Date): string {
 }
 
 function oneHourFromNow(): string {
-  return localDateTime(new Date(Date.now() + 60 * 60 * 1000));
+  const date = new Date();
+  date.setHours(date.getHours() + 1);
+  return localDateTime(date);
 }
 
 export function RecordOfficeCallForm() {
