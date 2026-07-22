@@ -167,11 +167,15 @@ export default async function DashboardPage() {
   const presentation = basePresentation.kind === 'secretary_quick_desk'
     ? {
         ...basePresentation,
-        actions: basePresentation.actions.map((action) =>
-          action.key === 'find_folder'
-            ? { ...action, href: '/dashboard/folders', availability: 'available' as const }
-            : action,
-        ),
+        actions: basePresentation.actions.map((action) => {
+          if (action.key === 'scan') {
+            return { ...action, href: '/dashboard/scan', availability: 'available' as const };
+          }
+          if (action.key === 'find_folder') {
+            return { ...action, href: '/dashboard/folders', availability: 'available' as const };
+          }
+          return action;
+        }),
       }
     : basePresentation;
   const snapshot = await getHomeSnapshot(presentation.kind, context.firm.id, context.userId);
