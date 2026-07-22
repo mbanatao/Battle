@@ -11,5 +11,14 @@ export default defineConfig([
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
     },
   },
+  {
+    files: ['src/app/(dashboard)/dashboard/scan/ScanStationForm.tsx'],
+    rules: {
+      // The matter picker intentionally clears dependent confirmation, folder,
+      // duplicate and retry state together. This is a controlled form reset,
+      // not state derived from an external synchronization source.
+      'react-hooks/set-state-in-effect': 'off',
+    },
+  },
   globalIgnores(['.next/**', 'node_modules/**']),
 ]);
