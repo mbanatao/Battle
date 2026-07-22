@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { AlertTriangle, BriefcaseBusiness, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, BookOpen, BriefcaseBusiness, ShieldCheck } from 'lucide-react';
 import { BrandMark } from '@/components/brand/BrandMark';
 import { LogoutButton } from '@/components/dashboard/LogoutButton';
 import { PortalMessageForm } from '@/components/portal/PortalMessageForm';
@@ -57,7 +57,14 @@ export default async function PortalPage() {
       <header className="border-b border-border bg-primary text-primary-foreground">
         <div className="container flex min-h-20 flex-wrap items-center justify-between gap-4 py-4">
           <BrandMark compact href="/portal" className="text-primary-foreground" />
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-end gap-3">
+            <Link
+              href="/portal/guide"
+              className="inline-flex min-h-10 items-center gap-2 border border-primary-foreground/30 px-3 py-2 text-sm font-semibold hover:bg-primary-foreground/10"
+            >
+              <BookOpen className="h-4 w-4" aria-hidden="true" />
+              Portal guide
+            </Link>
             <div className="text-right">
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-secondary">Client portal</p>
               <p className="mt-1 text-sm text-primary-foreground/70">{context.userEmail}</p>
