@@ -18,18 +18,22 @@ describe('pilot role guides', () => {
     expect(guide.stopRules.some((rule) => rule.trigger.includes('final decision'))).toBe(true);
   });
 
-  it('gives the secretary paper-first stop rules', () => {
+  it('gives the secretary call-handling and paper-first stop rules', () => {
     const guide = getPilotRoleGuide('secretary_quick_desk');
 
     expect(guide.steps.map((step) => step.title)).toEqual([
       'Choose the physical task first',
-      'Confirm identity and matter number',
+      'Confirm identity and reference',
+      'Use Calls for messages and callbacks',
       'Use Find Folder for custody',
       'Use Scan and File for documents',
       'Hand off legal decisions',
     ]);
+    expect(guide.stopRules.some((rule) => rule.trigger.includes('urgent legal advice'))).toBe(true);
     expect(guide.stopRules.some((rule) => rule.trigger.includes('do not match'))).toBe(true);
     expect(guide.stopRules.some((rule) => rule.trigger.includes('quarantined'))).toBe(true);
+    expect(guide.observationTasks.some((task) => task.task.includes('incoming call'))).toBe(true);
+    expect(guide.observationTasks.some((task) => task.task.includes('callback completed'))).toBe(true);
   });
 
   it('keeps the client guide portal-only', () => {

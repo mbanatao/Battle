@@ -61,7 +61,7 @@ async function getHomeSnapshot(
   }
 
   if (workspace === 'secretary_quick_desk') {
-    const [newInquiries, appointmentRequests] = await Promise.all([
+    const [newInquiries, appointmentRequests, callbacks] = await Promise.all([
       supabase
         .from('inquiries')
         .select('id', { count: 'exact', head: true })
@@ -72,10 +72,15 @@ async function getHomeSnapshot(
         .select('id', { count: 'exact', head: true })
         .eq('firm_id', firmId)
         .eq('status', 'requested'),
+      supabase
+        .from('office_calls')
+        .select('id', { count: 'exact', head: true })
+        .eq('firm_id', firmId)
+        .eq('status', 'callback_needed'),
     ]);
 
     return {
-      hasDataError: Boolean(newInquiries.error || appointmentRequests.error),
+      hasDataError: Boolean(newInquiries.error || appointmentRequests.error || callbacks.error),
       metrics: [
         {
           key: 'new_inquiries',
@@ -88,6 +93,12 @@ async function getHomeSnapshot(
           label: 'Appointment requests',
           value: appointmentRequests.error ? null : (appointmentRequests.count ?? 0),
           description: 'Requests that are not yet confirmed appointments.',
+        },
+        {
+          key: 'calls_to_return',
+          label: 'Calls to return',
+          value: callbacks.error ? null : (callbacks.count ?? 0),
+          description: 'Recorded callbacks still waiting for office follow-through.',
         },
       ],
     };
