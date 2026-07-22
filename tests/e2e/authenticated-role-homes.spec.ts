@@ -2,6 +2,7 @@ import { expect, test, type Page, type TestInfo } from '@playwright/test';
 
 const PASSWORD = 'testingthelaw';
 const PHYSICAL_FOLDER_ID = '20000000-0000-0000-0000-000000000009';
+const MATTER_ID = '20000000-0000-0000-0000-000000000002';
 
 const accounts = {
   attorney: 'pilot.attorney@batalla.test',
@@ -136,7 +137,8 @@ test.describe('authenticated four-role pilot', () => {
     await roleHome.getByRole('link', { name: /Scan/ }).click();
     await expect(page).toHaveURL(/\/dashboard\/scan$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Scan and File' })).toBeVisible();
-    await expect(page.getByText('PILOT-LOCAL-001', { exact: false }).first()).toBeVisible();
+    await expect(page.getByLabel('Matter')).toHaveValue(MATTER_ID);
+    await expect(page.getByText('Authenticated Role Pilot Matter', { exact: true })).toBeVisible();
     await expectNoHorizontalOverflow(page);
 
     const uniqueText = `Synthetic paper scan for ${testInfo.project.name}, retry ${testInfo.retry}, ${Date.now()}.`;
