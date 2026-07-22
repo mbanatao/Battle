@@ -11,6 +11,7 @@ import {
   FolderSearch,
   Home,
   Inbox,
+  KeyRound,
   ListChecks,
   MessageSquareLock,
   MessageSquareText,
@@ -140,6 +141,13 @@ export function DashboardShell({ context, children }: { context: FirmContext; ch
               Client Portal
             </Link>
           ) : null}
+          <Link
+            href="/dashboard/account/security"
+            className="flex shrink-0 items-center gap-3 rounded-md px-3 py-3 text-sm text-muted-foreground transition hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:w-full"
+          >
+            <KeyRound className="h-5 w-5" aria-hidden="true" />
+            Account Security
+          </Link>
           {canSeeAdministration ? (
             <div className="contents lg:mt-4 lg:block lg:border-t lg:border-border lg:pt-4">
               {administrationItems.map(({ href, label, icon: Icon }) => (
