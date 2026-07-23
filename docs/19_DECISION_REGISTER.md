@@ -28,6 +28,13 @@
 | DEC-022 | The official public office name is **Batalla & Associates, Law & Business Offices**. This title-cased form is the canonical public display and replaces shortened or historical office-name variants. | Approved |
 | DEC-023 | The approved public service list is exactly: **Legal Consultation**; **Document Review and Preparation**; **Notarial and Document-Related Inquiries**; and **Civil and Other Legal Matters**. Broader or more specific practice-area claims and service descriptions require separate approval. | Approved |
 | DEC-024 | Dan Tejada is not the secretary or clerical-support persona. He is a highly trusted and influential associate with a substantial professional and referral network. BatallaOS shall recognize this through an associate-centered Dan's Desk, attributed recommendations and permission-scoped relationship/referral work; influence and network membership never expand authorization or become public claims without separate approval. The secretary remains a separate older, non-technology-oriented user with a guided Quick Desk. | Approved |
+| DEC-025 | The next delivery program prioritizes an honest sales pilot, deep role personalization, observed paper-first usability and real-client readiness before billing, broad integrations, advanced self-service or general-purpose AI. | Approved |
+| DEC-026 | Firm-facing pilot mode shows only working end-to-end workflows. Disabled roadmap actions, `Next slice` labels, fake integrations, empty modules and developer status language are restricted to administrator/developer roadmap views. | Approved |
+| DEC-027 | The public website must present a real established law office and lead with verified identity, approved services, real office/team imagery and ordinary-language contact actions. It must not present the firm primarily as a software project or explain internal architecture as the public value proposition. | Approved |
+| DEC-028 | Real approved team photography and authentic office branding are required personalization elements. Staff portraits may support public team profiles and internal recognition, but public name/title/biography publication and image permission remain independently controlled. Portraits never alter authentication or authorization. | Approved |
+| DEC-029 | Secretary workflows must use review-before-save, safe drafts and recovery, controlled staff choices, duplicate protection, ordinary-language errors and a visible `I'm not sure — send this for checking` escalation path. | Approved |
+| DEC-030 | Atty. Batalla's primary experience is an actual decision queue and Print Center, not an analytics wall. Dan's primary experience includes attributed recommendations, permission-scoped relationships/referrals, controlled knowledge and Print My Packet. | Approved |
+| DEC-031 | The matter workspace must be redesigned around a printable Matter Cover Sheet that keeps matter identity, client, responsible lawyer, next action, deadline, confidentiality and physical-folder custody visible. | Approved |
 
 ## Needs firm approval before implementation or public launch
 
@@ -53,6 +60,8 @@
 | OPEN-020 | Named role representatives and acceptance schedule for Atty. Batalla, Dan and secretary usability sign-off. | No internal cutover until observed synthetic-data pilot and paper/digital reconciliation sign-off. |
 | OPEN-021 | Exact internal and public styling of Devey Dan V. Tejada's name and title, including whether the displayed title is Associate, Senior Associate or Trusted Senior Associate. | Internally use “Dan Tejada — Trusted Senior Associate” for prototypes; do not publish the title until the firm confirms it in writing. |
 | OPEN-022 | Final landline publication formatting, including whether to display the Metro Manila area code `(02)` and international form. | Display `8186 0356` as owner-provided until confirmed by a real phone test. |
+| OPEN-023 | Mapping of each supplied team portrait to an approved full name, public title, factual biography, alt text and written publication permission. | Keep the owner-supplied portrait as an internal implementation reference; do not publish or commit a public asset association until approved. |
+| OPEN-024 | Final approved office logo artwork and whether the supplied historical mark may be redrawn, simplified or replaced for public and print use. | Preserve the approved black/gold/ivory direction; do not claim a generic scale icon is the final office logo. |
 
 ## Decision process
 

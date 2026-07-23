@@ -1,38 +1,51 @@
 # Project State
 
-**Repository status:** BatallaOS has a deployed and tested technical foundation, role-specific office homes, exact-email office provisioning, a matter-scoped client portal, the implemented Phase 1A intake-to-consultation workflow, paper-folder custody tracking, an assisted Scan and File station, and a fail-closed private-document pipeline. A real private ClamAV worker and attested container image now exist in source, but the scanner is not operational until the image is deployed on a persistent private host. The immediate priority is that private-host deployment, observed role usability, credential hardening, and complete synthetic browser proof before any real client information is introduced.
+**Repository status as of 2026-07-23:** BatallaOS has a deployed and tested technical foundation; personalized office homes for Atty. Batalla, Dan and the secretary; a working Phase 1A inquiry-to-consultation slice; paper-folder custody; assisted Scan and File capture; secretary call/callback handling; a matter-scoped client portal; MFA enrollment; account suspension/restoration; and signed-in session controls. The next program is not broad module expansion. It is the approved personalized paper-first correction defined in `31_PERSONALIZED_PAPER_FIRST_MASTER_PLAN.md`.
+
+A real private ClamAV worker and attested container image exist in source, but document scanning is not operational until that image is deployed on a persistent private host and passes clean/EICAR acceptance. No real client information may be introduced before the remaining security, scanner, observed-usability and recovery gates pass.
 
 ## Authoritative product scope
 
-BatallaOS is the complete digital operating system for Batalla & Associates. It is not merely a CRM, website, dashboard, or AI chatbot.
+BatallaOS is the complete public website and private digital operating system for **Batalla & Associates, Law & Business Offices**. It is not merely a CRM, website, dashboard or AI chatbot.
 
-The binding references are:
+Binding references include:
 
-- `docs/BATALLA_OS_MASTER_ARCHITECTURE.md`
-- `docs/27_BATALLA_OS_MASTER_ARCHITECTURE.md`
-- `docs/28_OLD_SCHOOL_USER_EXPERIENCE_CONTRACT.md`
-- `docs/29_PAPER_FIRST_ADOPTION_PLAN.md`
-- `docs/implementation-reports/BATALLA_OS_PROGRAM_STATUS.md`
-- `docs/implementation-reports/PHASE_1A_EXECUTION_CONTRACT.md`
+- `docs/BATALLA_OS_MASTER_ARCHITECTURE.md`;
+- `docs/27_BATALLA_OS_MASTER_ARCHITECTURE.md`;
+- `docs/28_OLD_SCHOOL_USER_EXPERIENCE_CONTRACT.md`;
+- `docs/29_PAPER_FIRST_ADOPTION_PLAN.md`;
+- `docs/31_PERSONALIZED_PAPER_FIRST_MASTER_PLAN.md`;
+- `docs/implementation-reports/PHASE_1A_EXECUTION_CONTRACT.md`.
 
-All 23 modules, the Case Management Core, physical/digital folder synchronization, print-first role-specific workflows, Executive Command Center, Dan's Desk, six-phase roadmap, strict legal approval, and controlled AI boundaries remain required.
+All 23 modules remain in the long-term architecture. However, the immediate release order is:
+
+1. clean and honest sales presentation;
+2. deep role personalization;
+3. observed paper-first office pilot;
+4. real-client readiness;
+5. later module expansion.
 
 ## Implemented and deployed now
 
 ### Platform and security foundation
 
 - Next.js public website and protected office/client shells.
-- Supabase SSR authentication, Postgres, RLS and private Storage.
+- Supabase SSR authentication, PostgreSQL, RLS and private Storage.
 - Firm tenancy, membership roles and presentation-only workspace profiles.
 - Exact-email office invitations with server-controlled roles/workspaces, resend/revoke controls and privileged-invite AAL2 enforcement.
 - Password and secure-email-link office sign-in.
+- Self-service TOTP authenticator enrollment and current AAL visibility.
+- Individual password rotation with a strong password policy.
+- AAL2-gated membership suspension/restoration with preserved history.
+- Server-side sign-in suspension coordination with fail-safe application authorization revocation.
+- Sign out every other device and explicit emergency global sign-out controls.
 - Permanent-user RLS guards and explicit Data API grants constrained by RLS.
-- GitHub CI for lint, strict TypeScript, unit tests, production build, local Supabase migrations/pgTAP/RLS and Playwright public and authenticated-role tests.
+- GitHub CI for lint, strict TypeScript, unit tests, production build, local Supabase migrations/pgTAP/RLS and Playwright public/authenticated-role tests.
 - Vercel production deployment tied to `main`.
 
 ### Role-specific office homes and pilot guides
 
-- Executive Command Center for the managing partner.
+- Executive Command Center for the managing lawyer.
 - Dan's Desk for the associate role.
 - Secretary Quick Desk for the legal-secretary role.
 - Persona-separated navigation and RLS-filtered metrics.
@@ -40,6 +53,17 @@ All 23 modules, the Case Management Core, physical/digital folder synchronizatio
 - Role-specific one-page guides for Atty. Batalla, Dan, the secretary, standard office users and clients.
 - Printable observed-pilot checklists with authority boundaries, normal routines, stop rules, success evidence, timing and follow-up fields.
 - Build SHA and generation timestamp on printed pilot guides.
+
+### Secretary call and callback workflow
+
+- Guided incoming-call form with caller, contact, subject, message, urgency and received time.
+- Callback-needed queue with named owner text and due time.
+- Completed and no-action terminal outcomes.
+- Firm-scoped call register and append-only call-event ledger.
+- Controlled authenticated RPCs, office-role checks, RLS and metadata-minimized audit events.
+- Quick Desk Calls navigation and Calls to Return metric.
+
+Current limitation: callback ownership is still free text rather than a controlled staff selector, and review-before-save, safe drafts, duplicate-person lookup and Needs Review remain to be implemented.
 
 ### Client portal
 
@@ -56,13 +80,16 @@ All 23 modules, the Case Management Core, physical/digital folder synchronizatio
 - Random caller-facing inquiry reference separate from internal intake/matter references.
 - Retry-safe idempotency, consent versioning, immutable original inquiry fields and request-correlated audit insertion.
 - Private database-backed public-submission rate limiting keyed by a server-side HMAC; raw client addresses are not stored.
-- Inquiry queues, intake detail, party capture, aliases, conflict candidate display, Dan recommendation, final lawyer decision and consultation scheduling.
+- A production-safe server-only fallback exists when the dedicated public-form secret is absent or weak.
+- Inquiry queues, intake detail, party capture, aliases, referral attribution, conflict candidate display, Dan recommendation, final lawyer decision and consultation scheduling.
 - Recommendation lifecycle enforced at the database: `draft`, `ready_for_review`, `returned`, `accepted`, `superseded`.
 - Append-only conflict decisions with lawyer-only insertion and terminal-decision enforcement.
 - Intake state machine enforced at the database.
 - Consultation scheduling blocked until an authoritative append-only `clear` decision exists.
 - Lawyer double-booking protection.
-- Printable intake/conflict packet identity with Chromium-verified `Page N of M` output.
+- Printable intake/conflict packet identity with Chromium-verified page numbering.
+
+Current operational follow-up: replace the fallback with a dedicated random `PUBLIC_FORM_RATE_LIMIT_SECRET` in Vercel Production and repeat synthetic acceptance.
 
 ### Physical folder custody
 
@@ -78,6 +105,7 @@ All 23 modules, the Case Management Core, physical/digital folder synchronizatio
 
 - Contact, matter, matter-membership, party, task, document, document-version, audit and portal schemas.
 - Initial matter list and matter workspace routes.
+- Matter chronology and internal-note capture.
 - Private signed uploads to Supabase Storage.
 - Matter-scoped storage paths.
 - PDF, DOCX, JPG, PNG and TXT allowlisting with a 25 MB limit.
@@ -88,6 +116,8 @@ All 23 modules, the Case Management Core, physical/digital folder synchronizatio
 - Secretary Scan and File station with paper-folder confirmation, visual/text preview, classification, exact SHA-256 duplicate warning and retry-safe capture identity.
 - Captured versions remain quarantined and enqueue a private scan job.
 
+Current limitation: the matter page still reflects an older generic three-column experience and some older mutations use raw browser alerts/basic direct-insert patterns. The approved target is a printable Matter Cover Sheet and consistent controlled mutation/error behavior.
+
 ### Private malware scanner implementation
 
 - Real private ClamD `INSTREAM` worker code.
@@ -97,8 +127,8 @@ All 23 modules, the Case Management Core, physical/digital folder synchronizatio
 - Database-computed report hashes, append-only scan events and named audit events.
 - Hardened private Docker Compose stack with ClamD isolated from the public network.
 - GHCR image publication using immutable commit tags and GitHub provenance attestation.
-- Production runbook requiring an immutable image digest, root-owned host secrets and synthetic clean/EICAR acceptance proof.
-- **Operational limitation:** no persistent private scanner host has been provisioned or validated yet. Until that happens, every uploaded version remains quarantined and unavailable.
+- Production runbook requiring immutable image digest, root-owned host secrets and synthetic clean/EICAR acceptance proof.
+- **Operational limitation:** no persistent private scanner host has been provisioned or validated. Until that happens, uploaded versions remain quarantined and unavailable.
 
 ### Non-live integrations contained
 
@@ -106,88 +136,143 @@ All 23 modules, the Case Management Core, physical/digital folder synchronizatio
 - The UI does not manufacture connection records, events, envelopes or completion claims.
 - Historical mock/demo records are labeled as non-live.
 
-## Production verification status
+## Production and CI verification
 
 Externally verified in GitHub CI:
 
-- ESLint.
-- Strict TypeScript.
-- Unit tests.
-- Next.js production build.
-- Supabase migrations.
-- PostgreSQL pgTAP/RLS suites, including office invitation activation, cross-client isolation, recommendation transitions, conflict-decision immutability, consultation clearance, intake state transitions, physical-folder custody, retry-safe document capture, scanner leases and scan-result privilege boundaries.
-- Playwright public-site smoke tests.
-- Authenticated desktop/mobile role-home, paper-folder, Scan and File, client isolation and role-guide tests against the local Supabase fixture.
-- Private scanner container build and immutable-image publication workflow.
+- ESLint;
+- strict TypeScript;
+- unit/component tests;
+- Next.js production build;
+- Supabase migrations;
+- PostgreSQL pgTAP/RLS suites covering office invitations, client isolation, recommendation transitions, conflict decisions, consultation clearance, intake states, physical-folder custody, retry-safe capture, scanner leases/results, account lifecycle and call logging;
+- Playwright public and authenticated desktop/mobile role journeys;
+- private scanner compilation/container build and immutable-image publication workflow.
 
-Runtime-verified in production with synthetic identities and RLS active:
+Runtime-verified in production with synthetic identities and RLS active includes:
 
-- Managing-partner authentication and Executive Command Center data.
-- Associate authentication and Dan's Desk data.
-- Legal-secretary authentication and Secretary Quick Desk data.
-- Client authentication, exactly one portal matter card and zero direct internal matter/task visibility.
-- Dan recommendation creation and submission.
-- Lawyer recommendation acceptance.
-- Separate append-only `clear` conflict decision.
-- Intake transition to `cleared`.
-- Consultation insertion through the database clearance gate.
-- Intake transition to `consultation_scheduled`.
-- Physical-folder registration through the controlled secretary RPC for synthetic matter `PILOT-2026-001`.
-- Synthetic checkout to Atty. Batalla and return to `Cabinet A / Drawer 2 / Pilot files`.
-- Three named physical-folder audit events: registered, checked out and returned.
-- Client role sees zero physical-folder rows under production RLS.
-- Current Vercel production aliases resolve to the latest `main` deployment and public/login routes return HTTP 200.
+- managing-partner, Dan, secretary and client authentication;
+- role-specific homes;
+- one-matter client isolation;
+- Dan recommendation creation/submission;
+- lawyer recommendation acceptance and separate clear decision;
+- consultation insertion through the clearance gate;
+- physical-folder registration, checkout and return;
+- named physical-folder audit events;
+- production public inquiry HTTP 201 and idempotent HTTP 200 replay under the server-only rate-limit fallback;
+- current Vercel production alias resolving to the latest `main` deployment.
 
-See:
+No human-observed usability session or operational scanner-host acceptance is claimed.
 
-- `docs/implementation-reports/PILOT_001_RUNTIME_EVIDENCE.md`
-- `docs/implementation-reports/PILOT_002_PAPER_FIRST_PRODUCTION_EVIDENCE.md`
+## Approved target correction
 
-## Immediate priority: pilot hardening and observed usability
+The target experience is fully consolidated in `31_PERSONALIZED_PAPER_FIRST_MASTER_PLAN.md`.
 
-The next release slice is not another broad module expansion. It must prove that the existing core works for real office behavior.
+### Public website
 
-Required next work:
+- Present an established law office, not a software project.
+- Publish the already-approved official name, address, contact information and exact four services.
+- Lead with Call the Office and Request Consultation.
+- Add real approved team photography and a Meet the Team structure.
+- Replace generic legal-template logo treatment through the approved identity workflow.
+- Keep unverified titles, biographies, credentials, testimonials and case-result claims unpublished.
 
-1. Provision a persistent private Linux/Docker host for the attested scanner image; keep the Supabase service-role secret only on that host.
-2. Run and record the synthetic harmless-file and EICAR acceptance sequence: pending → verified clean/downloadable and infected/permanently blocked.
-3. Human-observed browser sign-in for Atty. Batalla, Dan, the secretary and the synthetic client on mobile and desktop.
-4. Human completion of the Phase 1A steps through the UI, including print output, folder finding, checkout/return and Scan and File.
-5. Negative browser tests for direct unauthorized URLs and cross-role navigation leakage in the deployed production environment.
-6. Rotate the shared pilot password to individual credentials and complete MFA enrollment/enforcement before any real client information is introduced.
-7. Complete suspension, offboarding, device/session administration and immediate session revocation.
-8. Record accurate release notes, rollback steps, scanner-host recovery and cleanup instructions for synthetic pilot data.
+### Atty. Batalla
+
+- Actual prioritized decision queue rather than count-first analytics.
+- Direct Print Center for complete thick packets.
+- Visible Dan authorship separate from final lawyer decision.
+- Paper-decision reconciliation preserving decision-maker and recorder.
+
+### Dan
+
+- My Recommendations with revision/review status.
+- Permission-scoped Relationships & Referrals.
+- Controlled Knowledge/institutional memory.
+- Print My Packet.
+
+### Secretary
+
+- Six single-purpose actions.
+- Review-before-save.
+- Safe drafts/recovery.
+- Controlled staff selector with familiar names/approved portraits.
+- Duplicate protection.
+- Ordinary-language errors.
+- Visible `I'm not sure — send this for checking` path.
+- Complete Print station.
+
+### Matter and paper loop
+
+- Printable Matter Cover Sheet.
+- Complete packet generation.
+- Daily paper/digital reconciliation.
+- Physical-folder exception routines.
+- Convergence of older mutations on controlled, attributed, concurrency-safe behavior.
+
+## Immediate priority and release order
+
+### Release A — Clean and honest sales presentation
+
+1. Merge the consolidated documentation and maintain the capability register.
+2. Replace the production rate-limit secret.
+3. Publish approved identity/contact/service content.
+4. Rewrite public pages and add the approved team-photography content model.
+5. Separate pilot mode from roadmap mode and hide unfinished actions.
+6. Prepare coherent synthetic demonstration data.
+
+### Release B — Deep role personalization
+
+1. Atty. Batalla decision queue and Print Center.
+2. Paper-decision reconciliation.
+3. Secretary review, drafts, duplicate protection, controlled assignment, Needs Review and Print.
+4. Dan My Recommendations, Relationships & Referrals, Knowledge and Print My Packet.
+
+### Release C — Real paper-first pilot
+
+1. Matter Cover Sheet.
+2. Complete packet generation and daily reconciliation.
+3. Folder exceptions.
+4. Operational private scanner and acceptance evidence.
+5. Individual credentials/MFA enforcement.
+6. Observed Atty. Batalla, Dan and secretary sessions followed by usability corrections.
+
+### Release D — Real-client readiness
+
+1. Backup restoration drill.
+2. Production authorization/negative-route tests.
+3. Monitoring and incident procedures.
+4. Retention/offboarding/continuity procedures.
+5. Security review and penetration test.
+6. Approved launch content and authorized sign-off.
 
 ## Present but incomplete
 
-- **Contacts:** list and intake-party capture exist; full CRUD, relationship management, duplicate merge and mature conflict search remain incomplete.
-- **Matters:** list, scoped access and initial workspace routes exist; full creation wizard, chronology, lifecycle and team administration remain incomplete.
-- **Tasks:** list and assignments exist; complete mutation, reminders, dependencies and deadline history remain incomplete.
-- **Documents:** private upload, integrity checks, retry-safe capture, quarantine, scanner worker code and download gates exist; the private scanner host, OCR, sharing, acknowledgments, templates and mature evidence workflows remain incomplete.
-- **CMS:** list foundation exists; approval and publishing workflow remain incomplete.
-- **Security:** invitation and RLS foundations exist; complete MFA enrollment/enforcement, suspension, offboarding, device/session administration and immediate session revocation remain incomplete.
-- **Client portal:** matter cards, messaging and portal guide exist; client document sharing, requests, appointments, notifications, attachment quarantine and full portal administration remain incomplete.
-- **Executive Command Center:** core attention metrics and role guide exist; full hearing preparation, print center and monthly reporting remain incomplete.
-- **Dan's Desk:** assigned cases, assigned tasks, conflict-review counts and role guide exist; relationship/referral follow-up, knowledge, hearing and broader print workflows remain incomplete.
-- **Secretary Quick Desk:** inquiry and appointment queues, folder finding, folder movement, Scan and File and role guide exist; call log and broader packet center remain incomplete.
-- **Paper-first adoption:** intake printing, folder custody, QR covers, Scan and File and one-page guides exist; observed staff pilot and systematic paper/digital reconciliation remain incomplete.
+- **Public website:** secure forms and public shell exist; approved identity/contact/services are not yet fully published, public copy still contains project/development language, real team photography is not implemented and the generic scale mark is not final branding.
+- **Contacts:** list/intake-party capture exist; full CRUD, mature duplicate review/merge, relationship management and mature conflict search remain incomplete.
+- **Matters:** list, access, chronology and notes exist; Matter Cover Sheet, complete lifecycle, team administration and consistent audited mutations remain incomplete.
+- **Tasks/deadlines:** basic lists and assignments exist; mature mutation, dependencies, reminders, source/calculation history, escalation and print output remain incomplete.
+- **Documents:** private upload, validation, quarantine, worker code and download gates exist; operational scanner host, OCR, sharing, acknowledgments, templates and mature evidence workflows remain incomplete.
+- **CMS:** list foundation exists; approval/edit/publishing workflow remains incomplete.
+- **Security:** invitations, MFA enrollment, password rotation, suspension/restoration and session sign-out exist; real-user enrollment/enforcement, recovery drills, monitoring and complete audit-viewer coverage remain incomplete.
+- **Client portal:** matter cards and messaging exist; scanner-cleared document sharing, requests, appointments, notifications, attachments and full administration remain incomplete.
+- **Executive Command Center:** attention metrics and role guide exist; actual decision queue, Print Center, hearings and monthly reporting remain incomplete.
+- **Dan's Desk:** assigned matters/tasks and conflict counts exist; My Recommendations, relationship/referral follow-up, Knowledge, hearings and print packet remain incomplete.
+- **Secretary Quick Desk:** inquiries, appointments, folder workflows, Scan and File, call/callback queue and guide exist; review-before-save, safe drafts, duplicate prevention, controlled assignment, Needs Review and Print station remain incomplete.
+- **Paper-first adoption:** folder custody, QR covers, Scan and File and guides exist; complete packet service, daily reconciliation, folder exceptions and observed staff pilot remain incomplete.
 
-## Not implemented or not operational yet
+## Deliberately deferred until after the personalized pilot
 
-- Complete MFA enrollment/enforcement, suspension, offboarding and immediate session revocation.
-- Complete cross-module audit/request-correlation service and audit viewer.
-- Full matter chronology, events, deadlines, reminders and office calendar.
-- Operational private scanner host and completed clean/EICAR production acceptance evidence.
-- OCR, mature evidence chain, templates and broader packet generation.
-- Live calendar and e-signature providers with verified webhooks.
-- Complete portal document sharing, acknowledgments, client requests, attachments and appointments.
-- Timekeeping, expenses, retainers, billing, receipts and payment reconciliation.
-- Internal knowledge, office memory and controlled production AI.
-- Operational, management and reputation reports.
-- Backup restoration drill and penetration test.
+- billing and payments;
+- full accounting;
+- general-purpose AI or automated legal advice;
+- broad calendar and e-signature integrations;
+- reputation management and marketing analytics;
+- advanced client self-service;
+- decorative dashboards and visual-theme expansion.
 
 ## Meaning of this repository
 
-The repository contains the BatallaOS construction manual, a tested technical foundation, deployed workflow slices and production pilot evidence.
+The repository contains the BatallaOS construction manual, tested technical foundation, deployed workflow slices and production pilot evidence.
 
-A form, table, schema, documentation page, dashboard card, personalized title or isolated security feature is not a completed BatallaOS module. Completion requires the end-to-end workflow, validation, authorization, audit behavior, printable output where applicable, observed role usability, error states, tests, documentation, deployment evidence and safe rollback required by the repository Definition of Done.
+A personalized title, page, button, table, schema or isolated security feature is not a completed BatallaOS module. Completion requires end-to-end workflow, validation, authorization, audit behavior, ordinary-language error states, printable output where applicable, observed role usability, tests, documentation, deployment evidence and safe rollback.

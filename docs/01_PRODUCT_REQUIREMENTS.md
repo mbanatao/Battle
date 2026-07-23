@@ -4,7 +4,7 @@ Requirement IDs are stable and must be referenced in PRs, tests and the traceabi
 
 ## Public website and CMS
 
-- **PUB-001** The public site shall provide Home, About, Practice Areas, Contact, Inquiry, Consultation Booking, Privacy and Disclaimer pages.
+- **PUB-001** The public site shall provide Home, Services, About the Office, Meet the Team, Contact, Inquiry, Consultation Request, Privacy and Disclaimer pages; legacy `/practice-areas` may redirect to Services.
 - **PUB-002** Unverified professional claims shall never render as published content.
 - **PUB-003** Every public form shall state that submission does not create an attorney-client relationship.
 - **PUB-004** Public forms shall capture explicit privacy consent version and timestamp.
@@ -12,6 +12,13 @@ Requirement IDs are stable and must be referenced in PRs, tests and the traceabi
 - **PUB-006** Published content shall have an authorized approver, source reference and review date.
 - **PUB-007** The CMS shall support preview, approval, publish, archive and rollback.
 - **PUB-008** Public pages shall meet accessibility and responsive-design requirements.
+- **PUB-009** The public homepage shall present the office rather than the software architecture and shall prioritize verified identity, authentic approved imagery, approved services and ordinary-language contact actions.
+- **PUB-010** The public site shall publish only the canonical office identity/contact record and exact approved service headings from `30_VERIFIED_PUBLIC_CONTACT_DETAILS.md`.
+- **PUB-011** Primary public actions shall be **Call the Office** and **Request Consultation**; Client Portal and Office Login shall be secondary secure-access actions.
+- **PUB-012** Public team profiles shall require approved full name, public title, factual biography, portrait asset, focal point, alt text, publication permission and approval state.
+- **PUB-013** The site shall not publish unverified credentials, specialties, awards, testimonials, case results or years-of-experience claims.
+- **PUB-014** Telephone, email and directions actions shall be tested on a real phone before public launch.
+- **PUB-015** Generic legal-template iconography shall not be represented as the final office logo; approved identity variants and provenance shall be recorded.
 
 ## Identity and access
 
@@ -23,6 +30,9 @@ Requirement IDs are stable and must be referenced in PRs, tests and the traceabi
 - **IAM-006** External collaborator access shall have an expiry date and explicit matter scope.
 - **IAM-007** Emergency access shall require reason, AAL2, approval or documented exception, and prominent audit alerts.
 - **IAM-008** Client portal identity and permissions shall be separate from staff membership.
+- **IAM-009** Every permanent office user shall use an individual credential before real client information is introduced.
+- **IAM-010** Privileged and other approved sensitive workflows shall enforce the approved MFA/AAL2 policy rather than merely displaying enrollment controls.
+- **IAM-011** Staff portraits, familiar names, workspace labels and professional relationship metadata shall never substitute for authenticated identity, role or matter authorization.
 
 ## Intake and conflict checks
 
@@ -34,6 +44,8 @@ Requirement IDs are stable and must be referenced in PRs, tests and the traceabi
 - **INT-006** A matter may not become `open` until conflict clearance and engagement approval are recorded.
 - **INT-007** Declined prospects shall be retained under an approved retention policy with access restrictions.
 - **INT-008** Intake conversion shall be transactional and idempotent.
+- **INT-009** An assigned Dan recommendation shall preserve author, revision state, source basis and review status separately from the final lawyer decision.
+- **INT-010** Atty. Batalla's home shall receive the actual pending decision item and printable review packet, not only a count.
 
 ## Contacts and organizations
 
@@ -44,6 +56,7 @@ Requirement IDs are stable and must be referenced in PRs, tests and the traceabi
 - **CRM-005** Merge shall preserve provenance and redirect references without destructive deletion.
 - **CRM-006** Contact notes shall support confidentiality classification and matter scope.
 - **CRM-007** Professional introductions and referrals shall preserve the referring or introducing contact, source, provenance, relationship owner and permission scope without using relationship influence as authorization.
+- **CRM-008** Secretary contact creation shall permit use of an existing match, deliberate separate creation or Needs Review; it shall never silently merge records.
 
 ## Matters
 
@@ -52,10 +65,12 @@ Requirement IDs are stable and must be referenced in PRs, tests and the traceabi
 - **MAT-003** Matter statuses shall follow approved transitions and retain history.
 - **MAT-004** Matter access shall support viewer, contributor and manager membership plus restricted allowlists.
 - **MAT-005** Matter parties shall identify role, adversity and representation relationships.
-- **MAT-006** Matter workspace shall show summary, parties, team, chronology, tasks, deadlines, documents, communications, time and billing.
+- **MAT-006** Matter workspace shall show Cover Sheet, parties, team/access, chronology, deadlines, tasks, documents, evidence, notes, communications, paper folder, history, print packet, time and billing as permitted.
 - **MAT-007** Status, responsible lawyer, confidentiality or closure changes shall record reason and audit event.
 - **MAT-008** Closing a matter shall require closing checklist completion and retention classification.
 - **MAT-009** Concurrent edits shall use optimistic version checks and reject stale updates.
+- **MAT-010** The matter route shall open with a printable Matter Cover Sheet showing matter number/title, client, responsible lawyer, current stage, next action/owner, next deadline, confidentiality and physical-folder location/current holder.
+- **MAT-011** Important chronology, note and matter mutations shall preserve attributed history, request correlation and safe correction rather than relying on destructive direct replacement.
 
 ## Tasks, events and deadlines
 
@@ -66,6 +81,7 @@ Requirement IDs are stable and must be referenced in PRs, tests and the traceabi
 - **CAL-005** Reminders shall escalate based on urgency and remain visible until acknowledged.
 - **CAL-006** External calendar synchronization shall never be the sole authoritative deadline record.
 - **CAL-007** Completed or cancelled items shall remain auditable.
+- **CAL-008** Tasks/deadlines shall support printable office and matter packets before calendar integration is required.
 
 ## Documents and evidence
 
@@ -78,6 +94,8 @@ Requirement IDs are stable and must be referenced in PRs, tests and the traceabi
 - **DOC-007** Evidence items shall support source, custodian, acquisition date, integrity hash and chain-of-custody events.
 - **DOC-008** Deletion of executed, final, evidence or legal-hold material shall be blocked; supersede or archive instead.
 - **DOC-009** Generated documents shall record template version, inputs and approver.
+- **DOC-010** A captured document shall remain unavailable until the exact object checksum is verified and the private scanner records a verified clean result.
+- **DOC-011** Production document download shall not be represented as operational until the persistent private scanner host passes harmless-file, EICAR, checksum-mismatch, outage and retry acceptance.
 
 ## Client portal and communications
 
@@ -88,6 +106,7 @@ Requirement IDs are stable and must be referenced in PRs, tests and the traceabi
 - **POR-005** Portal invitations shall expire and require identity verification.
 - **POR-006** Revoking portal access shall invalidate sessions and future signed links.
 - **POR-007** Read/acknowledgment status shall be recorded for critical messages and shared documents.
+- **POR-008** Portal document shares shall reference only scanner-cleared versions and remain explicit, revocable and matter-scoped.
 
 ## Billing and finance
 
@@ -107,12 +126,15 @@ Requirement IDs are stable and must be referenced in PRs, tests and the traceabi
 - **SEC-002** Service-role credentials shall never be exposed to the browser.
 - **SEC-003** Sensitive events shall create append-only audit records with actor, subject, context and request correlation ID.
 - **SEC-004** Exports shall require permission, reason, scope, expiration and audit trail.
-- **SEC-005** Production shall implement rate limits, security headers, secrets management, dependency scanning and alerting.
+- **SEC-005** Production shall implement rate limits, security headers, dedicated secrets management, dependency scanning and alerting.
 - **SEC-006** Backups shall be encrypted and restoration-tested.
 - **SEC-007** User offboarding shall revoke sessions, disable membership and transfer work.
 - **SEC-008** Retention and legal hold shall prevent unauthorized destruction.
 - **SEC-009** Logs shall minimize personal data and never contain document contents or secrets.
 - **SEC-010** Incident response shall support detection, containment, investigation, notification assessment and recovery.
+- **SEC-011** The dedicated production public-form HMAC secret shall be independent, random and stored only in the production secret manager; fallback derivation is an availability safety net, not final configuration.
+- **SEC-012** Production monitoring shall alert on public-form failure, scanner unavailability/backlog, repeated authentication failure, suspicious authorization denial, deployment failure and backup failure without logging confidential legal content.
+- **SEC-013** Release readiness shall include a backup restoration drill, production negative-authorization tests, scanner recovery, incident procedure and safe paper-continuity plan.
 
 ## AI
 
@@ -133,12 +155,21 @@ Requirement IDs are stable and must be referenced in PRs, tests and the traceabi
 - **PAP-006** Printed packets shall preserve page numbers, record identity, version date, confidentiality label, preparer, reviewer and print timestamp.
 - **PAP-007** Physical folders shall be linked to digital matters through configurable matter/folder identifiers, labels or QR codes, and auditable location/movement history.
 - **PAP-008** Scanning and staff-assisted encoding shall minimize typing through previews, templates, controlled choices and defaults while requiring review before final save.
-- **PAP-009** The public contact experience shall prioritize Call the Office, Send a Message, Get Directions and Request an Appointment, and shall request only a short privacy-safe initial summary.
+- **PAP-009** The public contact experience shall prioritize Call the Office, Request Consultation, Get Directions, Send an Inquiry and Email the Office, and shall request only a short privacy-safe initial summary.
 - **PAP-010** Public content updates shall require preview, authorized approval, mobile verification, button testing and a content-log entry.
 - **PAP-011** Critical staff workflows shall have printed one-page guides and observed usability tests using synthetic data with the intended role representative.
 - **PAP-012** Initial internal rollout shall support a controlled parallel paper/digital period and a reconciliation report before paper practices are changed or retired.
 - **PAP-013** Trusted senior staff shall receive respectful personalized workspaces and visible authorship of their recommendations, while titles, visual prominence and personalization remain separate from role-based authorization and final legal approval.
-- **PAP-014** Dan's internal experience shall recognize his confirmed position as a highly trusted and influential associate with a substantial professional and referral network, support permission-scoped relationship and referral work, and keep that role separate from the secretary's assisted clerical workflow.
+- **PAP-014** Dan's internal experience shall recognize his confirmed position as a highly trusted associate with a substantial professional and referral network, support permission-scoped relationship and referral work, and keep that role separate from the secretary's assisted clerical workflow.
+- **PAP-015** Atty. Batalla's home shall provide actual prioritized decisions and a direct Print Center; an analytics/count wall alone does not satisfy his role experience.
+- **PAP-016** The system shall support controlled recording of Atty. Batalla's marked paper decision while separately preserving decision-maker, recorder, source packet and required authorization.
+- **PAP-017** Important secretary records shall follow **Write it down** → **Please check** → **Save and add to the office queue**.
+- **PAP-018** Secretary workflows shall auto-save safe drafts, recover after ordinary interruption, preserve entered data on retry and provide an attributed correction path.
+- **PAP-019** Secretary workflows shall provide a visible **I'm not sure — send this for checking** action that creates a Needs Review item with a named owner/queue.
+- **PAP-020** Assignment selectors shall use active staff records with familiar names, roles and optional approved portraits where this reduces recognition errors; portrait presentation never changes authorization.
+- **PAP-021** Firm-facing pilot mode shall show only working end-to-end workflows and shall not expose disabled roadmap actions, `Next slice` labels, empty modules or fake integrations.
+- **PAP-022** The office shall receive a printable daily reconciliation report covering folder custody/exceptions, quarantine, unscanned paper, callbacks, consultations, pending decisions, Dan reviews and overdue work.
+- **PAP-023** Real approved team photography and authentic office branding are required personalization elements; public image/name/title association requires approval and permission.
 
 ## Quality and usability
 
@@ -150,3 +181,6 @@ Requirement IDs are stable and must be referenced in PRs, tests and the traceabi
 - **NFR-006** Production deployments shall pass lint, strict typecheck, unit, integration, RLS, E2E and build gates.
 - **NFR-007** Critical queries shall have indexes and performance budgets defined before launch.
 - **NFR-008** The system shall provide accessible audit-friendly exports without permitting unrestricted database dumps.
+- **NFR-009** Critical office workflows shall not use raw browser alerts, raw provider/database messages or silent destructive form resets.
+- **NFR-010** Observed role usability shall record completion time, errors, assistance and unresolved confusion; required assistance or software terminology causes acceptance failure.
+- **NFR-011** Repository automation shall add dependency update automation, static analysis, secret scanning/push protection, coverage thresholds, migration linting and post-deployment smoke testing before real-client readiness.
