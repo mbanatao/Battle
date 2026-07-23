@@ -1,8 +1,6 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, CalendarCheck, FileSearch, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { principalPortrait } from '@/lib/brand/principalPortrait';
 
 const principles = [
   {
@@ -38,9 +36,8 @@ export default function HomePage() {
               Legal work built on disciplined preparation and clear execution.
             </h1>
             <p className="mt-8 max-w-2xl text-lg leading-8 text-muted-foreground">
-              Batalla &amp; Associates, Law &amp; Business Offices is building a secure, accountable client
-              experience—from initial inquiry and conflict review to consultation, matter coordination, and
-              document handling.
+              Batalla & Associates is building a secure, accountable client experience—from initial
+              inquiry and conflict review to consultation, matter coordination, and document handling.
             </p>
             <div className="mt-10 flex flex-col gap-3 sm:flex-row">
               <Button asChild size="lg" className="h-12 rounded-none px-7">
@@ -54,41 +51,25 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="relative mx-auto w-full max-w-xl lg:max-w-none">
-            <figure className="relative overflow-hidden border border-border bg-primary shadow-[0_35px_90px_-45px_rgba(0,0,0,0.65)]">
-              <Image
-                src={principalPortrait.src}
-                width={principalPortrait.width}
-                height={principalPortrait.height}
-                alt={principalPortrait.alt}
-                unoptimized
-                preload
-                sizes="(min-width: 1024px) 36vw, (min-width: 640px) 70vw, 100vw"
-                className="aspect-[4/5] h-auto w-full object-cover object-top"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-primary via-primary/5 to-transparent"
-              />
-              <figcaption className="absolute inset-x-0 bottom-0 px-6 pb-7 pt-24 text-primary-foreground md:px-8">
-                <p className="font-serif text-2xl font-semibold leading-tight">Batalla &amp; Associates,</p>
-                <p className="mt-1 text-xs font-semibold uppercase tracking-[0.22em] text-primary-foreground/80">
-                  Law &amp; Business Offices
-                </p>
-              </figcaption>
-            </figure>
-
-            <aside className="-mt-px border border-border bg-card p-6 shadow-[0_24px_60px_-50px_rgba(0,0,0,0.55)] md:p-7">
-              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-secondary">Important notice</p>
-              <h2 className="mt-3 text-2xl font-semibold">An inquiry is not yet an engagement.</h2>
-              <div className="legal-rule my-5" />
-              <p className="text-sm leading-6 text-muted-foreground">
-                Do not send urgent deadlines, original evidence, or highly sensitive information through the
-                public form. No attorney-client relationship exists until the office completes its review and a
-                written engagement is accepted.
+          <aside className="border border-border bg-card p-8 shadow-[0_30px_80px_-50px_rgba(0,0,0,0.45)] md:p-10">
+            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-secondary">Important notice</p>
+            <h2 className="mt-5 text-3xl font-semibold">An inquiry is not yet an engagement.</h2>
+            <div className="legal-rule my-7" />
+            <div className="space-y-5 text-sm leading-6 text-muted-foreground">
+              <p>
+                Do not send urgent deadlines, original evidence, or highly sensitive information through
+                the public form.
               </p>
-            </aside>
-          </div>
+              <p>
+                No attorney-client relationship exists until the office completes its review and a written
+                engagement is accepted.
+              </p>
+              <p>
+                Professional credentials, office details, and practice-area claims will be published only
+                after formal verification by the firm.
+              </p>
+            </div>
+          </aside>
         </div>
       </section>
 
