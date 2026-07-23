@@ -140,13 +140,72 @@ Still to build in Release B: remaining packet types + a print-audit event;
 paper-decision reconciliation; secretary review-before-save / drafts / duplicate
 protection / Needs Review / staff selectors + Print station; Dan's Desk surfaces.
 
+## Slice B3 — Secretary Needs Review lane (landed)
+
+Implements the approved "I'm not sure — send this for checking" escalation
+(DEC-029) as a complete, controlled vertical.
+
+### Delivered
+
+- **Migration** `supabase/migrations/202607230001_secretary_needs_review.sql` —
+  `needs_review_items` and append-only `needs_review_events`; enums for status
+  (`open`, `assigned`, `in_review`, `resolved`, `cancelled`), reason (eight
+  uncertainty reasons incl. `other`), source and event type. Firm-scoped, with
+  `unique (id, firm_id)`, `unique (firm_id, created_by, idempotency_key)`,
+  ownership keys, `row_version`, and check constraints (explanation required for
+  `other`; assigned ⇒ reviewer; resolved ⇒ resolution+resolver+timestamp).
+- **Authorization at the database** — RLS restricts reads to firm members
+  (clients/portal users cannot see the office queue); a restrictive
+  `require_permanent_user` policy excludes anonymous identities; GUC-gated write
+  guards block all direct table writes and make events append-only and items
+  undeletable. `can_create_needs_review` (office staff incl. secretary),
+  `can_review_needs_review` (non-secretary office staff), and
+  `can_resolve_legal_needs_review` (lawyers only) encode the role gates.
+- **Controlled RPCs** (SECURITY DEFINER, `revoke all` then `grant execute` to
+  `authenticated` only) — `create` (idempotent, retry-safe under concurrency),
+  `assign`, `start`, `resolve` (legal questions lawyer-only), `cancel` (creator
+  or reviewer). Every transition takes an expected `row_version` (optimistic
+  concurrency → `40001` on stale), appends an immutable event, and writes a
+  named `audit_events` row.
+- **Server actions + validation** — `src/app/actions/needs-review-actions.ts`
+  and `src/lib/validation/needs-review.ts` with Zod schemas, a mirrored
+  transition helper, and ordinary-language error mapping (never leaks raw SQL,
+  SQLSTATEs, or internal identifiers).
+- **UI** — secretary review-before-save create flow (`/dashboard/needs-review/new`)
+  with large controls, reason buttons, a "Please check before saving" step, and
+  a stable idempotency key; reviewer queue (`/dashboard/needs-review`) with
+  assign / start / resolve / cancel; legal questions show a lawyer-only notice
+  to non-lawyers. Nav wired for reviewers (Executive, Dan's Desk) and the
+  secretary's visible "Send for Checking".
+
+### Verified locally
+
+- ESLint, strict TypeScript, unit tests (`needs-review`, updated
+  `workspace-presentation`), production build — green.
+
+### Runs in CI (no local Postgres)
+
+- `supabase/tests/database/needs_review.test.sql` (31 assertions): controlled
+  create, allowed review, assignment, resolution, cancellation, idempotent
+  retry, stale-version rejection, cross-firm denial, anonymous/client denial,
+  non-reviewer-role denial, direct-write denial, append-only/no-delete history,
+  permanent-user guard presence, per-transition audit.
+- `tests/e2e/needs-review.spec.ts` — secretary review-before-save journey
+  (gated by `E2E_AUTHENTICATED`).
+
+### Not claimed
+
+- Observed human usability with the actual secretary; production verification.
+- In-workflow embedding of the escalation into New Client/Calls/Schedule/Scan
+  (the next vertical: review-before-save + safe drafts).
+
 ## Releases B (remainder), C, D — not yet implemented
 
 Tracked in `docs/CAPABILITY_REGISTER.md`. Highlights still to build:
-Atty. Batalla decision queue and Print Center; paper-decision reconciliation;
-secretary review-before-save/drafts/duplicate-protection/Needs Review/staff
-selectors; Dan's Desk surfaces; Matter Cover Sheet; complete packet generation
-and daily reconciliation; folder-exception set; local scanner test matrix;
+paper-decision reconciliation; secretary in-workflow review-before-save /
+safe drafts / duplicate detection / controlled staff selectors; Dan's Desk
+surfaces; Matter Cover Sheet; complete packet generation and daily
+reconciliation; folder-exception set; local scanner test matrix;
 monitoring/runbook/readiness artifacts.
 
 ## External blockers

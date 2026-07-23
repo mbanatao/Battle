@@ -88,6 +88,14 @@ const executiveActions: WorkspaceAction[] = [
     availability: 'available',
   },
   {
+    key: 'needs_review',
+    label: 'Needs Review',
+    description: 'Check items the office flagged as uncertain and record what was decided.',
+    icon: 'review',
+    href: '/dashboard/needs-review',
+    availability: 'available',
+  },
+  {
     key: 'monthly_report',
     label: 'Monthly Report',
     description: 'Read a plain-language summary of office activity and follow-through.',
@@ -112,6 +120,14 @@ const danActions: WorkspaceAction[] = [
     description: 'See the review work assigned to you and the next action for each item.',
     icon: 'review',
     href: '/dashboard/tasks',
+    availability: 'available',
+  },
+  {
+    key: 'needs_review',
+    label: 'Needs Review',
+    description: 'Check office items flagged as uncertain and record the outcome.',
+    icon: 'review',
+    href: '/dashboard/needs-review',
     availability: 'available',
   },
   {
@@ -203,6 +219,14 @@ const secretaryActions: WorkspaceAction[] = [
     description: 'Find the approved physical-folder location and current holder.',
     icon: 'folder',
     href: '/dashboard/folders',
+    availability: 'available',
+  },
+  {
+    key: 'send_for_checking',
+    label: 'Send for Checking',
+    description: 'Not sure about something? Write it down and send it to the office queue to be checked.',
+    icon: 'review',
+    href: '/dashboard/needs-review',
     availability: 'available',
   },
 ];
