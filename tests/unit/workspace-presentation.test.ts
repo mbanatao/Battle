@@ -48,7 +48,7 @@ describe('role-home presentation', () => {
       'Cases',
       'Hearings',
       'Review',
-      'Print',
+      'Print Center',
       'Monthly Report',
     ]);
   });

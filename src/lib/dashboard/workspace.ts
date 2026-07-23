@@ -81,11 +81,11 @@ const executiveActions: WorkspaceAction[] = [
   },
   {
     key: 'print',
-    label: 'Print',
-    description: 'Preview and print a complete office packet.',
+    label: 'Print Center',
+    description: 'Preview and print complete office packets.',
     icon: 'print',
-    href: null,
-    availability: 'next_slice',
+    href: '/dashboard/print',
+    availability: 'available',
   },
   {
     key: 'monthly_report',

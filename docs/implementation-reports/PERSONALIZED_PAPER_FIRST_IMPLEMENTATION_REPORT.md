@@ -116,7 +116,27 @@ then longest wait — never an opaque ranking.
 - Verified: `pnpm typecheck`, `pnpm test:unit` (100 tests, 21 files),
   `pnpm lint`, `pnpm build` all green. Not production verified.
 
-Still to build in Release B: Print Center + shared packet generator;
+## Slice B2 — Print Center + shared packet chrome (landed)
+
+- `src/components/print/PacketDocument.tsx`: shared packet chrome — office
+  identity from the single source of truth, confidentiality marking, record
+  identity, optional table of contents, generation/print timestamps, A4 print
+  CSS with a running confidentiality footer and page numbering, and a
+  preparer / reviewer / decision-maker signature block (authorship separate from
+  the decision). `PacketSection` for deterministic numbered sections.
+- Print Center index (`/dashboard/print`) lists only packets that generate
+  today (pilot mode); the executive `print` action is now live so it appears in
+  pilot mode.
+- **Today's Decision Packet** (`/dashboard/print/today`) renders the decision
+  queue through the shared chrome.
+- Decision-queue fetch extracted to `src/lib/dashboard/decision-queue-data.ts`
+  and shared by the home and the Print Center. Intake print packet header now
+  uses the identity SSOT.
+- Verified: typecheck, 100 unit tests, lint, production build (new
+  `/dashboard/print` and `/dashboard/print/today` routes). Not production
+  verified.
+
+Still to build in Release B: remaining packet types + a print-audit event;
 paper-decision reconciliation; secretary review-before-save / drafts / duplicate
 protection / Needs Review / staff selectors + Print station; Dan's Desk surfaces.
 

@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { requireFirmContext } from '@/lib/auth/current-firm';
 import { createClient } from '@/lib/supabase/server';
+import { FIRM_ADDRESS_ONE_LINE, FIRM_IDENTITY } from '@/lib/firm/identity';
 import {
   INTAKE_STATUS_LABELS,
   type IntakeStatus,
@@ -196,8 +197,8 @@ export default async function IntakePrintPacketPage({ params }: { params: { id: 
       </div>
 
       <header className="border-b-2 border-black pb-4 text-center">
-        <h1 className="text-2xl font-bold">Batalla &amp; Associates</h1>
-        <p className="text-sm">Law &amp; Business Offices</p>
+        <h1 className="text-2xl font-bold">{FIRM_IDENTITY.officialName}</h1>
+        <p className="text-xs">{FIRM_ADDRESS_ONE_LINE}</p>
         <h2 className="mt-4 text-xl font-semibold">Intake and Conflict Review Packet</h2>
         <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-red-700">{CONFIDENTIALITY_LABEL}</p>
       </header>

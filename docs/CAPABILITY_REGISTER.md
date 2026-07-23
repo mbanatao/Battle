@@ -40,7 +40,7 @@ _Last reconciled: 2026-07-23 (feat/personalized-paper-first-implementation)._
 | Capability | Status | Notes |
 |---|---|---|
 | Atty. Batalla actual decision queue | Locally implemented and tested | Executive home now leads with real decision ITEMS (intakes in conflict review awaiting the lawyer's decision): client, references, decision required, preparer + recommendation status, urgency, waiting time, next owner, Open Review + Print Packet. Explainable ordering (urgency, then wait). Pure builder unit-tested; typecheck/lint/build green. Not production verified. |
-| Atty. Batalla Print Center + shared packet generation | Designed but not implemented | |
+| Atty. Batalla Print Center + shared packet generation | Partially implemented | Print Center (`/dashboard/print`) + shared `PacketDocument` chrome (office identity from SSOT, confidentiality, record identity, TOC, A4 print CSS with running footer + page numbers, preparer/reviewer/decision-maker block) + **Today's Decision Packet** (`/dashboard/print/today`) landed and wired into the executive nav (pilot-visible). Intake print packet now uses the identity SSOT. Remaining packet types (Complete Matter, Hearing, Monthly Report, etc.) not yet built. Typecheck/lint/build/tests green. |
 | Paper-decision reconciliation (decision-maker vs recorder) | Designed but not implemented | |
 | Secretary review-before-save / safe drafts / duplicate protection / Needs Review / staff selectors | Designed but not implemented | Guided single-purpose routines exist; the safeguards do not. |
 | Secretary Print Station | Designed but not implemented | |
