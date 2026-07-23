@@ -27,11 +27,14 @@ test.describe('office account security', () => {
     await expect(page.getByText('No verified authenticator is enrolled yet.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Enroll authenticator' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Change office password' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Control active office sessions' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Sign out other devices' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Sign out everywhere' })).toBeVisible();
 
     await captureEvidence(page, testInfo, 'managing-lawyer-account-security');
   });
 
-  test('the secretary can manage an individual password and authenticator without administration access', async ({ page }, testInfo) => {
+  test('the secretary can manage an individual password, authenticator and sessions without administration access', async ({ page }, testInfo) => {
     await signInOffice(page, 'pilot.secretary@batalla.test');
     await page.getByRole('link', { name: 'Account Security' }).click();
 
@@ -40,6 +43,8 @@ test.describe('office account security', () => {
     await expect(page.getByRole('heading', { name: 'Multi-factor security is required for this office role' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Enroll authenticator' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Change office password' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Control active office sessions' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Sign out other devices' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Security', exact: true })).toHaveCount(0);
 
     await captureEvidence(page, testInfo, 'secretary-account-security');
