@@ -39,7 +39,7 @@ _Last reconciled: 2026-07-23 (feat/personalized-paper-first-implementation)._
 
 | Capability | Status | Notes |
 |---|---|---|
-| Atty. Batalla actual decision queue | Designed but not implemented | Home currently shows attention counts + live-action cards only. |
+| Atty. Batalla actual decision queue | Locally implemented and tested | Executive home now leads with real decision ITEMS (intakes in conflict review awaiting the lawyer's decision): client, references, decision required, preparer + recommendation status, urgency, waiting time, next owner, Open Review + Print Packet. Explainable ordering (urgency, then wait). Pure builder unit-tested; typecheck/lint/build green. Not production verified. |
 | Atty. Batalla Print Center + shared packet generation | Designed but not implemented | |
 | Paper-decision reconciliation (decision-maker vs recorder) | Designed but not implemented | |
 | Secretary review-before-save / safe drafts / duplicate protection / Needs Review / staff selectors | Designed but not implemented | Guided single-purpose routines exist; the safeguards do not. |

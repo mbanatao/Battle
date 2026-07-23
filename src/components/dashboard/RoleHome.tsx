@@ -28,6 +28,8 @@ import {
   filterWorkspaceActions,
   type PresentationMode,
 } from '@/lib/pilot/capability-registry';
+import type { DecisionQueueItem } from '@/lib/dashboard/decision-queue';
+import { DecisionQueue } from './DecisionQueue';
 
 export interface HomeMetric {
   key: string;
@@ -62,11 +64,13 @@ export function RoleHome({
   metrics,
   hasDataError,
   mode = 'pilot',
+  decisionQueue,
 }: {
   presentation: WorkspacePresentation;
   metrics: HomeMetric[];
   hasDataError: boolean;
   mode?: PresentationMode;
+  decisionQueue?: DecisionQueueItem[];
 }) {
   // Firm-facing pilot mode never renders planned/dead ("Next slice") cards.
   // Roadmap mode keeps them so administrators can track delivery.
@@ -100,6 +104,8 @@ export function RoleHome({
           ) : null}
         </div>
       </section>
+
+      {decisionQueue ? <DecisionQueue items={decisionQueue} /> : null}
 
       <section className="mt-8" id="today" aria-labelledby="today-heading">
         <div className="flex flex-wrap items-end justify-between gap-3">

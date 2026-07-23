@@ -97,7 +97,30 @@ open + urgent tasks.
   controlled finalize RPC + scan-job enqueue; faking rows would break
   invariants).
 
-## Releases B, C, D — not yet implemented
+## Slice B1 — Atty. Batalla decision queue (landed)
+
+The Executive Command Center home now leads with **actual decision items**, not
+just counts. `src/lib/dashboard/decision-queue.ts` builds the queue from intakes
+in `conflict_review` that carry a preparer's recommendation; each item shows the
+client, intake + inquiry references, the exact decision required, the preparer
+and recommendation status (authorship shown **separately** from the decision),
+urgency, how long it has waited, the next owner, and folder state, with
+**Open Review** and **Print Packet** actions. Ordering is explainable — urgency,
+then longest wait — never an opaque ranking.
+
+- Pure builder (`buildDecisionQueue`, `formatWaited`) is unit-tested
+  (`tests/unit/decision-queue.test.ts`): assembly, ordering, latest-recommendation
+  selection, missing-data handling, duration formatting.
+- `DecisionQueue` component + `RoleHome` integration (executive only);
+  data fetched in `dashboard/page.tsx` via RLS-scoped queries.
+- Verified: `pnpm typecheck`, `pnpm test:unit` (100 tests, 21 files),
+  `pnpm lint`, `pnpm build` all green. Not production verified.
+
+Still to build in Release B: Print Center + shared packet generator;
+paper-decision reconciliation; secretary review-before-save / drafts / duplicate
+protection / Needs Review / staff selectors + Print station; Dan's Desk surfaces.
+
+## Releases B (remainder), C, D — not yet implemented
 
 Tracked in `docs/CAPABILITY_REGISTER.md`. Highlights still to build:
 Atty. Batalla decision queue and Print Center; paper-decision reconciliation;
