@@ -84,6 +84,14 @@ export function DashboardShell({ context, children }: { context: FirmContext; ch
     'paralegal',
     'legal_secretary',
   ].includes(context.membership.role);
+  const canSeeMessenger = [
+    'firm_admin',
+    'managing_partner',
+    'partner',
+    'associate',
+    'paralegal',
+    'legal_secretary',
+  ].includes(context.membership.role);
   const homeLabel =
     presentation.kind === 'executive_command_center'
       ? 'Today'
@@ -150,6 +158,15 @@ export function DashboardShell({ context, children }: { context: FirmContext; ch
                 </Link>
               );
             })}
+          {canSeeMessenger ? (
+            <Link
+              href="/dashboard/messenger"
+              className="flex shrink-0 items-center gap-3 rounded-md px-3 py-3 text-sm text-muted-foreground transition hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:w-full"
+            >
+              <MessageSquareText className="h-5 w-5" aria-hidden="true" />
+              Messenger
+            </Link>
+          ) : null}
           <Link
             href="/dashboard/guide"
             className="flex shrink-0 items-center gap-3 rounded-md px-3 py-3 text-sm text-muted-foreground transition hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:w-full"
