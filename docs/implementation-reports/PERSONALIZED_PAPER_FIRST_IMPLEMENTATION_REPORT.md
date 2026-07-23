@@ -67,9 +67,35 @@ This report reflects actual state, not intended state.
 
 ### Not done in this slice (tracked)
 
-- Coherent synthetic demo dataset (Release A item 6).
 - Production rate-limit secret swap (operator action).
 - Approved final logo assets (external).
+
+## Slice A2 — Synthetic demo dataset (landed, not DB-executed here)
+
+`scripts/seed-demo.ts` seeds one coherent story with synthetic identities:
+prospective client → public inquiry → intake with an adverse party → conflict
+check + candidate → Dan recommendation (`ready_for_review`) → **pending**
+Atty. Batalla decision (no `conflict_decision` yet, so the consultation stays
+blocked) → consultation request → active portal grant → a `callback_needed`
+office call → a physical folder registered, checked out to Dan and returned →
+open + urgent tasks.
+
+- Modeled on the proven `tests/e2e/global-setup.ts` mechanics (auth admin
+  `ensureUser` + `psql` apply). Idempotent; dedicated demo firm id so it never
+  clobbers the E2E pilot fixture. Column names, enum values and write-gate
+  `set_config` calls (folders, office calls) verified against the migrations.
+- The recommendation is inserted as `ready_for_review` — permitted by the
+  lifecycle insert guard (`draft` or `ready_for_review` only).
+- **Not executed** against Postgres in this environment (no local stack). It is
+  type-clean (`pnpm typecheck`) and lint-clean (`pnpm lint`). Run against a
+  local stack with:
+  `pnpm dlx tsx scripts/seed-demo.ts` (needs `NEXT_PUBLIC_SUPABASE_URL`,
+  `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_DB_URL`). Demo password
+  `demo-batalla-2026`.
+- The quarantined document is added LIVE via the Secretary Scan-and-File station
+  against matter `DEMO-2026-014`, not fake-seeded (capture goes through a
+  controlled finalize RPC + scan-job enqueue; faking rows would break
+  invariants).
 
 ## Releases B, C, D — not yet implemented
 

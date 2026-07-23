@@ -32,7 +32,7 @@ _Last reconciled: 2026-07-23 (feat/personalized-paper-first-implementation)._
 | Team content + portrait approval pipeline (`src/lib/team/team-content.ts`) | Locally implemented and tested | Approval states enforced; **no `approved_public` profile exists** — Meet the Team shows an honest "being prepared" state. |
 | Interim typographic wordmark (`BrandMark`) | Locally implemented and tested | Generic scale icon removed. Final approved logo asset set is **Not started** (external: firm must supply approved assets). |
 | Production public-form rate-limit secret | Implemented but externally blocked | Server-only fallback deployed; dedicated `PUBLIC_FORM_RATE_LIMIT_SECRET` must be set in Vercel Production. Operator action. |
-| Coherent synthetic demo dataset (prospective client → inquiry → adverse party → Dan recommendation → pending decision → consultation → folder → quarantined doc → portal grant → callback → checkout/return) | Designed but not implemented | Next Release A slice. |
+| Coherent synthetic demo dataset (prospective client → inquiry → adverse party → conflict candidate → Dan recommendation (ready for review) → pending decision → consultation → active portal grant → callback → folder register/checkout/return → tasks) | Partially implemented | `scripts/seed-demo.ts` written and type/lint-clean; idempotent; uses a dedicated demo firm id. **Not yet executed** against a local Supabase stack (no Postgres in this sandbox). Quarantined-document step is a live Scan-and-File action, not fake-seeded, to preserve capture invariants. |
 | SEO metadata + approved-facts structured data | Locally implemented and tested | JSON-LD `LegalService` with approved facts only; per-page metadata. |
 
 ## Release B — Deep role personalization
