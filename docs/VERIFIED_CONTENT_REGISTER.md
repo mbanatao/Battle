@@ -14,7 +14,7 @@ Nothing in this file is automatically verified. A row becomes publishable only w
 | Public email | Needs verification | — | — |
 | Practice areas | Needs verification | — | — |
 | Fee language | Needs verification | — | — |
-| Attorney portrait | Approved | Owner-supplied formal portrait embedded at `src/lib/brand/principalPortrait.ts`; approved for the public homepage hero without an unverified personal name, title, biography, or credential claim | Repository-owner instruction, 2026-07-23 |
+| Attorney portrait | Needs approval/licensing | — | — |
 | Office photography | Needs approval/licensing | — | — |
 | Logo | Needs approval/rights | — | — |
 | Testimonials | Disabled pending policy/approval | — | — |
