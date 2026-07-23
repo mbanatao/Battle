@@ -21,6 +21,7 @@ export const needsReviewReasons = [
 
 export const needsReviewSources = [
   'new_client',
+  'messenger',
   'call',
   'schedule',
   'scan',
@@ -57,6 +58,7 @@ export const NEEDS_REVIEW_REASON_LABELS: Record<NeedsReviewReason, string> = {
 
 export const NEEDS_REVIEW_SOURCE_LABELS: Record<NeedsReviewSource, string> = {
   new_client: 'New client intake',
+  messenger: 'Messenger inquiry',
   call: 'Phone call',
   schedule: 'Scheduling',
   scan: 'Scan and file',
