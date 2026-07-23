@@ -1,7 +1,12 @@
 import Link from 'next/link';
 import { requireFirmContext } from '@/lib/auth/current-firm';
 import { createClient } from '@/lib/supabase/server';
+import type { MembershipRole } from '@/types/domain';
 import { MessengerConversionForm } from './MessengerConversionForm';
+import {
+  MessengerReplyPanel,
+  type MessengerReplyRecord,
+} from './MessengerReplyPanel';
 
 interface MessengerConversation {
   id: string;
@@ -40,6 +45,13 @@ const CONSENT_LABELS: Record<MessengerConversation['consent_status'], string> = 
   declined: 'Declined by sender',
 };
 
+const REPLY_APPROVER_ROLES: readonly MembershipRole[] = [
+  'firm_admin',
+  'managing_partner',
+  'partner',
+  'associate',
+];
+
 function formatDate(value: string) {
   return new Intl.DateTimeFormat('en-PH', {
     dateStyle: 'medium',
@@ -51,6 +63,7 @@ function formatDate(value: string) {
 export default async function MessengerQueuePage() {
   const context = await requireFirmContext();
   const supabase = await createClient();
+  const canApproveReplies = REPLY_APPROVER_ROLES.includes(context.membership.role);
 
   const { data: conversationRows, error: conversationError } = await supabase
     .from('meta_messenger_conversations')
@@ -75,7 +88,7 @@ export default async function MessengerQueuePage() {
     .map((conversation) => conversation.formal_inquiry_id)
     .filter((value): value is string => Boolean(value));
 
-  const [{ data: messageRows }, { data: inquiryRows }] = await Promise.all([
+  const [{ data: messageRows }, { data: inquiryRows }, { data: replyRows }] = await Promise.all([
     conversationIds.length > 0
       ? supabase
           .from('meta_messenger_messages')
@@ -92,6 +105,17 @@ export default async function MessengerQueuePage() {
           .eq('firm_id', context.firm.id)
           .in('id', inquiryIds)
       : Promise.resolve({ data: [] as { id: string; public_reference: string }[] }),
+    conversationIds.length > 0
+      ? supabase
+          .from('meta_messenger_reply_drafts')
+          .select(
+            'id, conversation_id, body, status, review_note, created_by, approved_by, failure_code, created_at, updated_at, sent_at, row_version',
+          )
+          .eq('firm_id', context.firm.id)
+          .in('conversation_id', conversationIds)
+          .order('updated_at', { ascending: false })
+          .limit(500)
+      : Promise.resolve({ data: [] as MessengerReplyRecord[] }),
   ]);
 
   const messagesByConversation = new Map<string, MessengerMessage[]>();
@@ -99,6 +123,13 @@ export default async function MessengerQueuePage() {
     const messages = messagesByConversation.get(message.conversation_id) ?? [];
     messages.push(message);
     messagesByConversation.set(message.conversation_id, messages);
+  }
+
+  const repliesByConversation = new Map<string, MessengerReplyRecord[]>();
+  for (const reply of (replyRows ?? []) as MessengerReplyRecord[]) {
+    const replies = repliesByConversation.get(reply.conversation_id) ?? [];
+    replies.push(reply);
+    repliesByConversation.set(reply.conversation_id, replies);
   }
 
   const inquiryReferenceById = new Map<string, string>();
@@ -117,7 +148,7 @@ export default async function MessengerQueuePage() {
           <p className="text-sm uppercase tracking-wide text-muted-foreground">Secretary Quick Desk</p>
           <h1 className="text-2xl font-bold">Messenger inquiries</h1>
           <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
-            Facebook messages appear here automatically after Meta verifies the webhook. Review what the sender actually provided before creating a formal inquiry.
+            Facebook messages appear here automatically after Meta verifies the webhook. Review what the sender actually provided before creating a formal inquiry or preparing an office reply.
           </p>
         </div>
         <div className="rounded-md border border-border bg-card px-4 py-3 text-sm">
@@ -126,9 +157,9 @@ export default async function MessengerQueuePage() {
       </header>
 
       <div className="rounded-md border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
-        <p className="font-semibold">Privacy reminder</p>
+        <p className="font-semibold">Privacy and authority reminder</p>
         <p className="mt-1">
-          Do not ask people to send confidential documents through Messenger. Attachments are not filed or downloadable through this first integration slice and must later enter the normal quarantine and malware-scanning workflow.
+          Do not ask people to send confidential documents through Messenger. Attachments are not filed or downloadable through this integration. Office replies must not promise representation or give legal advice; every draft requires recorded lawyer approval before sending.
         </p>
       </div>
 
@@ -143,6 +174,7 @@ export default async function MessengerQueuePage() {
         <ul className="space-y-6">
           {conversations.map((conversation) => {
             const messages = messagesByConversation.get(conversation.id) ?? [];
+            const replies = repliesByConversation.get(conversation.id) ?? [];
             const existingReference = conversation.formal_inquiry_id
               ? inquiryReferenceById.get(conversation.formal_inquiry_id) ?? null
               : null;
@@ -190,6 +222,13 @@ export default async function MessengerQueuePage() {
                     </ol>
                   )}
                 </section>
+
+                <MessengerReplyPanel
+                  conversationId={conversation.id}
+                  replies={replies}
+                  currentUserId={context.userId}
+                  canApprove={canApproveReplies}
+                />
 
                 <div className="flex flex-wrap gap-3">
                   <Link
