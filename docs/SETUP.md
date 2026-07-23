@@ -24,6 +24,8 @@ Copy `.env.example` to `.env.local` and set:
 
 `PUBLIC_FORM_RATE_LIMIT_SECRET` must contain at least 32 random characters and must be different in development, preview and production. Generate a value with an approved secret-management tool, store it only in the local/Vercel secret store and rotate it if exposed. Rotation starts fresh rate-limit buckets because stored keys are HMACs, not raw client addresses.
 
+The inquiry route has a fail-safe for a missing or accidentally weak dedicated rate-limit secret: it derives a domain-separated HMAC key from the existing server-only Supabase service-role credential. This prevents public inquiry intake from failing open or becoming unavailable while the dedicated secret is corrected. The fallback is not a substitute for configuring and rotating `PUBLIC_FORM_RATE_LIMIT_SECRET`.
+
 ## Vercel
 
 Import the GitHub repository into Vercel and configure the same environment values for Development, Preview, and Production as appropriate. Mark `SUPABASE_SECRET_KEY` and `PUBLIC_FORM_RATE_LIMIT_SECRET` as sensitive server-only values. Environment changes require a new deployment.
