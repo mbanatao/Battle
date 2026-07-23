@@ -22,7 +22,9 @@ Copy `.env.example` to `.env.local` and set:
 
 `SUPABASE_SECRET_KEY` is server-only and is used by the inquiry route to call the narrowly granted submission function. `SUPABASE_SERVICE_ROLE_KEY` remains a supported legacy fallback. Never add either value to a `NEXT_PUBLIC_*` variable.
 
-`PUBLIC_FORM_RATE_LIMIT_SECRET` must contain at least 32 random characters and must be different in development, preview and production. Generate a value with an approved secret-management tool, store it only in the local/Vercel secret store and rotate it if exposed. Rotation starts fresh rate-limit buckets because stored keys are HMACs, not raw client addresses.
+`PUBLIC_FORM_RATE_LIMIT_SECRET` should contain at least 32 random characters and should be different in development, preview and production. Generate a value with an approved secret-management tool, store it only in the local/Vercel secret store and rotate it if exposed. Rotation starts fresh rate-limit buckets because stored keys are HMACs, not raw client addresses.
+
+For availability during configuration drift, the server derives a domain-separated HMAC secret from `SUPABASE_SECRET_KEY` or the legacy `SUPABASE_SERVICE_ROLE_KEY` only when the dedicated rate-limit secret is absent or too short. The derived value never leaves the server. This fallback prevents the public inquiry route from failing open or becoming unavailable, but a dedicated `PUBLIC_FORM_RATE_LIMIT_SECRET` remains the preferred production configuration and should be restored through Vercel secret management.
 
 ## Vercel
 
