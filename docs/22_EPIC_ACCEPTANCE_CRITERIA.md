@@ -2,14 +2,26 @@
 
 Each epic must satisfy the global Definition of Done plus the specific conditions below.
 
+## Cross-cutting personalized-pilot gates
+
+Every affected epic must also prove:
+
+- firm-facing pilot mode shows only working end-to-end actions;
+- no disabled `Next slice` card, fake integration, empty module or developer-state label appears in the ordinary office pilot;
+- Atty. Batalla, Dan and secretary role presentation never changes authorization;
+- critical output is printable where required;
+- observed usability evidence records completion time, errors, assistance and confusion;
+- public team photography/name/title content has the required approval and permission.
+
 ## Foundation
 
 ### EPIC-001 Test infrastructure
 
 - Vitest/RTL, Playwright and local Supabase test workflow are installed and documented.
-- CI runs unit and RLS tests on every PR.
+- CI runs unit, RLS and browser tests on every PR.
 - At least one component, validation, server-action integration and RLS isolation test pass.
 - Deliberately weakening a tested policy fails CI.
+- Before real-client readiness, dependency update automation, static analysis, secret scanning/push protection, coverage thresholds, migration linting and post-deployment smoke tests are active.
 
 ### EPIC-002 Auth, MFA and memberships
 
@@ -18,6 +30,9 @@ Each epic must satisfy the global Definition of Done plus the specific condition
 - Disabled user and revoked sessions lose access.
 - Every change creates an audit event.
 - Cross-firm and self-escalation tests fail safely.
+- Every permanent real office user has an individual credential before real client information is introduced.
+- Required roles complete user-owned MFA enrollment; the application enforces approved AAL2 gates rather than merely showing enrollment controls.
+- Lost-device, recovery, suspension/restoration and emergency global sign-out procedures are tested.
 
 ### EPIC-003 Audit and request correlation
 
@@ -25,20 +40,45 @@ Each epic must satisfy the global Definition of Done plus the specific condition
 - Audit viewer filters by actor, event, object, matter, date and outcome.
 - Audit records cannot be updated/deleted through normal roles.
 - Sensitive payloads are redacted.
+- Older matter mutations are reconciled to the same attributed, request-correlated and correction-safe standard as newer controlled workflows.
 
 ### EPIC-004 Paper-first office adoption foundation
 
-- Atty. Batalla, Dan and secretary role homes expose only their primary ordinary-language actions.
-- Dan's Desk displays his approved internal name/title, assigned cases, reviews, recommendations, authorized relationships/referrals, hearings, knowledge and print actions using a mature large-text treatment that recognizes a highly trusted and influential associate.
+- Atty. Batalla, Dan and secretary role homes expose only their primary ordinary-language actions in pilot mode.
+- Atty. Batalla's first screen lists actual prioritized decision items with client/intake identity, required decision, preparer/Dan attribution, urgency, physical-folder state, next owner and Print action; counts alone do not pass.
+- Atty. Batalla has a direct Print Center for decision, intake/conflict, consultation, matter, hearing, chronology, task/deadline, document/evidence, folder and monthly packets.
+- A controlled paper-decision workflow preserves Atty. Batalla as decision-maker and the permitted encoder as recorder, including source packet and audit evidence.
+- Dan's Desk displays his approved internal name/title, assigned cases, reviews, My Recommendations, authorized Relationships & Referrals, Hearings, Knowledge and Print My Packet using a mature large-text treatment.
 - Dan is never presented as secretary, clerk or administrative support; the older non-technology-oriented secretary receives a separate guided Quick Desk.
 - Relationship/referral views preserve introducer/referrer provenance and follow-up while hiding unauthorized contacts, intakes and matters.
-- Recommendations authored by Dan remain visibly attributed in screen and print output, with status showing whether Atty. Batalla reviewed, returned, accepted or superseded them.
-- Personalization, title display, professional influence, referral ownership and network membership do not grant extra contact/matter access, conflict authority, approval rights or administration; negative authorization tests prove the separation.
-- Shared packet generation records page numbers, record identity, version date, confidentiality, preparer, reviewer and print timestamp.
-- Physical-folder check-out, return and relocation preserve append-only movement history and enforce authorization.
+- Recommendations authored by Dan remain visibly attributed in screen and print output, with revision/status showing whether Atty. Batalla reviewed, returned, accepted or superseded them.
+- Knowledge entries preserve author, source, approval, visibility, review date and change history.
+- Personalization, portraits, title display, professional influence, referral ownership and network membership do not grant extra access or approval rights; negative authorization tests prove the separation.
+- Secretary important records use **Write it down** → **Please check** → **Save and add to the office queue**.
+- Secretary safe drafts survive ordinary interruption and retry without duplicate records.
+- Secretary contact creation shows possible duplicates and supports Use Existing, Deliberate Separate Creation or Needs Review; no silent merge.
+- Staff/callback assignment uses active staff records with familiar names/roles and optional approved portraits rather than uncontrolled free text for internal owners.
+- Secretary has a visible **I'm not sure — send this for checking** action producing an attributed Needs Review item.
+- Critical secretary flows use ordinary-language error summaries and do not use raw browser alerts/database messages or silent destructive resets.
+- Shared packet generation records table of contents, continuous page numbers, record identity, version date, confidentiality, preparer, reviewer and print timestamp.
+- Physical-folder checkout, return, relocation, missing/found and exception handling preserve append-only movement history and authorization.
 - Scan sessions preview pages, confirm matter/classification, enter quarantine and remain retry-safe.
-- Printed one-page guides and observed synthetic-data usability sessions exist for the critical role journeys.
-- The Phase 1A pilot reconciles intake/consultation packets, digital records and paper references without technical IDs.
+- Daily reconciliation covers folder custody/exceptions, quarantine, unscanned paper, callbacks, consultations, pending decisions, Dan reviews and overdue work.
+- Printed one-page guides and observed synthetic-data usability sessions exist for all critical role journeys.
+
+## Public experience and content
+
+### Public website personalized launch slice
+
+- Home leads with verified office identity, authentic approved imagery, exact approved services and Call/Consultation actions rather than software architecture.
+- Contact publishes only the canonical approved office name, address, telephone numbers and email.
+- Services publishes exactly the four approved headings until broader content is approved.
+- Meet the Team uses real approved portraits with approved name, title, factual biography, alt text, focal point and publication permission.
+- Unverified credentials, specialties, awards, testimonials, case results and years-of-experience claims do not render in body, metadata, structured data or asset names.
+- Generic scale/icon treatment is not represented as the final approved logo.
+- Client Portal and Office Login are visually secondary to prospective-client actions.
+- Call, email and directions links pass real-phone acceptance.
+- Mobile/desktop screenshots and accessibility checks pass.
 
 ## Intake and legal core
 
@@ -47,6 +87,7 @@ Each epic must satisfy the global Definition of Done plus the specific condition
 - Person and organization CRUD, aliases, contact methods, addresses and relationships work.
 - Professional/referrer/introducer relationships and referral attributions record provenance, confidentiality, relationship owner and follow-up without granting access.
 - Duplicate candidates display before create.
+- Secretary can select an existing person, deliberately create a separate record after review or send the item to Needs Review.
 - Approved merge preserves references/history.
 - Firm isolation tests pass.
 
@@ -54,10 +95,10 @@ Each epic must satisfy the global Definition of Done plus the specific condition
 
 - Inquiry converts without losing original submission.
 - Intake records client/adverse parties, urgency, jurisdiction, owner and missing information.
-- Secretary-assisted intake records the referral channel and any authorized referring/introducing contact without requiring Dan to perform clerical intake.
+- Secretary-assisted intake records referral channel and any authorized referring/introducing contact without requiring Dan to perform clerical intake.
 - Status transitions are enforced and audited.
 - Conversion is idempotent.
-- Secretary can complete the guided intake and print a privacy-safe intake checklist/packet without navigating unrelated modules.
+- Secretary can complete the guided intake, review before save, recover a draft and print a privacy-safe checklist/packet without navigating unrelated modules.
 
 ### EPIC-012 Conflict checking
 
@@ -65,8 +106,9 @@ Each epic must satisfy the global Definition of Done plus the specific condition
 - Candidate reasons are visible.
 - Only authorized lawyer records append-only decision.
 - Matter opening is blocked without approved disposition.
-- Conflict packet is printable, includes visible candidate reasons and is complete enough for lawyer review off-screen.
-- An assigned Dan recommendation is a separately attributed draft/recommendation and cannot satisfy the final lawyer-decision gate by itself.
+- Conflict packet is printable and complete enough for lawyer review off-screen.
+- An assigned Dan recommendation is separately attributed and cannot satisfy the final lawyer-decision gate.
+- Atty. Batalla's home receives the actual decision card and Print action.
 
 ### EPIC-013 Engagement and matter opening
 
@@ -78,23 +120,27 @@ Each epic must satisfy the global Definition of Done plus the specific condition
 
 ### EPIC-014 Matter workspace
 
-- Overview, parties, team, chronology, notes and status history are operational.
+- The route opens with a printable Matter Cover Sheet showing matter number/title, client, responsible lawyer, stage, next action/owner, deadline, confidentiality and physical-folder location/current holder.
+- Cover Sheet, parties, team, chronology, deadlines, tasks, documents, evidence, notes, communications, Paper Folder, History and Print Packet are operational as permitted.
 - Restricted titles/content do not leak.
 - Status/responsible lawyer/confidentiality changes require reason and audit.
-- Complete matter summary/chronology packet and authorized folder location are available from the workspace.
+- Chronology/note corrections preserve attribution/history rather than destructive replacement.
+- Complete matter packet and authorized folder location are available from the workspace.
 
 ### EPIC-015 Tasks and concurrency
 
-- CRUD, assignment, reviewer, priority, dependency and completion evidence work.
-- Stale update is rejected and surfaced.
+- CRUD, assignment, reviewer, priority, dependency, blocked reason and completion evidence work.
+- Stale update is rejected and surfaced without losing the user's entered work.
+- Reopening requires reason/history.
 - Overdue filters and matter isolation tests pass.
+- Printable task/deadline lists exist.
 
 ## Deadlines and documents
 
 ### EPIC-020 Deadlines/reminders
 
 - Deadline requires source, owner and confirmation state.
-- Revision preserves prior value/reason.
+- Revision preserves prior value/reason and calculation/source explanation.
 - Reminder instances are idempotent and escalated.
 - External calendar is not authoritative.
 - Daily agenda, deadline sheet and hearing-preparation packet print with owner, source and confirmation state.
@@ -104,13 +150,16 @@ Each epic must satisfy the global Definition of Done plus the specific condition
 - Provider abstraction, encrypted token reference, sync mapping and conflict queue exist.
 - Disconnect preserves internal events.
 - Webhook/sync retry is idempotent.
+- Manual/printed appointment and deadline workflows remain usable when the provider is unavailable.
 
 ### EPIC-022 Private document vault
 
 - Authorized upload, quarantine, scan state, immutable version, hash and signed download work.
 - Cross-firm/matter paths and guessed IDs fail.
 - New version does not overwrite old bytes.
-- Secretary scan flow confirms client/matter/document type, handles retries without duplication and links the digital version to the physical-folder identity.
+- Secretary scan confirms matter/document/classification, handles retries without duplication and links the digital version to physical-folder identity.
+- Production download remains blocked until the exact object checksum and private verified-clean scan result are present.
+- Persistent private scanner host passes harmless file, EICAR, checksum-mismatch, outage, lease and retry acceptance before the feature is called operational.
 
 ### EPIC-023 Review/templates/generation
 
@@ -118,6 +167,7 @@ Each epic must satisfy the global Definition of Done plus the specific condition
 - Template versions are immutable and approved.
 - Generated document records template/input snapshot and starts as draft.
 - Packet generator produces table of contents, continuous page numbers and auditable print metadata without manual PDF editing.
+- Thick complete packet fixture proves required sections are not silently omitted for length.
 
 ### EPIC-024 Evidence chain
 
@@ -141,9 +191,9 @@ Each epic must satisfy the global Definition of Done plus the specific condition
 
 ### EPIC-031 Portal sharing
 
-- Explicit version/object shares, expiry, revoke and acknowledgment work.
+- Explicit scanner-cleared version/object shares, expiry, revoke and acknowledgment work.
 - Internal notes/strategy never appear in portal payload.
-- Sharing new internal version is not automatic.
+- Sharing a new internal version is not automatic.
 
 ### EPIC-032 Messaging/requests
 
@@ -151,6 +201,7 @@ Each epic must satisfy the global Definition of Done plus the specific condition
 - Sent messages are immutable.
 - Client uploads are quarantined.
 - Requests have due/completion/review state.
+- Urgent/direct-office-contact rule is visible.
 
 ### EPIC-033 Portal appointments
 
@@ -213,8 +264,9 @@ Each epic must satisfy the global Definition of Done plus the specific condition
 
 ### EPIC-052 Operational security
 
-- Incident workflow, session/external-grant visibility, integration health and backup status exist.
+- Incident workflow, session/external-grant visibility, integration health, scanner health and backup status exist.
 - Offboarding runbook is testable.
+- Alerts cover public-form failure, scanner outage/backlog, suspicious authentication/authorization, deployment and backup failure without confidential payloads.
 
 ### EPIC-053 AI infrastructure
 
@@ -233,8 +285,10 @@ Each epic must satisfy the global Definition of Done plus the specific condition
 
 - Verified-content register is approved for every published claim.
 - Privacy/disclaimer/consent text has authorized review.
-- Accessibility, SEO metadata and public form protection pass.
-- Call, Message, Directions and Appointment actions are verified on a phone using the approved canonical office/contact bundle.
+- Authentic team portraits and logo assets have approved identity/title/permission/provenance.
+- Accessibility, responsive layouts, SEO metadata and public-form protection pass.
+- Call, Email, Directions, Inquiry and Consultation actions are verified on a phone using the canonical office/contact bundle.
+- Public pages do not contain development-state/software-project narrative.
 
 ### EPIC-061 Data import
 
@@ -243,11 +297,13 @@ Each epic must satisfy the global Definition of Done plus the specific condition
 
 ### EPIC-062 Security/recovery validation
 
-- Restore drill, penetration test and incident exercise findings are resolved or accepted by authorized owner.
+- Restore drill, penetration test, scanner recovery and incident exercise findings are resolved or accepted by authorized owner.
+- Dedicated production rate-limit secret, monitoring and backup health are verified.
 
 ### EPIC-063 Cutover
 
-- Production environment, admin MFA, monitoring, backups, training, support ownership and rollback are confirmed.
+- Production environment, admin MFA, monitoring, backups, scanner host, training, support ownership and rollback are confirmed.
 - No unresolved critical/high security issue.
 - Atty. Batalla, Dan and secretary role representatives complete the observed synthetic-data pilot, receive one-page guides and sign the paper/digital reconciliation checklist.
+- Atty. Batalla identifies/prints a decision without help; Dan completes review/recommendation/print; secretary completes call/intake/folder/scan routines with review, draft recovery and safe uncertainty path.
 - Printer, scanner, folder-label/QR and paper fallback procedures are verified before internal cutover.
