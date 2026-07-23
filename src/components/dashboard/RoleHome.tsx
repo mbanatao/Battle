@@ -24,6 +24,10 @@ import type {
   WorkspaceActionIcon,
   WorkspacePresentation,
 } from '@/lib/dashboard/workspace';
+import {
+  filterWorkspaceActions,
+  type PresentationMode,
+} from '@/lib/pilot/capability-registry';
 
 export interface HomeMetric {
   key: string;
@@ -57,11 +61,16 @@ export function RoleHome({
   presentation,
   metrics,
   hasDataError,
+  mode = 'pilot',
 }: {
   presentation: WorkspacePresentation;
   metrics: HomeMetric[];
   hasDataError: boolean;
+  mode?: PresentationMode;
 }) {
+  // Firm-facing pilot mode never renders planned/dead ("Next slice") cards.
+  // Roadmap mode keeps them so administrators can track delivery.
+  const visibleActions = filterWorkspaceActions(presentation.actions, mode);
   return (
     <div
       className="mx-auto max-w-7xl"
@@ -136,7 +145,7 @@ export function RoleHome({
           </h2>
         </div>
         <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {presentation.actions.map((action) => (
+          {visibleActions.map((action) => (
             <ActionCard
               key={action.key}
               action={action}

@@ -1,6 +1,7 @@
 import { RoleHome, type HomeMetric } from '@/components/dashboard/RoleHome';
 import { requireFirmContext } from '@/lib/auth/current-firm';
 import { getWorkspacePresentation, type WorkspaceKind } from '@/lib/dashboard/workspace';
+import { resolvePresentationMode } from '@/lib/pilot/capability-registry';
 import { createClient } from '@/lib/supabase/server';
 
 interface HomeSnapshot {
@@ -200,6 +201,7 @@ export default async function DashboardPage() {
     ],
   };
   const snapshot = await getHomeSnapshot(presentation.kind, context.firm.id, context.userId);
+  const mode = resolvePresentationMode({ role: context.membership.role });
 
-  return <RoleHome presentation={presentation} {...snapshot} />;
+  return <RoleHome presentation={presentation} mode={mode} {...snapshot} />;
 }

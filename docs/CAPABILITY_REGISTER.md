@@ -1,0 +1,89 @@
+# Capability Register
+
+Single truthful register of what exists and at what level of verification.
+Reconcile this file whenever shipped capability changes. Stale entries are
+defects.
+
+## Status vocabulary (use only these)
+
+- **Production verified** — running in production and verified there with
+  synthetic identities and RLS active.
+- **Locally implemented and tested** — implemented with passing local checks
+  (lint, typecheck, unit, build; RLS/pgTAP/e2e where run), not yet verified in
+  production.
+- **Implemented but externally blocked** — code complete but gated on an
+  external action (host provisioning, secret, sign-off) before it is usable.
+- **Partially implemented** — some slices exist; named gaps remain.
+- **Designed but not implemented** — specified in docs; no working code.
+- **Not started.**
+- **Superseded** — replaced by a newer approved approach.
+
+> Local implementation is never reported as production verification.
+
+_Last reconciled: 2026-07-23 (feat/personalized-paper-first-implementation)._
+
+## Release A — Clean and honest sales presentation
+
+| Capability | Status | Notes |
+|---|---|---|
+| Verified firm identity as single source of truth (`src/lib/firm/identity.ts`) | Locally implemented and tested | Name, address, landline, mobile, email, four service headings, tel/mailto/directions, structured data. Unit-tested against docs/30. |
+| Typed capability registry — pilot vs roadmap mode (`src/lib/pilot/capability-registry.ts`) | Locally implemented and tested | Pilot removes dead/`next_slice` nav for normal users; roadmap mode gated to admin roles + `BATALLA_ROADMAP_MODE=1`. Wired into `DashboardShell` and `RoleHome`. |
+| Public website as a real law office (home, services, about, meet-the-team, contact) | Locally implemented and tested | Leads with Call the Office + Request Consultation; publishes verified contact; removes software-project language. Not yet production verified. |
+| Team content + portrait approval pipeline (`src/lib/team/team-content.ts`) | Locally implemented and tested | Approval states enforced; **no `approved_public` profile exists** — Meet the Team shows an honest "being prepared" state. |
+| Interim typographic wordmark (`BrandMark`) | Locally implemented and tested | Generic scale icon removed. Final approved logo asset set is **Not started** (external: firm must supply approved assets). |
+| Production public-form rate-limit secret | Implemented but externally blocked | Server-only fallback deployed; dedicated `PUBLIC_FORM_RATE_LIMIT_SECRET` must be set in Vercel Production. Operator action. |
+| Coherent synthetic demo dataset (prospective client → inquiry → adverse party → Dan recommendation → pending decision → consultation → folder → quarantined doc → portal grant → callback → checkout/return) | Designed but not implemented | Next Release A slice. |
+| SEO metadata + approved-facts structured data | Locally implemented and tested | JSON-LD `LegalService` with approved facts only; per-page metadata. |
+
+## Release B — Deep role personalization
+
+| Capability | Status | Notes |
+|---|---|---|
+| Atty. Batalla actual decision queue | Designed but not implemented | Home currently shows attention counts + live-action cards only. |
+| Atty. Batalla Print Center + shared packet generation | Designed but not implemented | |
+| Paper-decision reconciliation (decision-maker vs recorder) | Designed but not implemented | |
+| Secretary review-before-save / safe drafts / duplicate protection / Needs Review / staff selectors | Designed but not implemented | Guided single-purpose routines exist; the safeguards do not. |
+| Secretary Print Station | Designed but not implemented | |
+| Dan My Recommendations / Relationships & Referrals / Knowledge / Print My Packet | Designed but not implemented | Recommendation lifecycle exists at the DB; Dan's Desk surfaces do not. |
+
+## Release C — Real paper-first office pilot
+
+| Capability | Status | Notes |
+|---|---|---|
+| Printable Matter Cover Sheet + matter workspace redesign | Designed but not implemented | Matter list/chronology/notes exist. |
+| Complete packet generation + daily reconciliation | Designed but not implemented | |
+| Physical-folder exception workflows | Partially implemented | Registered/relocated/checked-out/returned/missing/found/archived transitions exist; extended exception set pending. |
+| Older-mutation convergence (concurrency, correlation, ordinary-language errors) | Partially implemented | Newer modules use controlled RPC patterns; some older mutations use direct insert/alerts. |
+| Private ClamAV scanner | Implemented but externally blocked | Worker code + attested image exist; **no persistent private host provisioned**; uploads remain quarantined. |
+| Individual credentials + MFA enforcement | Partially implemented | Enrollment, AAL2 gates, suspension/restoration, session sign-out exist; org-wide enforcement + recovery drill pending. |
+| Observed human usability sessions | Not started | External: requires real staff sessions. |
+
+## Release D — Real-client readiness
+
+| Capability | Status | Notes |
+|---|---|---|
+| Backup/restore drill, monitoring, incident/offboarding/continuity procedures | Not started | Runbook foundations exist in `docs/17_OPERATIONS_RUNBOOK.md`. |
+| Production negative-authorization / route tests | Partially implemented | pgTAP RLS + role journeys exist; dedicated negative-route suite pending. |
+| Security review + penetration test | Not started | External. |
+| Approved launch content + authorized sign-off | Not started | External. |
+
+## Foundation (already deployed)
+
+| Capability | Status |
+|---|---|
+| Next.js public + protected shells, Supabase SSR auth, PostgreSQL, RLS, private Storage | Production verified |
+| Firm tenancy, membership roles, presentation-only workspace profiles | Production verified |
+| Office invitations, MFA enrollment, password rotation, suspension/restoration, session sign-out | Production verified (enrollment/enforcement for all real users pending) |
+| Public inquiry → intake → conflict review → recommendation → lawyer decision → consultation clearance | Production verified (synthetic identities) |
+| Physical-folder custody + authenticated QR covers + print slip | Production verified (synthetic identities) |
+| Secretary Scan and File capture (quarantine) | Locally implemented and tested; download blocked pending scanner host |
+| Secretary call/callback log | Production verified (synthetic identities) |
+| Client portal one-matter grants, isolation, messaging | Production verified (synthetic identities) |
+| CI: lint, unit, strict types, build, pgTAP/RLS, scanner build, Playwright | Production verified |
+
+## Branding assets — external dependency
+
+Approved final logo assets (horizontal logo, compact mark, monochrome,
+black/gold, ivory, print-safe, favicon, email header, folder cover) are **Not
+started / external**: the firm must supply approved artwork. Until then the
+interim typographic wordmark is used and labeled as interim in code.
