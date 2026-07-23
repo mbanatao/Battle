@@ -224,6 +224,9 @@ select results_eq(
   'the provisional conversation links to the formal inquiry'
 );
 
+-- audit_events is intentionally admin-only through RLS; inspect it with the
+-- test-only elevated role rather than weakening production audit visibility.
+select pg_temp.act_as('postgres');
 select results_eq(
   $$ select count(*)::integer from public.audit_events
      where event_type = 'meta_messenger.converted_to_inquiry' $$,
