@@ -57,7 +57,10 @@ export default function HomePage() {
           <div className="relative mx-auto w-full max-w-xl lg:max-w-none">
             <figure className="relative overflow-hidden border border-border bg-primary shadow-[0_35px_90px_-45px_rgba(0,0,0,0.65)]">
               <Image
-                {...principalPortrait}
+                src={principalPortrait.src}
+                width={principalPortrait.width}
+                height={principalPortrait.height}
+                alt={principalPortrait.alt}
                 unoptimized
                 preload
                 sizes="(min-width: 1024px) 36vw, (min-width: 640px) 70vw, 100vw"
