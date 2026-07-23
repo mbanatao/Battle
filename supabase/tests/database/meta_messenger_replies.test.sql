@@ -1,6 +1,6 @@
 begin;
 
-select plan(26);
+select plan(27);
 
 select has_table('public', 'meta_messenger_reply_drafts', 'Messenger reply draft register exists');
 select has_function(
