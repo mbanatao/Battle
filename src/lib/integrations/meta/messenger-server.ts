@@ -10,6 +10,7 @@ export interface MetaMessengerConfig {
   identitySecret: string;
   firmSlug: string;
   autoAckEnabled: boolean;
+  staffReplyEnabled: boolean;
   pageAccessToken: string | null;
   graphApiVersion: string | null;
 }
@@ -34,7 +35,9 @@ export function getMetaMessengerConfig(
   }
 
   const autoAckEnabled = env.META_AUTO_ACK_ENABLED === '1';
-  const graphApiVersion = autoAckEnabled
+  const staffReplyEnabled = env.META_STAFF_REPLY_ENABLED === '1';
+  const outboundEnabled = autoAckEnabled || staffReplyEnabled;
+  const graphApiVersion = outboundEnabled
     ? required(env, 'META_GRAPH_API_VERSION', 4)
     : env.META_GRAPH_API_VERSION?.trim() || null;
 
@@ -50,7 +53,8 @@ export function getMetaMessengerConfig(
     identitySecret: required(env, 'META_MESSENGER_IDENTITY_SECRET', 32),
     firmSlug: required(env, 'META_MESSENGER_FIRM_SLUG', 2),
     autoAckEnabled,
-    pageAccessToken: autoAckEnabled
+    staffReplyEnabled,
+    pageAccessToken: outboundEnabled
       ? required(env, 'META_PAGE_ACCESS_TOKEN', 16)
       : null,
     graphApiVersion,
@@ -69,13 +73,17 @@ export const META_MESSENGER_AUTO_ACKNOWLEDGEMENT = [
   `For urgent or time-sensitive concerns, call ${FIRM_IDENTITY.landline.display} or ${FIRM_IDENTITY.mobile.display}.`,
 ].join('\n');
 
-export async function sendMetaMessengerAcknowledgement(input: {
+export async function sendMetaMessengerText(input: {
   config: MetaMessengerConfig;
   recipientId: string;
+  text: string;
 }): Promise<{ messageId: string }> {
-  const { config, recipientId } = input;
-  if (!config.autoAckEnabled || !config.pageAccessToken || !config.graphApiVersion) {
-    throw new Error('Meta automatic acknowledgement is not configured.');
+  const { config, recipientId, text } = input;
+  if (!config.pageAccessToken || !config.graphApiVersion) {
+    throw new Error('Meta outbound messaging is not configured.');
+  }
+  if (!recipientId.trim() || !text.trim() || text.length > 2000) {
+    throw new Error('The Messenger reply is invalid.');
   }
 
   const response = await fetch(
@@ -89,9 +97,9 @@ export async function sendMetaMessengerAcknowledgement(input: {
       body: JSON.stringify({
         recipient: { id: recipientId },
         messaging_type: 'RESPONSE',
-        message: { text: META_MESSENGER_AUTO_ACKNOWLEDGEMENT },
+        message: { text },
       }),
-      signal: AbortSignal.timeout(2500),
+      signal: AbortSignal.timeout(5000),
     },
   );
 
@@ -110,4 +118,19 @@ export async function sendMetaMessengerAcknowledgement(input: {
   }
 
   return { messageId };
+}
+
+export async function sendMetaMessengerAcknowledgement(input: {
+  config: MetaMessengerConfig;
+  recipientId: string;
+}): Promise<{ messageId: string }> {
+  if (!input.config.autoAckEnabled) {
+    throw new Error('Meta automatic acknowledgement is not configured.');
+  }
+
+  return sendMetaMessengerText({
+    config: input.config,
+    recipientId: input.recipientId,
+    text: META_MESSENGER_AUTO_ACKNOWLEDGEMENT,
+  });
 }
