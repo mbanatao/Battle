@@ -1,6 +1,6 @@
 begin;
 
-select plan(22);
+select plan(26);
 
 select has_table('public', 'meta_messenger_conversations', 'Messenger conversation register exists');
 select has_table('public', 'meta_messenger_messages', 'Messenger message ledger exists');
@@ -250,7 +250,7 @@ select results_eq(
   'an authenticated non-member cannot see the office Messenger queue'
 );
 
-select pg_temp.act_as('service_role');
+select pg_temp.act_as('postgres');
 select throws_ok(
   $$ delete from public.meta_messenger_messages $$,
   '23514',
