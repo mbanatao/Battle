@@ -1,4 +1,5 @@
 import { AccountSecurityPanel, type MfaFactorSummary } from '@/components/auth/AccountSecurityPanel';
+import { SessionSecurityPanel } from '@/components/auth/SessionSecurityPanel';
 import { PageHeader } from '@/components/dashboard/PageHeader';
 import { requireFirmContext } from '@/lib/auth/current-firm';
 import { requiresPrivilegedMfa } from '@/lib/auth/mfa';
@@ -39,7 +40,7 @@ export default async function AccountSecurityPage({
       <PageHeader
         eyebrow="Account Security"
         title="Protect your office login"
-        description="Enroll your own authenticator, verify this browser session, and replace shared pilot credentials before the office introduces real client information."
+        description="Enroll your own authenticator, replace shared credentials and revoke sessions on devices that should no longer have office access."
       />
 
       <AccountSecurityPanel
@@ -51,6 +52,8 @@ export default async function AccountSecurityPage({
         initialNextLevel={assuranceResult.data.nextLevel}
         required={query.required === '1'}
       />
+
+      <SessionSecurityPanel />
     </div>
   );
 }
