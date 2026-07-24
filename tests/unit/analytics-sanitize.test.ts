@@ -47,6 +47,30 @@ describe('sanitizeEvent (before_send)', () => {
     expect(result.properties.utm_source).toBe('messenger');
   });
 
+  it('preserves SDK runtime keys but strips user-supplied token fields', () => {
+    const event = {
+      properties: {
+        token: 'phc_public_project_token',
+        distinct_id: 'anonymous-browser-id',
+        $session_id: 'session-id',
+        $insert_id: 'insert-id',
+        auth_token: 'secret',
+        reset_token: 'secret',
+      },
+      $set: { token: 'user-supplied-secret', keep: 'ok' },
+    };
+
+    const result = sanitizeEvent(event);
+    expect(result.properties.token).toBe('phc_public_project_token');
+    expect(result.properties.distinct_id).toBe('anonymous-browser-id');
+    expect(result.properties.$session_id).toBe('session-id');
+    expect(result.properties.$insert_id).toBe('insert-id');
+    expect(result.properties).not.toHaveProperty('auth_token');
+    expect(result.properties).not.toHaveProperty('reset_token');
+    expect(result.$set).not.toHaveProperty('token');
+    expect(result.$set.keep).toBe('ok');
+  });
+
   it('redacts stray email-looking values under a non-PII key', () => {
     const event = { properties: { free_text: 'reach me at a@b.com please' } };
     const result = sanitizeEvent(event);
