@@ -24,7 +24,7 @@
 import { execFileSync } from 'node:child_process';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-const DEMO_PASSWORD = 'demo-batalla-2026';
+const DEMO_PASSWORD = 'testingthelaws';
 
 // Dedicated demo identifiers (version-4 UUIDs, distinct from the E2E fixture).
 const FIRM_ID = 'd0000000-0000-4000-8000-0000000000f1';
