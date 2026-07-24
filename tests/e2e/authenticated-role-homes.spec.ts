@@ -174,7 +174,9 @@ test.describe('authenticated four-role pilot', () => {
     await page.getByRole('textbox', { name: 'Message', exact: true }).fill('Please return this synthetic test call. No legal advice was requested.');
     await page.getByLabel('Priority').selectOption('urgent');
     await page.getByLabel('Someone must return this call').check();
-    await page.getByLabel('Callback for').fill('Atty. Batalla');
+    // Controlled callback-owner selector with an "other / not listed" safe path.
+    await page.getByLabel('Callback for').selectOption({ label: 'Someone else (not listed)' });
+    await page.getByLabel('Name of the person').fill('Atty. Batalla');
 
     // Review-before-save: confirm the summary before the record is saved.
     await page.getByRole('button', { name: 'Please check this call' }).click();
