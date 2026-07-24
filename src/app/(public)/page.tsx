@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, FileText, Gavel, ScrollText, Stamp } from 'lucide-react';
 import {
@@ -5,6 +6,7 @@ import {
   OfficeContactDetails,
   RequestConsultationButton,
 } from '@/components/public/OfficeContact';
+import { principalPortrait } from '@/lib/brand/principalPortrait';
 import { APPROVED_SERVICES, FIRM_IDENTITY } from '@/lib/firm/identity';
 
 const serviceIcons = [Gavel, FileText, Stamp, ScrollText];
@@ -32,12 +34,37 @@ export default function HomePage() {
             </div>
           </div>
 
-          <aside className="border border-border bg-card p-8 shadow-[0_30px_80px_-50px_rgba(0,0,0,0.45)] md:p-10">
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-secondary">Contact the office</p>
-            <div className="mt-6">
-              <OfficeContactDetails />
-            </div>
-          </aside>
+          <div className="relative mx-auto w-full max-w-xl lg:max-w-none">
+            <figure className="relative overflow-hidden border border-border bg-primary shadow-[0_35px_90px_-45px_rgba(0,0,0,0.65)]">
+              <Image
+                src={principalPortrait.src}
+                width={principalPortrait.width}
+                height={principalPortrait.height}
+                alt={principalPortrait.alt}
+                unoptimized
+                preload
+                sizes="(min-width: 1024px) 36vw, (min-width: 640px) 70vw, 100vw"
+                className="aspect-[4/5] h-auto w-full object-cover object-top"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-primary via-primary/5 to-transparent"
+              />
+              <figcaption className="absolute inset-x-0 bottom-0 px-6 pb-7 pt-24 text-primary-foreground md:px-8">
+                <p className="font-serif text-2xl font-semibold leading-tight">{FIRM_IDENTITY.shortName}</p>
+                <p className="mt-1 text-xs font-semibold uppercase tracking-[0.22em] text-primary-foreground/80">
+                  {FIRM_IDENTITY.tagline}
+                </p>
+              </figcaption>
+            </figure>
+
+            <aside className="-mt-px border border-border bg-card p-6 shadow-[0_24px_60px_-50px_rgba(0,0,0,0.55)] md:p-7">
+              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-secondary">Contact the office</p>
+              <div className="mt-5">
+                <OfficeContactDetails />
+              </div>
+            </aside>
+          </div>
         </div>
       </section>
 
