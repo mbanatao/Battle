@@ -152,8 +152,9 @@ export function AddPartyForm({ intakeId }: { intakeId: string }) {
       <h4 className="mb-3 text-sm font-semibold">Add Party</h4>
       <div className="grid gap-3">
         <div>
-          <label className="text-xs font-medium text-muted-foreground">Contact Name</label>
+          <label htmlFor="add-party-name" className="text-xs font-medium text-muted-foreground">Contact Name</label>
           <input
+            id="add-party-name"
             type="text"
             required
             value={name}
@@ -164,8 +165,9 @@ export function AddPartyForm({ intakeId }: { intakeId: string }) {
         </div>
         <div className="flex gap-3">
           <div className="flex-1">
-            <label className="text-xs font-medium text-muted-foreground">Phone (optional)</label>
+            <label htmlFor="add-party-phone" className="text-xs font-medium text-muted-foreground">Phone (optional)</label>
             <input
+              id="add-party-phone"
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
@@ -174,8 +176,9 @@ export function AddPartyForm({ intakeId }: { intakeId: string }) {
             />
           </div>
           <div className="flex-1">
-            <label className="text-xs font-medium text-muted-foreground">Email (optional)</label>
+            <label htmlFor="add-party-email" className="text-xs font-medium text-muted-foreground">Email (optional)</label>
             <input
+              id="add-party-email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -186,8 +189,9 @@ export function AddPartyForm({ intakeId }: { intakeId: string }) {
         </div>
         <div className="flex gap-3">
           <div className="flex-1">
-            <label className="text-xs font-medium text-muted-foreground">Role</label>
+            <label htmlFor="add-party-role" className="text-xs font-medium text-muted-foreground">Role</label>
             <input
+              id="add-party-role"
               type="text"
               required
               value={role}
