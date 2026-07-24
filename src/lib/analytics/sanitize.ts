@@ -37,13 +37,36 @@ const EMAIL_VALUE_PATTERN = /[^\s@]+@[^\s@]+\.[^\s@]+/;
 
 const REDACTED = '[redacted]';
 
+/**
+ * PostHog runtime properties required to route and de-duplicate browser events.
+ * `before_send` receives these inside `event.properties`; removing `token` in
+ * particular makes ingestion reject every event as missing an API key.
+ *
+ * This allowlist applies only to the SDK-owned event-properties bag. A
+ * user-supplied `token` inside `$set` or `$set_once` is still stripped.
+ */
+const POSTHOG_RUNTIME_PROPERTY_KEYS = new Set([
+  'token',
+  'distinct_id',
+  '$session_id',
+  '$window_id',
+  '$lib',
+  '$lib_version',
+  '$insert_id',
+  '$device_id',
+  '$time',
+]);
+
 type CaptureLike = {
   properties?: Record<string, unknown> | null;
   $set?: Record<string, unknown> | null;
   $set_once?: Record<string, unknown> | null;
 } | null;
 
-function sanitizeBag(bag: Record<string, unknown>): void {
+function sanitizeBag(
+  bag: Record<string, unknown>,
+  preservePostHogRuntimeKeys = false,
+): void {
   for (const key of URL_PROPERTY_KEYS) {
     const value = bag[key];
     if (typeof value === 'string') {
@@ -52,6 +75,10 @@ function sanitizeBag(bag: Record<string, unknown>): void {
   }
 
   for (const key of Object.keys(bag)) {
+    if (preservePostHogRuntimeKeys && POSTHOG_RUNTIME_PROPERTY_KEYS.has(key)) {
+      continue;
+    }
+
     if (PII_KEY_PATTERN.test(key)) {
       delete bag[key];
       continue;
@@ -100,7 +127,7 @@ export function sanitizeEvent<T extends CaptureLike>(event: T): T {
   }
 
   if (event.properties && typeof event.properties === 'object') {
-    sanitizeBag(event.properties);
+    sanitizeBag(event.properties, true);
     sanitizeSnapshotData(event.properties);
   }
   if (event.$set && typeof event.$set === 'object') {
