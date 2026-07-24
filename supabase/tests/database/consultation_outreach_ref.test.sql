@@ -163,7 +163,7 @@ select ok(
 select policies_are(
   'public',
   'consultation_requests',
-  array['consultations_select_member', 'consultations_update_team'],
+  array['consultations_select_member', 'consultations_update_team', 'require_permanent_user'],
   'the existing consultation_requests RLS policies are unchanged'
 );
 
