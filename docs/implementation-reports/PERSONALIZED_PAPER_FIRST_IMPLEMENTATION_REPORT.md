@@ -237,12 +237,42 @@ starting with the Calls desk.
 - Duplicate-contact detection and controlled staff selectors (later verticals).
 - Observed usability; production verification.
 
+## Slice B5 — Controlled staff/callback-owner selectors (Calls) (landed)
+
+### Delivered
+
+- **Reusable office-staff options** — `src/lib/secretary/office-staff.ts`:
+  `getOfficeStaff` lists authorized active firm members with display names
+  resolved from the accepted office invitation; the pure `buildStaffOptions`
+  (dedupe, self-name preference, non-blank fallback, sorted) is unit-tested.
+  Names are presentation only and never affect authorization.
+- **Calls callback owner is now a controlled selector** — the free-text
+  "Callback for" is replaced by a dropdown of office staff, minimizing typing,
+  with a clear "Someone else (not listed)" option that reveals a name field and
+  a visible "send it for checking" escalation into Needs Review.
+- The Calls page fetches the staff list server-side and passes it to the form.
+
+### Verified locally
+
+- ESLint, strict TypeScript, unit tests (`office-staff` + full suite, 129),
+  production build — green.
+
+### Runs in CI (authenticated fixture)
+
+- Updated `authenticated-role-homes.spec.ts` callback journey to drive the
+  selector's "not listed" safe path.
+
+### Not claimed
+
+- Selectors on other secretary owner fields; duplicate-contact detection
+  (next vertical); observed usability; production verification.
+
 ## Releases B (remainder), C, D — not yet implemented
 
 Tracked in `docs/CAPABILITY_REGISTER.md`. Highlights still to build:
 paper-decision reconciliation; review-before-save/safe drafts extended to
-New Client / Schedule / Scan; duplicate detection and controlled staff
-selectors; Dan's Desk surfaces; Matter Cover Sheet; complete packet generation
+New Client / Schedule / Scan; duplicate-contact detection and deliberate
+resolution; Dan's Desk surfaces; Matter Cover Sheet; complete packet generation
 and daily reconciliation; folder-exception set; local scanner test matrix;
 monitoring/runbook/readiness artifacts.
 

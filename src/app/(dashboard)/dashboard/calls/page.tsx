@@ -2,6 +2,7 @@ import { EmptyPanel } from '@/components/dashboard/EmptyPanel';
 import { PageHeader } from '@/components/dashboard/PageHeader';
 import { requireFirmContext } from '@/lib/auth/current-firm';
 import { createClient } from '@/lib/supabase/server';
+import { getOfficeStaff } from '@/lib/secretary/office-staff';
 import {
   formatOfficeCallStatus,
   isOpenOfficeCall,
@@ -112,6 +113,11 @@ export default async function OfficeCallsPage() {
   const openCalls = calls.filter((call) => isOpenOfficeCall(call.status));
   const closedCalls = calls.filter((call) => !isOpenOfficeCall(call.status));
 
+  const staff = await getOfficeStaff(supabase, context.firm.id, {
+    id: context.userId,
+    name: context.profile.display_name ?? context.userEmail,
+  });
+
   return (
     <div className="space-y-8">
       <PageHeader
@@ -135,7 +141,7 @@ export default async function OfficeCallsPage() {
           </p>
         </div>
         <div className="mt-6">
-          <RecordOfficeCallForm />
+          <RecordOfficeCallForm staff={staff} />
         </div>
       </section>
 

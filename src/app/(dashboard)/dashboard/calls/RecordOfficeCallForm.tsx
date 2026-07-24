@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { recordOfficeCall } from '@/app/actions/office-call-actions';
 import type { OfficeCallPriority } from '@/lib/validation/office-call';
 import { formatDraftSavedAt, useSafeDraft } from '@/lib/secretary/safe-draft';
+import { NOT_LISTED_OWNER, type StaffOption } from '@/lib/secretary/office-staff';
 
 function localDateTime(date: Date): string {
   const offset = date.getTimezoneOffset();
@@ -26,7 +27,8 @@ type CallForm = {
   message: string;
   priority: OfficeCallPriority;
   callbackNeeded: boolean;
-  callbackFor: string;
+  callbackOwner: string;
+  callbackForOther: string;
   callbackDueAt: string;
   receivedAt: string;
 };
@@ -40,10 +42,17 @@ function emptyForm(): CallForm {
     message: '',
     priority: 'normal',
     callbackNeeded: false,
-    callbackFor: '',
+    callbackOwner: '',
+    callbackForOther: '',
     callbackDueAt: oneHourFromNow(),
     receivedAt: localDateTime(new Date()),
   };
+}
+
+// The chosen owner is a name label (office_calls.callback_for is text). A staff
+// pick returns that person's name; "not listed" uses the typed name.
+function effectiveCallbackFor(form: CallForm): string {
+  return (form.callbackOwner === NOT_LISTED_OWNER ? form.callbackForOther : form.callbackOwner).trim();
 }
 
 // The date/priority defaults are always present; a draft is only "worth keeping"
@@ -55,7 +64,8 @@ function isEmptyCallForm(form: CallForm): boolean {
     form.email.trim() === '' &&
     form.subject.trim() === '' &&
     form.message.trim() === '' &&
-    form.callbackFor.trim() === '' &&
+    form.callbackOwner === '' &&
+    form.callbackForOther.trim() === '' &&
     !form.callbackNeeded
   );
 }
@@ -66,13 +76,13 @@ function validate(form: CallForm): string | null {
   if (form.subject.trim().length < 2) return 'Please write what the call is about.';
   if (form.message.trim().length < 1) return 'Please write the caller’s message.';
   if (form.callbackNeeded) {
-    if (form.callbackFor.trim().length < 2) return 'Please write who should return the call.';
+    if (effectiveCallbackFor(form).length < 2) return 'Please choose or name who should return the call.';
     if (!form.callbackDueAt) return 'Please choose when the callback is due.';
   }
   return null;
 }
 
-export function RecordOfficeCallForm() {
+export function RecordOfficeCallForm({ staff }: { staff: StaffOption[] }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [form, setForm] = useState<CallForm>(emptyForm);
@@ -125,7 +135,7 @@ export function RecordOfficeCallForm() {
         message: form.message,
         priority: form.priority,
         callbackNeeded: form.callbackNeeded,
-        callbackFor: form.callbackNeeded ? form.callbackFor : undefined,
+        callbackFor: form.callbackNeeded ? effectiveCallbackFor(form) : undefined,
         callbackDueAt: form.callbackNeeded ? new Date(form.callbackDueAt).toISOString() : undefined,
         receivedAt: new Date(form.receivedAt).toISOString(),
       });
@@ -164,7 +174,7 @@ export function RecordOfficeCallForm() {
           <div className="sm:col-span-2"><dt className="text-sm text-muted-foreground">Message</dt><dd className="whitespace-pre-wrap">{form.message}</dd></div>
           {form.callbackNeeded && (
             <>
-              <div><dt className="text-sm text-muted-foreground">Callback for</dt><dd className="font-semibold">{form.callbackFor}</dd></div>
+              <div><dt className="text-sm text-muted-foreground">Callback for</dt><dd className="font-semibold">{effectiveCallbackFor(form)}</dd></div>
               <div><dt className="text-sm text-muted-foreground">Callback due</dt><dd>{new Date(form.callbackDueAt).toLocaleString()}</dd></div>
             </>
           )}
@@ -265,13 +275,37 @@ export function RecordOfficeCallForm() {
             <div className="grid gap-4 md:grid-cols-2">
               <label className="space-y-2 text-sm font-medium">
                 <span>Callback for</span>
-                <input value={form.callbackFor} onChange={(event) => setField('callbackFor', event.target.value)} minLength={2} maxLength={150} placeholder="Atty. Batalla, Dan or another named person" className="min-h-12 w-full rounded-md border border-input bg-background px-4 py-3" required />
+                <select
+                  value={form.callbackOwner}
+                  onChange={(event) => setField('callbackOwner', event.target.value)}
+                  className="min-h-12 w-full rounded-md border border-input bg-background px-4 py-3"
+                  required
+                >
+                  <option value="">Choose who returns this call…</option>
+                  {staff.map((person) => (
+                    <option key={person.id} value={person.name}>{person.name}</option>
+                  ))}
+                  <option value={NOT_LISTED_OWNER}>Someone else (not listed)</option>
+                </select>
               </label>
 
               <label className="space-y-2 text-sm font-medium">
                 <span>Callback due</span>
                 <input type="datetime-local" value={form.callbackDueAt} onChange={(event) => setField('callbackDueAt', event.target.value)} className="min-h-12 w-full rounded-md border border-input bg-background px-4 py-3" required />
               </label>
+
+              {form.callbackOwner === NOT_LISTED_OWNER ? (
+                <div className="space-y-2 md:col-span-2">
+                  <label className="block space-y-2 text-sm font-medium">
+                    <span>Name of the person</span>
+                    <input value={form.callbackForOther} onChange={(event) => setField('callbackForOther', event.target.value)} minLength={2} maxLength={150} placeholder="Write the exact name" className="min-h-12 w-full rounded-md border border-input bg-background px-4 py-3" required />
+                  </label>
+                  <p className="text-xs text-muted-foreground">
+                    Not sure who should handle it?{' '}
+                    <Link href="/dashboard/needs-review/new" className="font-medium text-primary hover:underline">Send it for checking</Link>.
+                  </p>
+                </div>
+              ) : null}
             </div>
           ) : null}
         </fieldset>
