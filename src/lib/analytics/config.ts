@@ -12,9 +12,51 @@
 /** Public project token. `NEXT_PUBLIC_` so it is readable in the browser. */
 export const POSTHOG_TOKEN = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN ?? '';
 
-/** PostHog ingestion host. Defaults to the US cloud region. */
-export const POSTHOG_HOST =
-  process.env.NEXT_PUBLIC_POSTHOG_HOST ?? 'https://us.i.posthog.com';
+/** Canonical PostHog US ingestion host. Dashboard and replay URLs cannot receive events. */
+export const DEFAULT_POSTHOG_HOST = 'https://us.i.posthog.com';
+
+/**
+ * Normalize a configured host before it reaches the browser SDK.
+ *
+ * A common setup error is copying a PostHog dashboard or replay URL into
+ * `NEXT_PUBLIC_POSTHOG_HOST`. Those URLs load remote configuration assets but
+ * cannot ingest events. Convert regional dashboard hosts to their matching
+ * ingestion hosts while preserving valid HTTPS reverse-proxy URLs.
+ */
+export function normalizePostHogHost(value: string | undefined): string {
+  const configured = value?.trim();
+  if (!configured) {
+    return DEFAULT_POSTHOG_HOST;
+  }
+
+  try {
+    const url = new URL(configured);
+    if (url.protocol !== 'https:') {
+      return DEFAULT_POSTHOG_HOST;
+    }
+
+    if (url.hostname === 'us.posthog.com' || url.hostname === 'us.i.posthog.com') {
+      return DEFAULT_POSTHOG_HOST;
+    }
+
+    if (url.hostname === 'eu.posthog.com' || url.hostname === 'eu.i.posthog.com') {
+      return 'https://eu.i.posthog.com';
+    }
+
+    // Preserve a valid self-hosted or reverse-proxy path, but never retain
+    // query strings or fragments from a copied browser URL.
+    url.search = '';
+    url.hash = '';
+    return url.toString().replace(/\/$/, '');
+  } catch {
+    return DEFAULT_POSTHOG_HOST;
+  }
+}
+
+/** PostHog ingestion host, normalized defensively for client-side use. */
+export const POSTHOG_HOST = normalizePostHogHost(
+  process.env.NEXT_PUBLIC_POSTHOG_HOST,
+);
 
 /** Analytics is only active when a project token has been configured. */
 export function isAnalyticsConfigured(): boolean {
