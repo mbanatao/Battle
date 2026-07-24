@@ -175,6 +175,10 @@ test.describe('authenticated four-role pilot', () => {
     await page.getByLabel('Priority').selectOption('urgent');
     await page.getByLabel('Someone must return this call').check();
     await page.getByLabel('Callback for').fill('Atty. Batalla');
+
+    // Review-before-save: confirm the summary before the record is saved.
+    await page.getByRole('button', { name: 'Please check this call' }).click();
+    await expect(page.getByRole('heading', { name: 'Please check before saving' })).toBeVisible();
     await page.getByRole('button', { name: 'Record call' }).click();
 
     await expect(page.getByRole('status')).toContainText('Call recorded and added to the callback queue.');
