@@ -1,6 +1,6 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 
-const PASSWORD = 'testingthelaw';
+const PASSWORD = 'testingthelaws';
 const PHYSICAL_FOLDER_ID = '20000000-0000-0000-0000-000000000009';
 const MATTER_ID = '20000000-0000-0000-0000-000000000002';
 
