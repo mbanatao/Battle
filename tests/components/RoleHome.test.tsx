@@ -31,7 +31,7 @@ function makeContext(role: MembershipRole, workspaceProfile: WorkspaceProfile): 
 }
 
 describe('RoleHome', () => {
-  it("renders Dan's live actions and visibly gates later Phase 1A slices", () => {
+  it("renders Dan's live actions and hides unbuilt slices from the firm pilot", () => {
     const presentation = getWorkspacePresentation(makeContext('associate', 'dan_desk'));
 
     render(
@@ -55,10 +55,29 @@ describe('RoleHome', () => {
       'href',
       '/dashboard/tasks',
     );
+    // Pilot mode (the default) must not expose planned, dead "Next slice" cards.
+    expect(screen.queryByText('My Recommendations')).not.toBeInTheDocument();
+    expect(screen.queryByText('Next slice')).not.toBeInTheDocument();
+    // The role guardrail copy still appears in the header.
+    expect(screen.getByText(/final legal decision/i)).toBeVisible();
+  });
+
+  it('shows planned slices with a Next slice label only in roadmap mode', () => {
+    const presentation = getWorkspacePresentation(makeContext('associate', 'dan_desk'));
+
+    render(
+      <RoleHome
+        presentation={presentation}
+        mode="roadmap"
+        hasDataError={false}
+        metrics={[]}
+      />,
+    );
+
     expect(
       screen.getByText('My Recommendations').closest('[data-availability="next_slice"]'),
     ).not.toBeNull();
-    expect(screen.getByText(/final legal decision/i)).toBeVisible();
+    expect(screen.getAllByText('Next slice').length).toBeGreaterThan(0);
   });
 
   it('shows a safe loading warning without replacing failed counts with zero', () => {

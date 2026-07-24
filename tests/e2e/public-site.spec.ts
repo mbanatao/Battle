@@ -1,18 +1,58 @@
 import { expect, test } from '@playwright/test';
 
-test('public site exposes intake paths, client access, and the non-engagement notice', async ({ page }) => {
+test('home page presents the verified law office, not a software project', async ({ page }) => {
   await page.goto('/');
 
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Legal work built on disciplined preparation');
-  await expect(
-    page.locator('main').getByRole('link', { name: 'Send an Inquiry', exact: true }),
-  ).toHaveAttribute('href', '/inquiry');
-  await expect(page.getByRole('link', { name: 'Client Portal', exact: true }).first()).toHaveAttribute(
-    'href',
-    '/portal/login',
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(
+    'Batalla & Associates, Law & Business Offices',
   );
-  await expect(page.getByText('An inquiry is not yet an engagement.')).toBeVisible();
+
+  // Primary actions lead with calling the office and requesting a consultation.
+  await expect(
+    page.getByRole('link', { name: 'Call the Office' }).first(),
+  ).toHaveAttribute('href', 'tel:+639681841001');
+  await expect(
+    page.getByRole('link', { name: 'Request Consultation' }).first(),
+  ).toHaveAttribute('href', '/book');
+
+  // Verified contact details are published.
+  await expect(page.getByText('1371 Capt. Apolinario Street').first()).toBeVisible();
+  await expect(page.getByText('lawbatalla@gmail.com').first()).toBeVisible();
+
+  // No software-project / developer language leaks onto the public home page.
+  const body = (await page.locator('body').innerText()).toLowerCase();
+  expect(body).not.toContain('operations platform');
+  expect(body).not.toContain('next slice');
+  expect(body).not.toContain('coming soon');
+});
+
+test('services page lists exactly the four approved service headings', async ({ page }) => {
+  await page.goto('/services');
+  for (const heading of [
+    'Legal Consultation',
+    'Document Review and Preparation',
+    'Notarial and Document-Related Inquiries',
+    'Civil and Other Legal Matters',
+  ]) {
+    await expect(page.getByRole('heading', { name: heading })).toBeVisible();
+  }
+});
+
+test('meet the team page does not publish an unapproved person', async ({ page }) => {
+  await page.goto('/meet-the-team');
+  await expect(
+    page.getByRole('heading', { name: 'Team profiles are being prepared' }),
+  ).toBeVisible();
+});
+
+test('client portal remains reachable from the public site', async ({ page }) => {
+  await page.goto('/');
+  await expect(
+    page.getByRole('link', { name: 'Client Portal', exact: true }).first(),
+  ).toHaveAttribute('href', '/portal/login');
 
   await page.goto('/portal/login');
-  await expect(page.getByRole('heading', { level: 1, name: 'Secure matter access' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Secure matter access' }),
+  ).toBeVisible();
 });

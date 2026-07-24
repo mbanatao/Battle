@@ -24,6 +24,12 @@ import type {
   WorkspaceActionIcon,
   WorkspacePresentation,
 } from '@/lib/dashboard/workspace';
+import {
+  filterWorkspaceActions,
+  type PresentationMode,
+} from '@/lib/pilot/capability-registry';
+import type { DecisionQueueItem } from '@/lib/dashboard/decision-queue';
+import { DecisionQueue } from './DecisionQueue';
 
 export interface HomeMetric {
   key: string;
@@ -57,11 +63,18 @@ export function RoleHome({
   presentation,
   metrics,
   hasDataError,
+  mode = 'pilot',
+  decisionQueue,
 }: {
   presentation: WorkspacePresentation;
   metrics: HomeMetric[];
   hasDataError: boolean;
+  mode?: PresentationMode;
+  decisionQueue?: DecisionQueueItem[];
 }) {
+  // Firm-facing pilot mode never renders planned/dead ("Next slice") cards.
+  // Roadmap mode keeps them so administrators can track delivery.
+  const visibleActions = filterWorkspaceActions(presentation.actions, mode);
   return (
     <div
       className="mx-auto max-w-7xl"
@@ -91,6 +104,8 @@ export function RoleHome({
           ) : null}
         </div>
       </section>
+
+      {decisionQueue ? <DecisionQueue items={decisionQueue} /> : null}
 
       <section className="mt-8" id="today" aria-labelledby="today-heading">
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -136,7 +151,7 @@ export function RoleHome({
           </h2>
         </div>
         <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {presentation.actions.map((action) => (
+          {visibleActions.map((action) => (
             <ActionCard
               key={action.key}
               action={action}

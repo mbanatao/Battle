@@ -48,7 +48,8 @@ describe('role-home presentation', () => {
       'Cases',
       'Hearings',
       'Review',
-      'Print',
+      'Print Center',
+      'Needs Review',
       'Monthly Report',
     ]);
   });
@@ -82,6 +83,7 @@ describe('role-home presentation', () => {
       'Print',
       'Calls',
       'Find Folder',
+      'Send for Checking',
     ]);
     expect(presentation.actions.find((action) => action.key === 'scan')).toMatchObject({
       href: '/dashboard/scan',

@@ -5,11 +5,11 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: {
-    default: 'Batalla & Associates',
-    template: '%s | Batalla & Associates',
+    default: 'Batalla & Associates, Law & Business Offices',
+    template: '%s | Batalla & Associates, Law & Business Offices',
   },
   description:
-    'Batalla & Associates public website and secure law office operations platform.',
+    'Batalla & Associates, Law & Business Offices — a law and business office in Makati City offering legal consultation, document review and preparation, notarial and document-related inquiries, and help with civil and other legal matters.',
   robots: {
     index: true,
     follow: true,

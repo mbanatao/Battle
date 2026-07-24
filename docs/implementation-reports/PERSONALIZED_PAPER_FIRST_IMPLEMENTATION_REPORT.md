@@ -1,0 +1,225 @@
+# Personalized Paper-First Implementation Report
+
+Branch: `feat/personalized-paper-first-implementation`
+
+This report tracks execution of the approved direction in
+`docs/31_PERSONALIZED_PAPER_FIRST_MASTER_PLAN.md`. It is updated as coherent,
+tested slices land. Local implementation is not production verification.
+
+## Scope reality
+
+The full plan spans Releases A–D plus the client portal — many weeks of work
+across migrations, RLS, server actions, UI, print output, tests and runbooks.
+Work proceeds in dependency order (A → B → C → D), committing verified slices.
+This report reflects actual state, not intended state.
+
+## Slice A1 — Release A foundation and honest public site (landed)
+
+### Delivered
+
+- **Verified firm identity single source of truth** — `src/lib/firm/identity.ts`
+  encodes the owner-approved name, one canonical address, landline, mobile,
+  email and the exact four service headings from
+  `docs/30_VERIFIED_PUBLIC_CONTACT_DETAILS.md`, plus derived `tel:`, `mailto:`
+  and directions links and approved-facts-only `LegalService` structured data.
+  No historical address (Executive Building Center, Jupiter, Alfaro, Leviste)
+  can reappear — a unit test forbids it.
+- **Typed capability registry** — `src/lib/pilot/capability-registry.ts`
+  separates firm **pilot** mode from admin/developer **roadmap** mode. Pilot
+  mode removes planned/dead (`next_slice`) navigation entirely (not via CSS).
+  Roadmap mode is server-gated (`BATALLA_ROADMAP_MODE=1`) and limited to
+  `firm_admin` / `managing_partner`. Wired into `DashboardShell` and
+  `RoleHome`; `RoleHome` enforces the pilot default itself.
+- **Public website rewritten as a real law office** — new/updated pages: Home,
+  Services, About the Office, Meet the Team, Contact. Navigation is
+  Home / Services / About the Office / Meet the Team / Contact. Primary actions
+  are Call the Office (`tel:+639681841001`) and Request Consultation (`/book`);
+  secondary are Client Portal and Office Login. Verified address, phones, email
+  and directions are published from the single source. Software-project and
+  "building a website" language removed. `/practice-areas` redirects to
+  `/services`.
+- **Team content + portrait approval pipeline** — `src/lib/team/team-content.ts`
+  with approval states (`draft`, `pending_approval`, `approved_internal`,
+  `approved_public`, `withdrawn`) and `TeamPortrait`, `StaffIdentity`,
+  `FallbackAvatar` components. Public surfaces render only `approved_public`.
+  **No profile is approved for publication**, so Meet the Team shows an honest
+  "profiles are being prepared" state. This is deliberate: a portrait was
+  published and reverted previously; publication needs written approval.
+- **Interim wordmark** — `BrandMark` no longer presents the generic scale icon
+  as the official logo; it uses a restrained typographic monogram and is
+  documented as interim pending approved logo assets.
+- **Docs & rules** — this report, `docs/CAPABILITY_REGISTER.md`, permanent
+  repository rules appended to root `CLAUDE.md`, and project skills under
+  `.claude/skills/`.
+
+### Verification (local)
+
+- `pnpm typecheck` — pass (strict).
+- `pnpm test:unit` — pass (20 files, 95 tests), including new
+  `firm-identity`, `capability-registry`, `team-content` suites and updated
+  `RoleHome` component test.
+- `pnpm lint` — pass (`--max-warnings=0`).
+- `pnpm build` — pass; `/services` and `/meet-the-team` render, `/practice-areas`
+  redirects.
+- Playwright `public-site.spec.ts` rewritten to assert the verified identity,
+  primary actions, four services, unapproved-person gating and absence of
+  software-project language. Browser-dependent; runs in CI.
+
+### Not done in this slice (tracked)
+
+- Production rate-limit secret swap (operator action).
+- Approved final logo assets (external).
+
+## Slice A2 — Synthetic demo dataset (landed, not DB-executed here)
+
+`scripts/seed-demo.ts` seeds one coherent story with synthetic identities:
+prospective client → public inquiry → intake with an adverse party → conflict
+check + candidate → Dan recommendation (`ready_for_review`) → **pending**
+Atty. Batalla decision (no `conflict_decision` yet, so the consultation stays
+blocked) → consultation request → active portal grant → a `callback_needed`
+office call → a physical folder registered, checked out to Dan and returned →
+open + urgent tasks.
+
+- Modeled on the proven `tests/e2e/global-setup.ts` mechanics (auth admin
+  `ensureUser` + `psql` apply). Idempotent; dedicated demo firm id so it never
+  clobbers the E2E pilot fixture. Column names, enum values and write-gate
+  `set_config` calls (folders, office calls) verified against the migrations.
+- The recommendation is inserted as `ready_for_review` — permitted by the
+  lifecycle insert guard (`draft` or `ready_for_review` only).
+- **Not executed** against Postgres in this environment (no local stack). It is
+  type-clean (`pnpm typecheck`) and lint-clean (`pnpm lint`). Run against a
+  local stack with:
+  `pnpm dlx tsx scripts/seed-demo.ts` (needs `NEXT_PUBLIC_SUPABASE_URL`,
+  `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_DB_URL`). Demo password
+  `demo-batalla-2026`.
+- The quarantined document is added LIVE via the Secretary Scan-and-File station
+  against matter `DEMO-2026-014`, not fake-seeded (capture goes through a
+  controlled finalize RPC + scan-job enqueue; faking rows would break
+  invariants).
+
+## Slice B1 — Atty. Batalla decision queue (landed)
+
+The Executive Command Center home now leads with **actual decision items**, not
+just counts. `src/lib/dashboard/decision-queue.ts` builds the queue from intakes
+in `conflict_review` that carry a preparer's recommendation; each item shows the
+client, intake + inquiry references, the exact decision required, the preparer
+and recommendation status (authorship shown **separately** from the decision),
+urgency, how long it has waited, the next owner, and folder state, with
+**Open Review** and **Print Packet** actions. Ordering is explainable — urgency,
+then longest wait — never an opaque ranking.
+
+- Pure builder (`buildDecisionQueue`, `formatWaited`) is unit-tested
+  (`tests/unit/decision-queue.test.ts`): assembly, ordering, latest-recommendation
+  selection, missing-data handling, duration formatting.
+- `DecisionQueue` component + `RoleHome` integration (executive only);
+  data fetched in `dashboard/page.tsx` via RLS-scoped queries.
+- Verified: `pnpm typecheck`, `pnpm test:unit` (100 tests, 21 files),
+  `pnpm lint`, `pnpm build` all green. Not production verified.
+
+## Slice B2 — Print Center + shared packet chrome (landed)
+
+- `src/components/print/PacketDocument.tsx`: shared packet chrome — office
+  identity from the single source of truth, confidentiality marking, record
+  identity, optional table of contents, generation/print timestamps, A4 print
+  CSS with a running confidentiality footer and page numbering, and a
+  preparer / reviewer / decision-maker signature block (authorship separate from
+  the decision). `PacketSection` for deterministic numbered sections.
+- Print Center index (`/dashboard/print`) lists only packets that generate
+  today (pilot mode); the executive `print` action is now live so it appears in
+  pilot mode.
+- **Today's Decision Packet** (`/dashboard/print/today`) renders the decision
+  queue through the shared chrome.
+- Decision-queue fetch extracted to `src/lib/dashboard/decision-queue-data.ts`
+  and shared by the home and the Print Center. Intake print packet header now
+  uses the identity SSOT.
+- Verified: typecheck, 100 unit tests, lint, production build (new
+  `/dashboard/print` and `/dashboard/print/today` routes). Not production
+  verified.
+
+Still to build in Release B: remaining packet types + a print-audit event;
+paper-decision reconciliation; secretary review-before-save / drafts / duplicate
+protection / Needs Review / staff selectors + Print station; Dan's Desk surfaces.
+
+## Slice B3 — Secretary Needs Review lane (landed)
+
+Implements the approved "I'm not sure — send this for checking" escalation
+(DEC-029) as a complete, controlled vertical.
+
+### Delivered
+
+- **Migration** `supabase/migrations/202607230001_secretary_needs_review.sql` —
+  `needs_review_items` and append-only `needs_review_events`; enums for status
+  (`open`, `assigned`, `in_review`, `resolved`, `cancelled`), reason (eight
+  uncertainty reasons incl. `other`), source and event type. Firm-scoped, with
+  `unique (id, firm_id)`, `unique (firm_id, created_by, idempotency_key)`,
+  ownership keys, `row_version`, and check constraints (explanation required for
+  `other`; assigned ⇒ reviewer; resolved ⇒ resolution+resolver+timestamp).
+- **Authorization at the database** — RLS restricts reads to firm members
+  (clients/portal users cannot see the office queue); a restrictive
+  `require_permanent_user` policy excludes anonymous identities; GUC-gated write
+  guards block all direct table writes and make events append-only and items
+  undeletable. `can_create_needs_review` (office staff incl. secretary),
+  `can_review_needs_review` (non-secretary office staff), and
+  `can_resolve_legal_needs_review` (lawyers only) encode the role gates.
+- **Controlled RPCs** (SECURITY DEFINER, `revoke all` then `grant execute` to
+  `authenticated` only) — `create` (idempotent, retry-safe under concurrency),
+  `assign`, `start`, `resolve` (legal questions lawyer-only), `cancel` (creator
+  or reviewer). Every transition takes an expected `row_version` (optimistic
+  concurrency → `40001` on stale), appends an immutable event, and writes a
+  named `audit_events` row.
+- **Server actions + validation** — `src/app/actions/needs-review-actions.ts`
+  and `src/lib/validation/needs-review.ts` with Zod schemas, a mirrored
+  transition helper, and ordinary-language error mapping (never leaks raw SQL,
+  SQLSTATEs, or internal identifiers).
+- **UI** — secretary review-before-save create flow (`/dashboard/needs-review/new`)
+  with large controls, reason buttons, a "Please check before saving" step, and
+  a stable idempotency key; reviewer queue (`/dashboard/needs-review`) with
+  assign / start / resolve / cancel; legal questions show a lawyer-only notice
+  to non-lawyers. Nav wired for reviewers (Executive, Dan's Desk) and the
+  secretary's visible "Send for Checking".
+
+### Verified locally
+
+- ESLint, strict TypeScript, unit tests (`needs-review`, updated
+  `workspace-presentation`), production build — green.
+
+### Runs in CI (no local Postgres)
+
+- `supabase/tests/database/needs_review.test.sql` (31 assertions): controlled
+  create, allowed review, assignment, resolution, cancellation, idempotent
+  retry, stale-version rejection, cross-firm denial, anonymous/client denial,
+  non-reviewer-role denial, direct-write denial, append-only/no-delete history,
+  permanent-user guard presence, per-transition audit.
+- `tests/e2e/needs-review.spec.ts` — secretary review-before-save journey
+  (gated by `E2E_AUTHENTICATED`).
+
+### Not claimed
+
+- Observed human usability with the actual secretary; production verification.
+- In-workflow embedding of the escalation into New Client/Calls/Schedule/Scan
+  (the next vertical: review-before-save + safe drafts).
+
+## Releases B (remainder), C, D — not yet implemented
+
+Tracked in `docs/CAPABILITY_REGISTER.md`. Highlights still to build:
+paper-decision reconciliation; secretary in-workflow review-before-save /
+safe drafts / duplicate detection / controlled staff selectors; Dan's Desk
+surfaces; Matter Cover Sheet; complete packet generation and daily
+reconciliation; folder-exception set; local scanner test matrix;
+monitoring/runbook/readiness artifacts.
+
+## External blockers
+
+- Persistent private scanner host (documents stay quarantined until provisioned
+  and clean/EICAR acceptance passes).
+- `PUBLIC_FORM_RATE_LIMIT_SECRET` in Vercel Production.
+- Approved logo assets and approved team names/titles/portraits/biographies.
+- Observed human usability sessions; penetration test; backup-restore drill.
+
+## Operator next steps
+
+1. Review and merge Slice A1.
+2. Provide approved logo assets and any approved team publication records.
+3. Set `PUBLIC_FORM_RATE_LIMIT_SECRET` in Vercel Production and re-run synthetic
+   acceptance.
+4. Approve build-out order for the synthetic demo dataset and Release B.

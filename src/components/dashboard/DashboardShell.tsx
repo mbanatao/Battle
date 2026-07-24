@@ -29,6 +29,10 @@ import {
   getWorkspacePresentation,
   type WorkspaceActionIcon,
 } from '@/lib/dashboard/workspace';
+import {
+  filterWorkspaceActions,
+  resolvePresentationMode,
+} from '@/lib/pilot/capability-registry';
 import { cn } from '@/lib/utils';
 import { LogoutButton } from './LogoutButton';
 
@@ -67,8 +71,20 @@ const secretaryLiveRoutes: Record<string, string> = {
 
 export function DashboardShell({ context, children }: { context: FirmContext; children: React.ReactNode }) {
   const presentation = getWorkspacePresentation(context);
+  // Firm-facing pilot mode removes planned/dead navigation entirely. Roadmap
+  // mode (admin + server flag) keeps it so delivery stays trackable.
+  const presentationMode = resolvePresentationMode({ role: context.membership.role });
+  const visibleActions = filterWorkspaceActions(presentation.actions, presentationMode);
   const canSeeAdministration = ['firm_admin', 'managing_partner'].includes(context.membership.role);
   const canSeeClientPortal = [
+    'firm_admin',
+    'managing_partner',
+    'partner',
+    'associate',
+    'paralegal',
+    'legal_secretary',
+  ].includes(context.membership.role);
+  const canSeeMessenger = [
     'firm_admin',
     'managing_partner',
     'partner',
@@ -105,7 +121,7 @@ export function DashboardShell({ context, children }: { context: FirmContext; ch
             <Home className="h-5 w-5" aria-hidden="true" />
             {homeLabel}
           </Link>
-          {presentation.actions
+          {visibleActions
             .filter((action) => action.key !== 'today')
             .map((action) => {
               const secretaryHref = presentation.kind === 'secretary_quick_desk'
@@ -142,6 +158,15 @@ export function DashboardShell({ context, children }: { context: FirmContext; ch
                 </Link>
               );
             })}
+          {canSeeMessenger ? (
+            <Link
+              href="/dashboard/messenger"
+              className="flex shrink-0 items-center gap-3 rounded-md px-3 py-3 text-sm text-muted-foreground transition hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:w-full"
+            >
+              <MessageSquareText className="h-5 w-5" aria-hidden="true" />
+              Messenger
+            </Link>
+          ) : null}
           <Link
             href="/dashboard/guide"
             className="flex shrink-0 items-center gap-3 rounded-md px-3 py-3 text-sm text-muted-foreground transition hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:w-full"
