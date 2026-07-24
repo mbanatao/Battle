@@ -1,6 +1,6 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 
-const PASSWORD = 'testingthelaw';
+const PASSWORD = 'testingthelaws';
 
 const accounts = {
   attorney: 'pilot.attorney@batalla.test',
