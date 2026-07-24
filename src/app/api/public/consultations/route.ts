@@ -34,6 +34,9 @@ export async function POST(request: Request) {
       p_consultation_mode: parsed.data.consultationMode,
       p_notes: parsed.data.notes,
       p_consent: parsed.data.consent,
+      // Anonymous outreach attribution token (never PII). Optional; the RPC
+      // defaults it to null when the parameter is omitted.
+      p_outreach_ref: parsed.data.outreachRef,
     });
 
     if (error) {

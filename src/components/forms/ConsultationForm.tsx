@@ -1,19 +1,37 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { getOutreachRef } from '@/lib/analytics/attribution';
+import {
+  trackConsultationStarted,
+  trackConsultationSubmissionFailed,
+  trackConsultationSubmitted,
+} from '@/lib/analytics/events';
 
 interface SubmissionState {
   kind: 'idle' | 'submitting' | 'success' | 'error';
   message: string;
 }
 
+const FORM_ID = 'public_consultation';
+
 export function ConsultationForm() {
   const [state, setState] = useState<SubmissionState>({ kind: 'idle', message: '' });
+  const started = useRef(false);
+
+  function handleStart() {
+    if (started.current) {
+      return;
+    }
+    started.current = true;
+    // Records only that a consultation was started — never any field value.
+    trackConsultationStarted(FORM_ID);
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -21,6 +39,8 @@ export function ConsultationForm() {
 
     const form = event.currentTarget;
     const formData = new FormData(form);
+    // Anonymous outreach reference only — never a name, email or phone number.
+    const outreachRef = getOutreachRef() ?? null;
     const payload = {
       firmSlug: process.env.NEXT_PUBLIC_FIRM_SLUG ?? 'batalla-associates',
       fullName: formData.get('fullName'),
@@ -32,6 +52,7 @@ export function ConsultationForm() {
       notes: formData.get('notes'),
       consent: formData.get('consent') === 'on',
       website: formData.get('website'),
+      outreachRef,
     };
 
     try {
@@ -47,11 +68,19 @@ export function ConsultationForm() {
       }
 
       form.reset();
+      started.current = false;
+      // Fired only after the server confirms a successful submission.
+      trackConsultationSubmitted(FORM_ID);
       setState({
         kind: 'success',
         message: 'Your request was received. The requested slot is not confirmed until the office contacts you.',
       });
     } catch (error) {
+      // Only a safe reason code is sent — never the error detail or any input.
+      trackConsultationSubmissionFailed(
+        FORM_ID,
+        error instanceof Error && error.name === 'TypeError' ? 'network' : 'rejected',
+      );
       setState({
         kind: 'error',
         message: error instanceof Error ? error.message : 'The request could not be submitted.',
@@ -60,7 +89,14 @@ export function ConsultationForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+    <form
+      onSubmit={handleSubmit}
+      onFocusCapture={handleStart}
+      onChangeCapture={handleStart}
+      className="space-y-6 ph-no-capture"
+      data-ph-no-capture=""
+      noValidate
+    >
       <div className="grid gap-6 md:grid-cols-2">
         <Field label="Full name" htmlFor="fullName">
           <Input id="fullName" name="fullName" autoComplete="name" required minLength={2} maxLength={150} />

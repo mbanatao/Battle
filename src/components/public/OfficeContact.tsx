@@ -64,7 +64,7 @@ export function OfficeContactDetails({
       : 'text-foreground underline-offset-4 hover:underline';
 
   return (
-    <dl className={cn('grid gap-5 text-sm', className)}>
+    <dl className={cn('grid gap-5 text-sm', className)} data-cta-location="contact_details">
       <div className="flex gap-3">
         <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-secondary" aria-hidden="true" />
         <div>

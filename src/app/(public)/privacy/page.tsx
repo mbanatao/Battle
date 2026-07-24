@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { AnalyticsPreferencesButton } from '@/components/analytics/AnalyticsPreferencesButton';
 import { PageHero } from '@/components/public/PageHero';
 
 export const metadata: Metadata = { title: 'Privacy Notice' };
@@ -32,6 +33,18 @@ export default function PrivacyPage() {
         <p>
           Final retention periods, deletion rules, legal holds, contact details for privacy requests, and any
           required Data Protection Officer information must be confirmed before launch.
+        </p>
+        <h2>Website analytics</h2>
+        <p>
+          Public marketing pages use privacy-conscious analytics to understand how visitors arrive and to
+          improve the site. Analytics and any session replay run only after you accept the consent notice, and
+          never on the client portal, office dashboard or login pages. Form contents — names, email addresses,
+          telephone numbers, consultation notes and case details — are never sent to analytics; every input is
+          masked in recordings and personal data is stripped from captured page URLs.
+        </p>
+        <p>
+          You can review or change your analytics choice at any time:{' '}
+          <AnalyticsPreferencesButton className="font-medium text-foreground underline underline-offset-4" />.
         </p>
       </article>
     </>

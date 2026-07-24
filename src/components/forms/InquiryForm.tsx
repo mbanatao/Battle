@@ -75,7 +75,12 @@ export function InquiryForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+    <form
+      onSubmit={handleSubmit}
+      className="space-y-6 ph-no-capture"
+      data-ph-no-capture=""
+      noValidate
+    >
       <div className="grid gap-6 md:grid-cols-2">
         <Field label="Full name" htmlFor="fullName">
           <Input id="fullName" name="fullName" autoComplete="name" required minLength={2} maxLength={150} />

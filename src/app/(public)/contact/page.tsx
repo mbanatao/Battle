@@ -28,7 +28,7 @@ export default function ContactPage() {
           <div className="mt-8">
             <OfficeContactDetails />
           </div>
-          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-10 flex flex-col gap-3 sm:flex-row" data-cta-location="contact_card">
             <CallOfficeButton />
             <RequestConsultationButton />
           </div>

@@ -34,7 +34,8 @@ The immediate program is the personalized paper-first correction in `docs/31_PER
 
 - Next.js and React
 - Supabase Auth, PostgreSQL, RLS and private Storage
-- Vercel deployment
+- Vercel deployment, Vercel Analytics and Speed Insights
+- PostHog product analytics on public marketing pages (consent-gated)
 - GitHub source control and CI
 - Claude for architecture/security review
 - Codex for controlled implementation
@@ -46,7 +47,7 @@ Do not reintroduce Firebase, Firestore, Genkit, eMango, BarangayOS, public legal
 ## Local setup
 
 1. Create a Supabase project.
-2. Copy `.env.example` to `.env.local` and configure the project URL and publishable key.
+2. Copy `.env.example` to `.env.local` and configure the project URL and publishable key. Optionally set `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` to enable analytics locally (see [Analytics (PostHog)](#analytics-posthog)).
 3. Apply `supabase/migrations` in order.
 4. Create the first Supabase Auth user.
 5. Edit and run `supabase/seed.sql` to assign the first `firm_admin` membership.
@@ -69,3 +70,124 @@ npm run build
 ```
 
 See [`docs/26_TEST_INFRASTRUCTURE.md`](docs/26_TEST_INFRASTRUCTURE.md). GitHub CI runs unit tests, local Supabase pgTAP/RLS tests, scanner compilation/container build and public/authenticated browser journeys on pull requests and pushes to `main`.
+
+## Analytics (PostHog)
+
+Privacy-conscious product analytics runs **only on public marketing pages**. It
+is deliberately isolated from every authenticated, internal or sensitive
+surface, and never starts until the visitor accepts a consent notice. The
+existing Vercel Analytics and Speed Insights integrations are unaffected.
+
+### Setup
+
+1. In PostHog, open **Project settings → Project API key** and copy the
+   **public project token** (`phc_...`). Never use a personal API key
+   (`phx_...`) — it must never reach the browser.
+2. Set the environment variables:
+
+   ```bash
+   NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN=phc_your_public_project_token
+   NEXT_PUBLIC_POSTHOG_HOST=https://us.i.posthog.com   # or https://eu.i.posthog.com
+   ```
+
+   Analytics is automatically disabled when the token is empty, so local and
+   preview environments stay clean until a token is provided.
+3. In PostHog, enable **Session replay** (Project settings → Session replay) and
+   **Web vitals / autocapture** if you want those signals — the client is
+   already configured to feed them once the visitor consents.
+
+### Vercel environment variables
+
+Add both variables to the Vercel project for **Production** and **Preview**
+(Settings → Environment Variables). They are `NEXT_PUBLIC_` values, safe to
+expose to the browser:
+
+| Variable | Environments | Example |
+| --- | --- | --- |
+| `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` | Production, Preview | `phc_...` (public token only) |
+| `NEXT_PUBLIC_POSTHOG_HOST` | Production, Preview | `https://us.i.posthog.com` |
+
+### Consent behavior
+
+- On first visit to a public page a small notice offers **Accept analytics** or
+  **Decline**. PostHog is initialized with `opt_out_capturing_by_default`, so
+  **no events, cookies or session recordings are captured until Accept**.
+- The decision is remembered in `localStorage`. Declining is respected and the
+  notice is not shown again.
+- Visitors can change their choice anytime via **Analytics preferences** in the
+  footer or on the **Privacy Notice** page, which re-opens the notice.
+
+### Route exclusion
+
+`src/lib/analytics/routes.ts` is the single source of truth for excluded
+surfaces. Analytics and session replay never run on `/dashboard/**`,
+`/portal/**`, `/login`, `/login/mfa`, `/access-pending`, `/auth/**` or
+`/api/**`. The provider is additionally mounted only in the public route
+group, so PostHog is never even loaded on those pages.
+
+### Privacy protections
+
+- Session recording masks **every** input, textarea and select; the
+  consultation and inquiry forms are blocked from recording entirely.
+- Console-log recording and request/response body capture are disabled.
+- A `before_send` sanitizer strips unknown query parameters from captured URLs
+  (keeping only approved UTM fields and the opaque `ref`) and removes any
+  personal data from event properties.
+- Names, emails, telephone numbers, consultation text, case descriptions and
+  uploaded files are **never** sent to PostHog.
+
+### Outreach attribution
+
+Standard UTM parameters and an opaque `ref` token are supported for
+individually tracked outreach links. First-touch and current-session values are
+persisted (anonymously) and attached to conversion events; the `ref` is also
+stored on the consultation record (`consultation_requests.outreach_ref`) via the
+`submit_public_consultation` RPC. Example link:
+
+```
+https://battletested.vercel.app/?utm_source=messenger&utm_medium=direct&utm_campaign=outreach&utm_content=lead_7KQ2&ref=7KQ2
+```
+
+`ref` must be an opaque token (`^[A-Za-z0-9_-]{1,64}$`); a name, email or phone
+number is rejected.
+
+### Event dictionary
+
+All events carry safe properties only (page path, CTA location, messaging
+channel, form identifier, landing page, anonymous `ref`, and approved UTM
+fields). Defined in `src/lib/analytics/events.ts`.
+
+| Event | Fires when | Key properties |
+| --- | --- | --- |
+| `outreach_landing_viewed` | The outreach landing (home) page mounts | `landing_page` |
+| `phone_clicked` | A `tel:` contact CTA is clicked | `cta_location` |
+| `message_clicked` | A `mailto:` contact CTA is clicked | `cta_location`, `channel` |
+| `consultation_started` | The consultation form is first interacted with | `form_id` |
+| `consultation_submitted` | **After the server confirms** a successful submission | `form_id` |
+| `consultation_submission_failed` | A consultation submission is rejected/errors | `form_id`, `reason` |
+| `booking_clicked` / `booking_completed` | Reserved for future booking flow | `cta_location` / `booking_id` |
+
+### Funnel and dashboard configuration (set up manually in PostHog)
+
+Create a **Funnel** insight with these steps:
+
+1. `outreach_landing_viewed` (or any `$pageview`)
+2. `consultation_started` **or** `phone_clicked` **or** `message_clicked`
+3. `consultation_submitted` **or** `booking_completed`
+
+Recommended dashboard cards:
+
+- **Visitors by source / campaign** — trend of `$pageview` broken down by
+  `utm_source` / `utm_campaign`.
+- **Unique outreach references** — unique count of the `ref` property.
+- **Consultation conversion rate** — funnel from landing to
+  `consultation_submitted`.
+- **Phone and message clicks** — trend of `phone_clicked` and `message_clicked`.
+- **Form start-to-submit drop-off** — funnel `consultation_started` →
+  `consultation_submitted`.
+- **Landing and exit pages** — `$pageview` / `$pageleave` breakdown by
+  `page_path`.
+- **Average engagement time** — from `$pageleave` engagement metrics.
+- **Device type** — breakdown by `$device_type`.
+- **Session recordings for conversions** — filter replays by the
+  `consultation_submitted` event.

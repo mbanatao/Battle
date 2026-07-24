@@ -6,6 +6,7 @@ import {
   OfficeContactDetails,
   RequestConsultationButton,
 } from '@/components/public/OfficeContact';
+import { OutreachLandingTracker } from '@/components/analytics/OutreachLandingTracker';
 import { principalPortrait } from '@/lib/brand/principalPortrait';
 import { APPROVED_SERVICES, FIRM_IDENTITY } from '@/lib/firm/identity';
 
@@ -14,6 +15,7 @@ const serviceIcons = [Gavel, FileText, Stamp, ScrollText];
 export default function HomePage() {
   return (
     <>
+      <OutreachLandingTracker />
       <section className="paper-grid overflow-hidden border-b border-border">
         <div className="container grid min-h-[600px] items-center gap-16 py-20 lg:grid-cols-[1.15fr_0.85fr]">
           <div>
@@ -28,7 +30,7 @@ export default function HomePage() {
               document review and preparation, notarial and document-related inquiries, and help with
               civil and other legal matters. Call the office or request a consultation to get started.
             </p>
-            <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-10 flex flex-col gap-3 sm:flex-row" data-cta-location="hero">
               <CallOfficeButton />
               <RequestConsultationButton />
             </div>
@@ -118,7 +120,7 @@ export default function HomePage() {
                 through the public form.
               </p>
             </div>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row" data-cta-location="closing_section">
               <CallOfficeButton />
               <RequestConsultationButton />
             </div>
