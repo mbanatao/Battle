@@ -1,7 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const PASSWORD = 'testingthelaw';
-const INTAKE_ID = '20000000-0000-0000-0000-000000000004';
+// Pending manual intake seeded by global-setup; the Add Party form renders only
+// while an intake is still pending.
+const PENDING_INTAKE_ID = '20000000-0000-0000-0000-000000000011';
 
 async function signInOffice(page: Page, email: string): Promise<void> {
   await page.goto('/login');
@@ -19,7 +21,7 @@ test.describe('secretary duplicate-contact protection', () => {
 
   test('a possible-duplicate person is surfaced before a second record is created', async ({ page }) => {
     await signInOffice(page, 'pilot.secretary@batalla.test');
-    await page.goto(`/dashboard/intakes/${INTAKE_ID}`);
+    await page.goto(`/dashboard/intakes/${PENDING_INTAKE_ID}`);
 
     // Distinctive synthetic person so the run is self-contained and repeatable.
     const personName = `Synthetic Duplicate ${Date.now()}`;
