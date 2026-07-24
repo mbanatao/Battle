@@ -1,6 +1,6 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 
-const PASSWORD = 'testingthelaw';
+const PASSWORD = 'testingthelaws';
 
 async function signInOffice(page: Page, email: string): Promise<void> {
   await page.goto('/login');
