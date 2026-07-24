@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-const PILOT_PASSWORD = 'testingthelaw';
+const PILOT_PASSWORD = 'testingthelaws';
 const FIRM_ID = '00000000-0000-0000-0000-00000000b001';
 const MATTER_ID = '20000000-0000-0000-0000-000000000002';
 const INQUIRY_ID = '20000000-0000-0000-0000-000000000003';
