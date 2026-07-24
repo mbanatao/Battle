@@ -1,16 +1,28 @@
 /**
  * Outreach attribution: UTM + opaque `ref` parsing, URL sanitization, and
- * first-touch / current-session persistence.
+ * consent-gated first-touch / current-session persistence.
  *
  * Everything here is anonymous by construction. We only ever read, store and
  * forward the approved UTM fields and an opaque outreach reference. A person's
  * name, email or phone number is never accepted as a `ref` and never persisted.
+ *
+ * Persistence policy (privacy):
+ *   - Analytics attribution (first-touch + session UTM/ref) is persisted ONLY
+ *     after the visitor grants analytics consent. Before consent it is held in
+ *     memory for the current page only.
+ *   - The single documented exception is the opaque outreach `ref`, which is
+ *     stored in `sessionStorage` before consent SOLELY so a consultation the
+ *     visitor chooses to submit can be attributed to the outreach link that
+ *     referred them. This is first-party business data written to the firm's
+ *     own record on an explicit user action, is anonymous, is session-scoped,
+ *     and is never sent to PostHog or any third party.
  */
 
 import {
   APPROVED_QUERY_PARAMS,
   APPROVED_UTM_PARAMS,
   FIRST_TOUCH_STORAGE_KEY,
+  LEAD_REF_STORAGE_KEY,
   OUTREACH_REF_PARAM,
   SESSION_ATTRIBUTION_STORAGE_KEY,
   type UtmParam,
@@ -167,42 +179,77 @@ function writeStored(storage: Storage, key: string, value: Attribution): void {
 }
 
 /**
- * Capture attribution for the current page load. Persists first-touch values
- * only once (they are never overwritten) and always refreshes the
- * current-session values. Returns the merged view used for event enrichment.
- *
- * Safe to call before consent: only anonymous UTM/ref tokens are stored, and
- * nothing is sent to PostHog until the visitor opts in.
+ * In-memory attribution for the current page load. This holds UTM/ref values
+ * so post-consent code can persist and forward them, WITHOUT writing analytics
+ * attribution to storage before consent.
  */
-export function captureAttribution(
+let entryAttribution: Attribution = {};
+
+/** Clear the in-memory entry attribution. Primarily for test isolation. */
+export function resetEntryAttribution(): void {
+  entryAttribution = {};
+}
+
+/**
+ * Record attribution for the current page load. Safe to call before consent:
+ *   - the full attribution is kept in memory only;
+ *   - the opaque `ref` alone is persisted to sessionStorage for first-party
+ *     consultation-lead attribution (see the module rationale above).
+ *
+ * No analytics UTM/ref values are written to storage here.
+ */
+export function rememberEntryAttribution(
   search: string | URLSearchParams | null | undefined,
 ): Attribution {
-  if (typeof window === 'undefined') {
-    return parseAttribution(search);
+  const current = parseAttribution(search);
+  entryAttribution = { ...entryAttribution, ...current };
+
+  if (typeof window !== 'undefined' && current.ref) {
+    try {
+      window.sessionStorage.setItem(LEAD_REF_STORAGE_KEY, current.ref);
+    } catch {
+      // Ignore storage failures.
+    }
   }
 
-  const current = parseAttribution(search);
+  return { ...entryAttribution };
+}
+
+/**
+ * Persist analytics attribution. Call ONLY after analytics consent is granted.
+ * First-touch values are written once (never overwritten); current-session
+ * values are refreshed. Returns the merged view for super-property registration.
+ */
+export function persistAnalyticsAttribution(
+  search: string | URLSearchParams | null | undefined,
+): Attribution {
+  const current = { ...entryAttribution, ...parseAttribution(search) };
+
+  if (typeof window === 'undefined') {
+    return current;
+  }
 
   const firstTouch = readStored(window.localStorage, FIRST_TOUCH_STORAGE_KEY);
   if (isEmpty(firstTouch) && !isEmpty(current)) {
     writeStored(window.localStorage, FIRST_TOUCH_STORAGE_KEY, current);
   }
 
-  const session = readStored(
-    window.sessionStorage,
-    SESSION_ATTRIBUTION_STORAGE_KEY,
-  );
   if (!isEmpty(current)) {
     writeStored(window.sessionStorage, SESSION_ATTRIBUTION_STORAGE_KEY, current);
   }
 
-  return { ...firstTouch, ...session, ...current };
+  return { ...firstTouch, ...current };
 }
 
-/** Read the merged attribution without mutating storage (for event props). */
+/**
+ * Read the merged attribution for event enrichment. Combines persisted
+ * analytics stores (present only after consent) with the in-memory entry
+ * attribution. Analytics events only fire after consent, so this always
+ * reflects consented data at emit time.
+ */
 export function getAttribution(): Attribution {
   if (typeof window === 'undefined') {
-    return {};
+    return { ...entryAttribution };
   }
 
   const firstTouch = readStored(window.localStorage, FIRST_TOUCH_STORAGE_KEY);
@@ -211,18 +258,38 @@ export function getAttribution(): Attribution {
     SESSION_ATTRIBUTION_STORAGE_KEY,
   );
 
-  return { ...firstTouch, ...session };
-}
-
-/** The current outreach reference, if one is known for this visitor. */
-export function getOutreachRef(): string | undefined {
-  return getAttribution().ref;
+  return { ...firstTouch, ...entryAttribution, ...session };
 }
 
 /**
- * Build the flat, prefixed attribution properties attached to every event and
- * registered as PostHog super properties. First-touch values are kept distinct
- * from current-session values so funnels can attribute either way.
+ * The current outreach reference for first-party consultation-lead attribution.
+ * Prefers the in-memory value, then the pre-consent lead ref persisted for this
+ * documented business purpose.
+ */
+export function getOutreachRef(): string | undefined {
+  if (entryAttribution.ref) {
+    return entryAttribution.ref;
+  }
+
+  if (typeof window !== 'undefined') {
+    try {
+      const stored = window.sessionStorage.getItem(LEAD_REF_STORAGE_KEY);
+      if (isValidRef(stored)) {
+        return stored;
+      }
+    } catch {
+      // Ignore storage failures.
+    }
+  }
+
+  return undefined;
+}
+
+/**
+ * Build the flat, prefixed attribution properties registered as PostHog super
+ * properties. First-touch values are kept distinct from current-session values
+ * so funnels can attribute either way. Reads persisted (consented) stores plus
+ * the in-memory entry attribution.
  */
 export function attributionSuperProperties(): Record<string, string> {
   if (typeof window === 'undefined') {
@@ -230,10 +297,10 @@ export function attributionSuperProperties(): Record<string, string> {
   }
 
   const firstTouch = readStored(window.localStorage, FIRST_TOUCH_STORAGE_KEY);
-  const session = readStored(
-    window.sessionStorage,
-    SESSION_ATTRIBUTION_STORAGE_KEY,
-  );
+  const session = {
+    ...entryAttribution,
+    ...readStored(window.sessionStorage, SESSION_ATTRIBUTION_STORAGE_KEY),
+  };
 
   const props: Record<string, string> = {};
 

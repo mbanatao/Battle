@@ -53,6 +53,21 @@ describe('sanitizeEvent (before_send)', () => {
     expect(result.properties.free_text).toBe('[redacted]');
   });
 
+  it('sanitizes the page URL in session-replay snapshot meta events', () => {
+    const event = {
+      event: '$snapshot',
+      properties: {
+        $snapshot_data: [
+          { type: 4, data: { href: 'https://x.test/book?utm_source=fb&secret=1&ref=7KQ2#a', width: 800 } },
+          { type: 2, data: { node: {} } }, // full snapshot, left untouched
+        ],
+      },
+    };
+    const result = sanitizeEvent(event);
+    const meta = (result.properties.$snapshot_data as Array<{ type: number; data: { href?: string } }>)[0];
+    expect(meta.data.href).toBe('https://x.test/book?utm_source=fb&ref=7KQ2');
+  });
+
   it('also sanitizes $set and $set_once bags', () => {
     const event = {
       properties: {},

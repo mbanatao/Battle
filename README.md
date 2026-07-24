@@ -110,8 +110,11 @@ expose to the browser:
 ### Consent behavior
 
 - On first visit to a public page a small notice offers **Accept analytics** or
-  **Decline**. PostHog is initialized with `opt_out_capturing_by_default`, so
-  **no events, cookies or session recordings are captured until Accept**.
+  **Decline**. PostHog is initialized with `opt_out_capturing_by_default` **and**
+  `opt_out_persistence_by_default`, so **no events, cookies, persisted
+  identifiers or session recordings are created until Accept**.
+- The initial `$pageview` and `outreach_landing_viewed` fire exactly once — the
+  moment a new visitor accepts, or on entry for a returning opted-in visitor.
 - The decision is remembered in `localStorage`. Declining is respected and the
   notice is not shown again.
 - Visitors can change their choice anytime via **Analytics preferences** in the
@@ -127,12 +130,21 @@ group, so PostHog is never even loaded on those pages.
 
 ### Privacy protections
 
-- Session recording masks **every** input, textarea and select; the
-  consultation and inquiry forms are blocked from recording entirely.
-- Console-log recording and request/response body capture are disabled.
-- A `before_send` sanitizer strips unknown query parameters from captured URLs
-  (keeping only approved UTM fields and the opaque `ref`) and removes any
-  personal data from event properties.
+- Session recording masks **every** input type (`maskAllInputs` plus every
+  `maskInputOptions` type) and **all page text** (`maskTextSelector: '*'`); the
+  consultation and inquiry forms are blocked from recording entirely
+  (`blockSelector`).
+- Console-log recording and request/response body **and header** capture are
+  disabled; captured network request URLs are sanitized
+  (`maskCapturedNetworkRequestFn`).
+- A `before_send` sanitizer strips unknown query parameters from captured URLs —
+  including session-replay page URLs on `$snapshot` meta events — keeping only
+  approved UTM fields and the opaque `ref`, and removes any personal data from
+  event properties.
+- Analytics attribution is **not persisted before consent**. The only value
+  written pre-consent is the opaque outreach `ref` (session-scoped), solely so a
+  consultation the visitor chooses to submit can be attributed to its outreach
+  link in the firm's own record — anonymous, first-party, never sent to PostHog.
 - Names, emails, telephone numbers, consultation text, case descriptions and
   uploaded files are **never** sent to PostHog.
 

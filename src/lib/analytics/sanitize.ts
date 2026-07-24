@@ -65,6 +65,32 @@ function sanitizeBag(bag: Record<string, unknown>): void {
 }
 
 /**
+ * Sanitize the page URL recorded in session-replay snapshots. rrweb Meta events
+ * (`type === 4`) carry the top-level browser `href`; we rewrite it through the
+ * URL sanitizer so unknown query parameters are never stored in a recording.
+ */
+function sanitizeSnapshotData(properties: Record<string, unknown>): void {
+  const snapshot = properties.$snapshot_data;
+  if (!Array.isArray(snapshot)) {
+    return;
+  }
+
+  for (const entry of snapshot) {
+    if (!entry || typeof entry !== 'object') {
+      continue;
+    }
+    const record = entry as { type?: unknown; data?: unknown };
+    if (record.type !== 4 || !record.data || typeof record.data !== 'object') {
+      continue;
+    }
+    const data = record.data as { href?: unknown };
+    if (typeof data.href === 'string') {
+      data.href = sanitizeUrl(data.href);
+    }
+  }
+}
+
+/**
  * Sanitize a captured event in place and return it. Returning `null` would drop
  * the event; we never need to, because sensitive routes are excluded upstream.
  */
@@ -75,6 +101,7 @@ export function sanitizeEvent<T extends CaptureLike>(event: T): T {
 
   if (event.properties && typeof event.properties === 'object') {
     sanitizeBag(event.properties);
+    sanitizeSnapshotData(event.properties);
   }
   if (event.$set && typeof event.$set === 'object') {
     sanitizeBag(event.$set);

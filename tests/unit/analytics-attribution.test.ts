@@ -1,17 +1,34 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
-  captureAttribution,
   getAttribution,
   getOutreachRef,
   isValidRef,
   parseAttribution,
+  persistAnalyticsAttribution,
+  rememberEntryAttribution,
+  resetEntryAttribution,
   sanitizeUrl,
 } from '@/lib/analytics/attribution';
 
 afterEach(() => {
   window.localStorage.clear();
   window.sessionStorage.clear();
+  resetEntryAttribution();
 });
+
+/** Serialize every key/value across both storages for PII assertions. */
+function dumpStorage(): string {
+  const parts: string[] = [];
+  for (const storage of [window.localStorage, window.sessionStorage]) {
+    for (let i = 0; i < storage.length; i += 1) {
+      const key = storage.key(i);
+      if (key) {
+        parts.push(`${key}=${storage.getItem(key)}`);
+      }
+    }
+  }
+  return parts.join('&');
+}
 
 describe('parseAttribution', () => {
   it('keeps only approved UTM params and a valid ref', () => {
@@ -70,27 +87,56 @@ describe('sanitizeUrl', () => {
   });
 });
 
-describe('attribution persistence', () => {
-  it('captures first-touch once and refreshes the session', () => {
-    captureAttribution('utm_source=messenger&ref=7KQ2');
+describe('consent-gated persistence', () => {
+  it('does NOT persist analytics attribution before consent', () => {
+    rememberEntryAttribution('utm_source=messenger&utm_campaign=outreach&ref=7KQ2');
+
+    // No analytics stores are written before consent.
+    expect(window.localStorage.getItem('ba.analytics.first_touch')).toBeNull();
+    expect(window.sessionStorage.getItem('ba.analytics.session')).toBeNull();
+
+    // Attribution is still available in memory for post-consent code.
     expect(getAttribution()).toMatchObject({ utm_source: 'messenger', ref: '7KQ2' });
+  });
+
+  it('persists only the opaque lead ref before consent (documented exception)', () => {
+    rememberEntryAttribution('utm_source=messenger&ref=7KQ2&email=a@b.com');
+
+    // Only the anonymous ref is persisted, for first-party lead attribution.
+    expect(window.sessionStorage.getItem('ba.lead.ref')).toBe('7KQ2');
     expect(getOutreachRef()).toBe('7KQ2');
 
-    // A later visit with different attribution must not overwrite first-touch.
-    captureAttribution('utm_source=google');
-    const merged = getAttribution();
-    // first-touch utm_source preserved, session reflects the newest value
-    expect(merged.utm_source).toBe('google');
-    // first-touch is still messenger under the hood; a visit with no params
-    // keeps the stored session value.
-    captureAttribution('');
+    // No analytics attribution (UTM) and nothing personal is stored pre-consent.
+    expect(window.localStorage.getItem('ba.analytics.first_touch')).toBeNull();
+    expect(window.sessionStorage.getItem('ba.analytics.session')).toBeNull();
+
+    const dump = dumpStorage();
+    expect(dump).not.toContain('@');
+    expect(dump).not.toContain('messenger');
+  });
+
+  it('persists first-touch + session attribution only after consent', () => {
+    rememberEntryAttribution('utm_source=messenger&ref=7KQ2');
+    persistAnalyticsAttribution('utm_source=messenger&ref=7KQ2');
+
+    expect(window.localStorage.getItem('ba.analytics.first_touch')).toContain('messenger');
+    expect(window.sessionStorage.getItem('ba.analytics.session')).toContain('messenger');
+    expect(getAttribution()).toMatchObject({ utm_source: 'messenger', ref: '7KQ2' });
     expect(getOutreachRef()).toBe('7KQ2');
   });
 
-  it('stores nothing personal — only anonymous tokens', () => {
-    captureAttribution('utm_source=messenger&ref=7KQ2&email=a@b.com');
-    const raw = window.localStorage.getItem('ba.analytics.first_touch') ?? '';
-    expect(raw).not.toContain('@');
-    expect(raw).not.toContain('email');
+  it('keeps first-touch stable across a later visit', () => {
+    rememberEntryAttribution('utm_source=messenger&ref=7KQ2');
+    persistAnalyticsAttribution('utm_source=messenger&ref=7KQ2');
+
+    // Simulate a later navigation with different attribution.
+    resetEntryAttribution();
+    rememberEntryAttribution('utm_source=google');
+    persistAnalyticsAttribution('utm_source=google');
+
+    const firstTouch = window.localStorage.getItem('ba.analytics.first_touch') ?? '';
+    expect(firstTouch).toContain('messenger'); // first-touch not overwritten
+    expect(getAttribution().utm_source).toBe('google'); // session reflects newest
+    expect(getOutreachRef()).toBe('7KQ2'); // lead ref preserved
   });
 });

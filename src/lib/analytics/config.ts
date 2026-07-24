@@ -54,5 +54,12 @@ export const FIRST_TOUCH_STORAGE_KEY = 'ba.analytics.first_touch';
 /** sessionStorage key holding current-session attribution. */
 export const SESSION_ATTRIBUTION_STORAGE_KEY = 'ba.analytics.session';
 
+/**
+ * sessionStorage key holding ONLY the opaque outreach `ref` for first-party
+ * consultation-lead attribution. This is the single value permitted to persist
+ * before analytics consent — see `attribution.ts` for the documented rationale.
+ */
+export const LEAD_REF_STORAGE_KEY = 'ba.lead.ref';
+
 /** Custom DOM event dispatched whenever the consent decision changes. */
 export const CONSENT_CHANGE_EVENT = 'ba:analytics-consent-change';

@@ -18,7 +18,7 @@ import {
   trackOutreachLandingViewed,
   trackPhoneClicked,
 } from '@/lib/analytics/events';
-import { captureAttribution } from '@/lib/analytics/attribution';
+import { rememberEntryAttribution, resetEntryAttribution } from '@/lib/analytics/attribution';
 
 /** Keys that must never appear on any analytics event. */
 const FORBIDDEN_KEY = /email|phone|name|notes?|message|subject|case|password|address/i;
@@ -35,6 +35,7 @@ function assertNoPii(properties: Record<string, unknown>) {
 afterEach(() => {
   window.localStorage.clear();
   window.sessionStorage.clear();
+  resetEntryAttribution();
   capture.mockReset();
 });
 
@@ -59,7 +60,7 @@ describe('typed analytics events', () => {
   });
 
   it('merges anonymous attribution into conversion events', () => {
-    captureAttribution('utm_source=messenger&utm_campaign=outreach&ref=7KQ2');
+    rememberEntryAttribution('utm_source=messenger&utm_campaign=outreach&ref=7KQ2');
     trackConsultationSubmitted('public_consultation');
     const [event, properties] = capture.mock.calls[0] as [string, Record<string, unknown>];
     expect(event).toBe(ANALYTICS_EVENTS.consultationSubmitted);

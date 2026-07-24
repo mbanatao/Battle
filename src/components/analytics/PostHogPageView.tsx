@@ -1,25 +1,29 @@
 'use client';
 
-import { useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import posthog from 'posthog-js';
 import { sanitizeUrl } from '@/lib/analytics/attribution';
+import { useAnalyticsReady } from '@/lib/analytics/useAnalyticsReady';
 import { isTrackableRoute } from '@/lib/analytics/routes';
 
 /**
- * Captures a single, sanitized `$pageview` per client-side navigation.
+ * Captures a single, sanitized `$pageview` per client-side navigation, and the
+ * initial pageview exactly once — but only after PostHog is initialized and
+ * consent has been granted (`ready`). Because capture is gated on `ready`
+ * rather than on PostHog's opt-out suppression, the first pageview fires once
+ * whether consent was already present at mount or is granted later.
  *
  * PostHog is configured with `capture_pageview: false`, so this is the only
- * source of pageviews. Capture is a no-op while the visitor is opted out, so no
- * event is emitted until analytics consent is accepted. Sensitive routes are
- * additionally excluded here as defense-in-depth.
+ * source of pageviews. Sensitive routes are additionally excluded here.
  */
-export function PostHogPageView() {
+function PostHogPageViewInner() {
+  const ready = useAnalyticsReady();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    if (!posthog.__loaded || !pathname) {
+    if (!ready || !posthog.__loaded || !pathname) {
       return;
     }
 
@@ -37,7 +41,16 @@ export function PostHogPageView() {
       $current_url: sanitizeUrl(url),
       page_path: pathname,
     });
-  }, [pathname, searchParams]);
+  }, [ready, pathname, searchParams]);
 
   return null;
+}
+
+/** Suspense boundary required for `useSearchParams` during static rendering. */
+export function PostHogPageView() {
+  return (
+    <Suspense fallback={null}>
+      <PostHogPageViewInner />
+    </Suspense>
+  );
 }
