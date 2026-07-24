@@ -199,13 +199,51 @@ Implements the approved "I'm not sure — send this for checking" escalation
 - In-workflow embedding of the escalation into New Client/Calls/Schedule/Scan
   (the next vertical: review-before-save + safe drafts).
 
+## Slice B4 — Secretary review-before-save & safe drafts (Calls) (landed)
+
+Begins embedding the DEC-029 secretary-UX safeguards into the actual workflows,
+starting with the Calls desk.
+
+### Delivered
+
+- **Reusable safe-draft engine** — `src/lib/secretary/safe-draft.ts`: a
+  `useSafeDraft` hook that autosaves form values to the browser (debounced) and
+  offers them back after an accidental reload/timeout, plus pure helpers
+  (`serializeDraft`/`parseDraft`/`isMeaningfulDraft`/`draftStorageKey`/
+  `formatDraftSavedAt`) that are unit-tested. Only a non-empty form is treated as
+  a recoverable draft; a successful save clears it.
+- **Review-before-save on the Calls form** — the record flow is now
+  write → **please check** → save: the secretary confirms a plain-language
+  summary before anything is recorded. Ordinary-language validation messages;
+  no raw database errors.
+- **Embedded escalation** — a visible "Not sure about this call? Send it for
+  checking" link routes into the Needs Review lane instead of guessing.
+
+### Verified locally
+
+- ESLint, strict TypeScript, unit tests (`safe-draft` + full suite, 125),
+  production build — green.
+
+### Runs in CI (authenticated fixture)
+
+- `tests/e2e/secretary-safe-draft.spec.ts` — draft autosave survives a reload,
+  is restored, and review-before-save still guards the save.
+- Updated `authenticated-role-homes.spec.ts` callback journey to pass through
+  the new review step.
+
+### Not claimed
+
+- The same pattern embedded into New Client, Schedule and Scan (next slices).
+- Duplicate-contact detection and controlled staff selectors (later verticals).
+- Observed usability; production verification.
+
 ## Releases B (remainder), C, D — not yet implemented
 
 Tracked in `docs/CAPABILITY_REGISTER.md`. Highlights still to build:
-paper-decision reconciliation; secretary in-workflow review-before-save /
-safe drafts / duplicate detection / controlled staff selectors; Dan's Desk
-surfaces; Matter Cover Sheet; complete packet generation and daily
-reconciliation; folder-exception set; local scanner test matrix;
+paper-decision reconciliation; review-before-save/safe drafts extended to
+New Client / Schedule / Scan; duplicate detection and controlled staff
+selectors; Dan's Desk surfaces; Matter Cover Sheet; complete packet generation
+and daily reconciliation; folder-exception set; local scanner test matrix;
 monitoring/runbook/readiness artifacts.
 
 ## External blockers
