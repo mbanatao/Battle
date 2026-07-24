@@ -274,148 +274,75 @@ npm run test:e2e
 Add or update tests at the correct level:
 
 Vitest for domain helpers, components, and error behavior;
-
 pgTAP/RLS tests for database rules and access boundaries;
-
 Playwright for complete user journeys on desktop and mobile.
-
 
 Never delete, skip, weaken, or rewrite a legitimate test only to make CI green.
 
 When a test fails:
 
 1. identify the first meaningful root error;
-
-
 2. separate the root cause from downstream timeouts;
-
-
 3. fix the smallest complete cause;
-
-
 4. rerun the focused test;
-
-
 5. run the full applicable suite.
-
-
 
 Do not treat a local pass as CI verification or production verification.
 
-Pull requests
+## Pull requests
 
 A substantial PR should document:
 
 objective and user outcome;
-
 exact scope;
-
 important files changed;
-
 security and authorization impact;
-
 migration and data impact;
-
 audit behavior;
-
 tests added or changed;
-
 local results;
-
 CI status;
-
 deployment status;
-
 production-verification status;
-
 limitations;
-
 follow-up work;
-
 rollback considerations.
-
 
 Keep the PR draft while required checks are failing or incomplete.
 
-Completion language
+## Completion language
 
 Use precise status language:
 
 planned;
-
 designed;
-
 partially implemented;
-
 implemented locally;
-
 locally tested;
-
 CI-tested;
-
 preview deployed;
-
 production deployed;
-
 production verified with synthetic data;
-
 operationally accepted;
-
 observed with intended users;
-
 externally blocked;
-
 complete under the repository Definition of Done.
-
 
 A page, migration, button, passing unit test, green build, or production deployment alone does not make a feature complete.
 
-Delivery order
+## Delivery order
 
 Follow the current authoritative roadmap, generally:
 
 1. honest public presentation;
-
-
 2. deep role personalization;
-
-
 3. observed paper-first office pilot;
-
-
 4. scanner and operational readiness;
-
-
 5. real-client security, backup, monitoring, recovery, and continuity;
-
-
 6. later module expansion.
-
-
 
 Do not prioritize broad billing, accounting, generic AI, reputation management, marketing analytics, decorative dashboards, or broad integrations before the paper-first pilot and real-client-readiness gates unless the authoritative roadmap changes.
 
-Final rule
+## Final rule
 
 Protect BatallaOS’s security, factual honesty, data integrity, paper-first usability, and maintainability. When uncertain, stop broadening the implementation and surface the uncertainty for review.
-
-### Optional second file
-
-For GitHub Copilot Coding Agent and other coding agents, you can also place a shorter repository-wide copy in:
-
-```text
-AGENTS.md
-```
-
-But avoid maintaining two different rule sets. Make AGENTS.md point to the Copilot file:
-
-# Battle Agent Instructions
-
-All coding agents must follow:
-
-- `.github/copilot-instructions.md`
-- `docs/MASTER_INDEX.md`
-- `docs/PROJECT_STATE.md`
-- `docs/16_DEFINITION_OF_DONE.md`
-
-When these sources conflict, inspect the live repository and report the conflict instead of guessing.

@@ -1,5 +1,16 @@
 # Codex Implementation Contract
 
+## Authoritative repository instructions
+
+All coding agents must also follow:
+
+- `.github/copilot-instructions.md`
+- `docs/MASTER_INDEX.md`
+- `docs/PROJECT_STATE.md`
+- `docs/16_DEFINITION_OF_DONE.md`
+
+When these sources conflict, inspect the live repository and report the conflict instead of guessing.
+
 ## Mission
 
 Build Batalla & Associates Law Office OS according to `docs/MASTER_INDEX.md`. Preserve confidentiality, firm isolation, matter isolation, portal isolation, auditability, public factual accuracy and human legal approval.
