@@ -55,8 +55,11 @@ completed without receiving source records.
 
 The mirror trigger is fail-open for office workflows: an analytics error raises a
 generic warning but never blocks intake or a staff status change. RLS is enabled;
-`anon` and `authenticated` have no access. A PostHog warehouse connection must
-use a dedicated read-only database role limited to this schema/table.
+`anon` and `authenticated` have no access. The migration provisions
+`posthog_warehouse_reader` as a NOLOGIN, non-inheriting role with SELECT access
+only to this reporting table through an explicit RLS policy. Provision its login
+credential out of band when connecting PostHog; never commit or expose that
+credential to the browser.
 
 Start with scheduled incremental warehouse sync. Do not enable Supabase CDC for
 this integration until volume justifies it and a separate security review approves
