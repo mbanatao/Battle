@@ -1,32 +1,31 @@
 /**
- * Central configuration for the PostHog analytics integration.
+ * Central configuration for privacy-safe public-site analytics.
  *
- * Only the *public* project token is ever used client-side. A PostHog personal
- * API key must never appear in this codebase or in the browser bundle.
- *
- * The office site collects legal and client information elsewhere, so analytics
- * is deliberately conservative: it runs only on public marketing routes, never
- * captures form contents, and is gated behind explicit visitor consent.
+ * Only a PostHog public project token may be exposed to the browser. Personal
+ * API keys and Supabase service credentials must never be added here.
  */
 
-/** Public project token. `NEXT_PUBLIC_` so it is readable in the browser. */
-export const POSTHOG_TOKEN = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN ?? '';
+/** Support both the existing production name and the preferred explicit alias. */
+export const POSTHOG_TOKEN =
+  process.env.NEXT_PUBLIC_POSTHOG_KEY ??
+  process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN ??
+  '';
 
-/** Canonical PostHog US ingestion host. Dashboard and replay URLs cannot receive events. */
 export const DEFAULT_POSTHOG_HOST = 'https://us.i.posthog.com';
+export const DEFAULT_POSTHOG_UI_HOST = 'https://us.posthog.com';
 
 /**
- * Normalize a configured host before it reaches the browser SDK.
- *
- * A common setup error is copying a PostHog dashboard or replay URL into
- * `NEXT_PUBLIC_POSTHOG_HOST`. Those URLs load remote configuration assets but
- * cannot ingest events. Convert regional dashboard hosts to their matching
- * ingestion hosts while preserving valid HTTPS reverse-proxy URLs.
+ * Accept a first-party path such as `/ingest`, normalize PostHog regional hosts,
+ * and reject copied dashboard/replay URLs or insecure remote hosts.
  */
 export function normalizePostHogHost(value: string | undefined): string {
   const configured = value?.trim();
   if (!configured) {
     return DEFAULT_POSTHOG_HOST;
+  }
+
+  if (/^\/[A-Za-z0-9/_-]*$/.test(configured)) {
+    return configured.replace(/\/$/, '') || '/ingest';
   }
 
   try {
@@ -38,13 +37,10 @@ export function normalizePostHogHost(value: string | undefined): string {
     if (url.hostname === 'us.posthog.com' || url.hostname === 'us.i.posthog.com') {
       return DEFAULT_POSTHOG_HOST;
     }
-
     if (url.hostname === 'eu.posthog.com' || url.hostname === 'eu.i.posthog.com') {
       return 'https://eu.i.posthog.com';
     }
 
-    // Preserve a valid self-hosted or reverse-proxy path, but never retain
-    // query strings or fragments from a copied browser URL.
     url.search = '';
     url.hash = '';
     return url.toString().replace(/\/$/, '');
@@ -53,21 +49,42 @@ export function normalizePostHogHost(value: string | undefined): string {
   }
 }
 
-/** PostHog ingestion host, normalized defensively for client-side use. */
+export function normalizePostHogUiHost(value: string | undefined): string {
+  const configured = value?.trim();
+  if (!configured) {
+    return DEFAULT_POSTHOG_UI_HOST;
+  }
+
+  try {
+    const url = new URL(configured);
+    if (url.protocol !== 'https:') {
+      return DEFAULT_POSTHOG_UI_HOST;
+    }
+    if (url.hostname === 'eu.posthog.com' || url.hostname === 'eu.i.posthog.com') {
+      return 'https://eu.posthog.com';
+    }
+    if (url.hostname === 'us.posthog.com' || url.hostname === 'us.i.posthog.com') {
+      return DEFAULT_POSTHOG_UI_HOST;
+    }
+    return DEFAULT_POSTHOG_UI_HOST;
+  } catch {
+    return DEFAULT_POSTHOG_UI_HOST;
+  }
+}
+
 export const POSTHOG_HOST = normalizePostHogHost(
-  process.env.NEXT_PUBLIC_POSTHOG_HOST,
+  process.env.NEXT_PUBLIC_POSTHOG_INGEST_HOST ??
+    process.env.NEXT_PUBLIC_POSTHOG_HOST,
 );
 
-/** Analytics is only active when a project token has been configured. */
+export const POSTHOG_UI_HOST = normalizePostHogUiHost(
+  process.env.NEXT_PUBLIC_POSTHOG_UI_HOST,
+);
+
 export function isAnalyticsConfigured(): boolean {
   return POSTHOG_TOKEN.trim().length > 0;
 }
 
-/**
- * The only query-string parameters we ever retain on a captured URL. Everything
- * else is stripped by the URL sanitizer so we never accidentally persist a
- * personal identifier that was appended to a link.
- */
 export const APPROVED_UTM_PARAMS = [
   'utm_source',
   'utm_medium',
@@ -76,10 +93,10 @@ export const APPROVED_UTM_PARAMS = [
   'utm_term',
 ] as const;
 
-/** Opaque outreach reference parameter for individually tracked links. */
 export const OUTREACH_REF_PARAM = 'ref';
+export const LEGACY_OUTREACH_REF_PARAM = 'lead';
 
-/** All query parameters allowed to survive URL sanitization. */
+/** Legacy `lead` is accepted on entry but is rewritten to `ref` before capture. */
 export const APPROVED_QUERY_PARAMS = [
   ...APPROVED_UTM_PARAMS,
   OUTREACH_REF_PARAM,
@@ -87,21 +104,15 @@ export const APPROVED_QUERY_PARAMS = [
 
 export type UtmParam = (typeof APPROVED_UTM_PARAMS)[number];
 
-/** localStorage key recording the visitor's analytics-consent decision. */
 export const CONSENT_STORAGE_KEY = 'ba.analytics.consent';
-
-/** localStorage key holding first-touch attribution (anonymous UTM + ref). */
 export const FIRST_TOUCH_STORAGE_KEY = 'ba.analytics.first_touch';
-
-/** sessionStorage key holding current-session attribution. */
 export const SESSION_ATTRIBUTION_STORAGE_KEY = 'ba.analytics.session';
+export const SESSION_LANDING_PAGE_STORAGE_KEY = 'ba.analytics.landing_page';
 
 /**
- * sessionStorage key holding ONLY the opaque outreach `ref` for first-party
- * consultation-lead attribution. This is the single value permitted to persist
- * before analytics consent — see `attribution.ts` for the documented rationale.
+ * The one pre-consent exception: an opaque, session-scoped outreach reference
+ * used only when the visitor deliberately submits a first-party office form.
  */
 export const LEAD_REF_STORAGE_KEY = 'ba.lead.ref';
 
-/** Custom DOM event dispatched whenever the consent decision changes. */
 export const CONSENT_CHANGE_EVENT = 'ba:analytics-consent-change';
