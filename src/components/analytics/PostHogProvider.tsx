@@ -6,54 +6,83 @@ import posthog from 'posthog-js';
 import { PostHogProvider as PHProvider } from 'posthog-js/react';
 import {
   attributionSuperProperties,
+  clearAnalyticsAttribution,
   persistAnalyticsAttribution,
   rememberEntryAttribution,
 } from '@/lib/analytics/attribution';
-import { CONSENT_CHANGE_EVENT, isAnalyticsConfigured } from '@/lib/analytics/config';
+import {
+  CONSENT_CHANGE_EVENT,
+  isAnalyticsConfigured,
+  POSTHOG_TOKEN,
+} from '@/lib/analytics/config';
 import { hasAcceptedAnalytics } from '@/lib/analytics/consent';
+import { buildPostHogOptions } from '@/lib/analytics/posthog-options';
 import { setAnalyticsReady } from '@/lib/analytics/ready';
 import { isTrackableRoute } from '@/lib/analytics/routes';
-import { buildPostHogOptions } from '@/lib/analytics/posthog-options';
 import { AnalyticsConsentBanner } from './AnalyticsConsentBanner';
 import { PostHogPageView } from './PostHogPageView';
 
+const PRIVACY_MODEL_KEY = 'ba.analytics.privacy_model';
+const PRIVACY_MODEL_VERSION = 'anonymous-v2';
 let initialized = false;
 
 /**
- * Initializes PostHog once and keeps capture gated behind analytics consent.
- *
- * This provider is mounted **only** in the public marketing layout, so PostHog
- * never loads on authenticated dashboard, portal, admin or auth routes. The
- * `isTrackableRoute` guard is an additional safety net.
- *
- * Initialization/consent ordering: PostHog starts opted out
- * (`opt_out_capturing_by_default`). The provider only marks analytics "ready"
- * once PostHog is loaded AND consent is granted. The initial `$pageview` and
- * `outreach_landing_viewed` events are gated on that ready signal, so they fire
- * exactly once — for a new visitor the moment they accept, and for a returning
- * opted-in visitor as soon as the provider mounts.
+ * Remove the legacy per-prospect PostHog identity once. The marker is local
+ * configuration state, not an analytics identifier, and is safe before consent.
  */
+function purgeLegacyPostHogIdentity(): void {
+  try {
+    if (window.localStorage.getItem(PRIVACY_MODEL_KEY) === PRIVACY_MODEL_VERSION) {
+      return;
+    }
+
+    const prefix = `ph_${POSTHOG_TOKEN}`;
+    for (let index = window.localStorage.length - 1; index >= 0; index -= 1) {
+      const key = window.localStorage.key(index);
+      if (key?.startsWith(prefix)) {
+        window.localStorage.removeItem(key);
+      }
+    }
+    for (let index = window.sessionStorage.length - 1; index >= 0; index -= 1) {
+      const key = window.sessionStorage.key(index);
+      if (key?.startsWith(prefix)) {
+        window.sessionStorage.removeItem(key);
+      }
+    }
+
+    for (const cookie of document.cookie.split(';')) {
+      const name = cookie.split('=')[0]?.trim();
+      if (name?.startsWith(prefix)) {
+        document.cookie = `${name}=; Max-Age=0; Path=/; SameSite=Lax`;
+      }
+    }
+
+    window.localStorage.setItem(PRIVACY_MODEL_KEY, PRIVACY_MODEL_VERSION);
+  } catch {
+    // Storage can be unavailable; opt-out and before_send remain the hard gates.
+  }
+}
+
+/** PostHog is mounted only by the public route-group layout. */
 export function PostHogProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const trackable = isTrackableRoute(pathname ?? '/');
 
   useEffect(() => {
     if (!isAnalyticsConfigured() || !trackable) {
+      setAnalyticsReady(false);
       return;
     }
 
-    if (!initialized && !posthog.__loaded) {
-      posthog.init(
-        process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN ?? '',
-        buildPostHogOptions(),
-      );
-      initialized = true;
-    }
+    rememberEntryAttribution(window.location.search, window.location.pathname);
 
-    // Record attribution for this load. Before consent this only keeps the
-    // values in memory (plus the opaque lead ref); nothing analytics-related is
-    // persisted until consent is granted below.
-    rememberEntryAttribution(window.location.search);
+    if (!initialized && !posthog.__loaded) {
+      purgeLegacyPostHogIdentity();
+      posthog.init(POSTHOG_TOKEN, buildPostHogOptions());
+      initialized = true;
+    } else if (posthog.__loaded) {
+      posthog.set_config(buildPostHogOptions());
+    }
 
     function applyConsent() {
       if (!posthog.__loaded) {
@@ -62,23 +91,32 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
 
       if (hasAcceptedAnalytics()) {
         posthog.opt_in_capturing();
-        // Persist first-touch/session attribution now that consent exists.
-        persistAnalyticsAttribution(window.location.search);
+        persistAnalyticsAttribution(
+          window.location.search,
+          window.location.pathname,
+        );
         posthog.register(attributionSuperProperties());
-        // Signal readiness; PostHogPageView / OutreachLandingTracker emit the
-        // initial events exactly once off this transition.
+        posthog.startSessionRecording();
         setAnalyticsReady(true);
-      } else {
-        posthog.opt_out_capturing();
-        setAnalyticsReady(false);
+        return;
       }
+
+      posthog.stopSessionRecording();
+      posthog.opt_out_capturing();
+      for (const key of Object.keys(attributionSuperProperties())) {
+        posthog.unregister(key);
+      }
+      clearAnalyticsAttribution();
+      setAnalyticsReady(false);
     }
 
     applyConsent();
-
     window.addEventListener(CONSENT_CHANGE_EVENT, applyConsent);
+
     return () => {
       window.removeEventListener(CONSENT_CHANGE_EVENT, applyConsent);
+      posthog.stopSessionRecording();
+      setAnalyticsReady(false);
     };
   }, [trackable]);
 
