@@ -4,8 +4,19 @@
 
 create schema if not exists analytics;
 
+do $
+begin
+  if not exists (
+    select 1 from pg_roles where rolname = 'posthog_warehouse_reader'
+  ) then
+    execute 'create role posthog_warehouse_reader nologin nosuperuser nocreatedb nocreaterole noinherit noreplication';
+  end if;
+end;
+$;
+
 revoke all on schema analytics from public, anon, authenticated;
 grant usage on schema analytics to service_role;
+grant usage on schema analytics to posthog_warehouse_reader;
 
 alter table public.inquiries
   add column outreach_ref text,
@@ -111,6 +122,13 @@ create index marketing_funnel_events_ref_idx
 alter table analytics.marketing_funnel_events enable row level security;
 revoke all on analytics.marketing_funnel_events from public, anon, authenticated;
 grant select on analytics.marketing_funnel_events to service_role;
+grant select on analytics.marketing_funnel_events to posthog_warehouse_reader;
+
+create policy marketing_funnel_events_posthog_select
+  on analytics.marketing_funnel_events
+  for select
+  to posthog_warehouse_reader
+  using (true);
 
 create or replace function analytics.mirror_marketing_funnel_event()
 returns trigger
