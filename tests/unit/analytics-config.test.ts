@@ -20,6 +20,10 @@ describe('normalizePostHogHost', () => {
     );
   });
 
+  it('preserves the first-party ingest path', () => {
+    expect(normalizePostHogHost('/ingest')).toBe('/ingest');
+  });
+
   it('preserves a valid HTTPS reverse-proxy path', () => {
     expect(
       normalizePostHogHost('https://analytics.example.com/ingest/?debug=1#test'),
