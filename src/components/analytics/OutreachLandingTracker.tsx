@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { getOutreachRef } from '@/lib/analytics/attribution';
 import { trackOutreachLandingViewed } from '@/lib/analytics/events';
 import { useAnalyticsReady } from '@/lib/analytics/useAnalyticsReady';
 
@@ -19,7 +20,7 @@ export function OutreachLandingTracker() {
   const fired = useRef(false);
 
   useEffect(() => {
-    if (!ready || fired.current) {
+    if (!ready || fired.current || !getOutreachRef()) {
       return;
     }
     fired.current = true;
