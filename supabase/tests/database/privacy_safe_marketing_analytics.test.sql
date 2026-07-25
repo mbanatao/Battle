@@ -1,11 +1,32 @@
 begin;
 
-select plan(31);
+select plan(36);
 
 select has_schema('analytics', 'analytics schema exists');
 select has_table('analytics', 'marketing_funnel_events', 'de-identified funnel table exists');
 select has_column('public', 'inquiries', 'analytics_opt_in', 'inquiries record separate analytics consent');
 select has_column('public', 'consultation_requests', 'analytics_opt_in', 'consultations record separate analytics consent');
+
+select ok(
+  exists (select 1 from pg_roles where rolname = 'posthog_warehouse_reader'),
+  'dedicated PostHog warehouse reader role exists'
+);
+select ok(
+  not (select rolcanlogin from pg_roles where rolname = 'posthog_warehouse_reader'),
+  'warehouse reader remains NOLOGIN until an out-of-band credential is provisioned'
+);
+select ok(
+  has_schema_privilege('posthog_warehouse_reader', 'analytics', 'USAGE'),
+  'warehouse reader can use only the reporting schema'
+);
+select ok(
+  has_table_privilege('posthog_warehouse_reader', 'analytics.marketing_funnel_events', 'SELECT'),
+  'warehouse reader can select de-identified funnel facts'
+);
+select ok(
+  not has_table_privilege('posthog_warehouse_reader', 'analytics.marketing_funnel_events', 'INSERT'),
+  'warehouse reader cannot mutate funnel facts'
+);
 
 select has_function(
   'public',
