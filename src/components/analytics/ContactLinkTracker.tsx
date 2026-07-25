@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import {
+  trackLeadCtaClicked,
   trackMessageClicked,
   trackPhoneClicked,
   type CtaLocation,
@@ -18,23 +19,13 @@ const KNOWN_LOCATIONS: readonly CtaLocation[] = [
 ];
 
 function resolveLocation(anchor: Element): CtaLocation {
-  const holder = anchor.closest('[data-cta-location]');
-  const value = holder?.getAttribute('data-cta-location');
-  if (value && (KNOWN_LOCATIONS as readonly string[]).includes(value)) {
-    return value as CtaLocation;
-  }
-  return 'unknown';
+  const value = anchor.closest('[data-cta-location]')?.getAttribute('data-cta-location');
+  return value && (KNOWN_LOCATIONS as readonly string[]).includes(value)
+    ? (value as CtaLocation)
+    : 'unknown';
 }
 
-/**
- * Delegated tracking for the office's contact call-to-actions.
- *
- * A single capture-phase listener records `phone_clicked` for `tel:` links and
- * `message_clicked` for `mailto:` links anywhere in the public site, so every
- * contact CTA is instrumented without wrapping each anchor. Only the CTA
- * location (never a number or address) is sent; the firm's published contact
- * details are read from markup for routing only.
- */
+/** Delegated, value-free tracking for public high-intent links. */
 export function ContactLinkTracker() {
   useEffect(() => {
     function onClick(event: MouseEvent) {
@@ -44,7 +35,7 @@ export function ContactLinkTracker() {
       }
 
       const anchor = target.closest('a[href]');
-      if (!anchor) {
+      if (!anchor || anchor.closest('[data-ph-no-capture]')) {
         return;
       }
 
@@ -53,8 +44,27 @@ export function ContactLinkTracker() {
 
       if (href.startsWith('tel:')) {
         trackPhoneClicked(location);
-      } else if (href.startsWith('mailto:')) {
+        trackLeadCtaClicked(location, 'phone');
+        return;
+      }
+      if (href.startsWith('mailto:')) {
         trackMessageClicked(location, 'email');
+        trackLeadCtaClicked(location, 'email');
+        return;
+      }
+
+      try {
+        const url = new URL(href, window.location.origin);
+        if (url.origin !== window.location.origin) {
+          return;
+        }
+        if (url.pathname === '/book') {
+          trackLeadCtaClicked(location, 'consultation');
+        } else if (url.pathname === '/inquiry' || url.pathname === '/contact') {
+          trackLeadCtaClicked(location, 'inquiry');
+        }
+      } catch {
+        // Ignore malformed links; never send the raw value to analytics.
       }
     }
 
