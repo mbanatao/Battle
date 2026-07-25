@@ -4,7 +4,7 @@
 
 create schema if not exists analytics;
 
-do $
+do $warehouse_role$
 begin
   if not exists (
     select 1 from pg_roles where rolname = 'posthog_warehouse_reader'
@@ -12,7 +12,7 @@ begin
     execute 'create role posthog_warehouse_reader nologin nosuperuser nocreatedb nocreaterole noinherit noreplication';
   end if;
 end;
-$;
+$warehouse_role$;
 
 revoke all on schema analytics from public, anon, authenticated;
 grant usage on schema analytics to service_role;
