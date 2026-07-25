@@ -1,118 +1,136 @@
 'use client';
 
-/**
- * Client-side PostHog wiring for the public site.
- *
- * Tracking is OFF unless `NEXT_PUBLIC_POSTHOG_KEY` is set, so local/dev and any
- * environment without the key configured behaves exactly as before (no network,
- * no cookies, no provider). Ingestion is routed through the first-party
- * `/ingest` reverse proxy (see `next.config.ts`) so it is not blocked by
- * ad/tracker blockers and shares the site origin.
- *
- * Identity is assigned by outreach LINK, not by scraping form contents. See
- * `LeadTracker` below and `docs/analytics/OUTREACH_LINK_TRACKING.md`.
- */
-
-import { Suspense, useEffect } from 'react';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 import posthog from 'posthog-js';
-import { PostHogProvider as PHProvider, usePostHog } from 'posthog-js/react';
+import { PostHogProvider as PHProvider } from 'posthog-js/react';
+import {
+  attributionSuperProperties,
+  clearAnalyticsAttribution,
+  persistAnalyticsAttribution,
+  rememberEntryAttribution,
+} from '@/lib/analytics/attribution';
+import {
+  CONSENT_CHANGE_EVENT,
+  isAnalyticsConfigured,
+  POSTHOG_TOKEN,
+} from '@/lib/analytics/config';
+import { hasAcceptedAnalytics } from '@/lib/analytics/consent';
+import { buildPostHogOptions } from '@/lib/analytics/posthog-options';
+import { setAnalyticsReady } from '@/lib/analytics/ready';
+import { isTrackableRoute } from '@/lib/analytics/routes';
+import { AnalyticsConsentBanner } from './AnalyticsConsentBanner';
+import { OutreachLandingTracker } from './OutreachLandingTracker';
+import { PostHogPageView } from './PostHogPageView';
 
-const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
-const INGEST_HOST = process.env.NEXT_PUBLIC_POSTHOG_INGEST_HOST ?? '/ingest';
-const UI_HOST = process.env.NEXT_PUBLIC_POSTHOG_UI_HOST ?? 'https://us.posthog.com';
+const PRIVACY_MODEL_KEY = 'ba.analytics.privacy_model';
+const PRIVACY_MODEL_VERSION = 'anonymous-v2';
+let initialized = false;
 
+/**
+ * Remove the legacy per-prospect PostHog identity once. The marker is local
+ * configuration state, not an analytics identifier, and is safe before consent.
+ */
+function purgeLegacyPostHogIdentity(): void {
+  try {
+    if (window.localStorage.getItem(PRIVACY_MODEL_KEY) === PRIVACY_MODEL_VERSION) {
+      return;
+    }
+
+    const prefix = `ph_${POSTHOG_TOKEN}`;
+    for (let index = window.localStorage.length - 1; index >= 0; index -= 1) {
+      const key = window.localStorage.key(index);
+      if (key?.startsWith(prefix)) {
+        window.localStorage.removeItem(key);
+      }
+    }
+    for (let index = window.sessionStorage.length - 1; index >= 0; index -= 1) {
+      const key = window.sessionStorage.key(index);
+      if (key?.startsWith(prefix)) {
+        window.sessionStorage.removeItem(key);
+      }
+    }
+
+    for (const cookie of document.cookie.split(';')) {
+      const name = cookie.split('=')[0]?.trim();
+      if (name?.startsWith(prefix)) {
+        document.cookie = `${name}=; Max-Age=0; Path=/; SameSite=Lax`;
+      }
+    }
+
+    window.localStorage.setItem(PRIVACY_MODEL_KEY, PRIVACY_MODEL_VERSION);
+  } catch {
+    // Storage can be unavailable; opt-out and before_send remain the hard gates.
+  }
+}
+
+/** PostHog is mounted only by the public route-group layout. */
 export function PostHogProvider({ children }: { children: React.ReactNode }) {
-  // No key configured -> render children untouched, zero tracking overhead.
-  if (!POSTHOG_KEY) {
+  const pathname = usePathname();
+  const trackable = isTrackableRoute(pathname ?? '/');
+
+  useEffect(() => {
+    if (!isAnalyticsConfigured() || !trackable) {
+      setAnalyticsReady(false);
+      return;
+    }
+
+    rememberEntryAttribution(window.location.search, window.location.pathname);
+
+    if (!initialized && !posthog.__loaded) {
+      purgeLegacyPostHogIdentity();
+      posthog.init(POSTHOG_TOKEN, buildPostHogOptions());
+      initialized = true;
+    } else if (posthog.__loaded) {
+      posthog.set_config(buildPostHogOptions());
+    }
+
+    function applyConsent() {
+      if (!posthog.__loaded) {
+        return;
+      }
+
+      if (hasAcceptedAnalytics()) {
+        posthog.opt_in_capturing();
+        persistAnalyticsAttribution(
+          window.location.search,
+          window.location.pathname,
+        );
+        posthog.register(attributionSuperProperties());
+        posthog.startSessionRecording();
+        setAnalyticsReady(true);
+        return;
+      }
+
+      posthog.stopSessionRecording();
+      posthog.opt_out_capturing();
+      for (const key of Object.keys(attributionSuperProperties())) {
+        posthog.unregister(key);
+      }
+      clearAnalyticsAttribution();
+      setAnalyticsReady(false);
+    }
+
+    applyConsent();
+    window.addEventListener(CONSENT_CHANGE_EVENT, applyConsent);
+
+    return () => {
+      window.removeEventListener(CONSENT_CHANGE_EVENT, applyConsent);
+      posthog.stopSessionRecording();
+      setAnalyticsReady(false);
+    };
+  }, [trackable]);
+
+  if (!isAnalyticsConfigured()) {
     return <>{children}</>;
   }
 
-  return <ConfiguredPostHogProvider>{children}</ConfiguredPostHogProvider>;
-}
-
-function ConfiguredPostHogProvider({ children }: { children: React.ReactNode }) {
-  useEffect(() => {
-    if (posthog.__loaded) {
-      return;
-    }
-    posthog.init(POSTHOG_KEY as string, {
-      api_host: INGEST_HOST,
-      ui_host: UI_HOST,
-      // Only create person profiles once a visitor is identified (via their
-      // outreach link). Keeps anonymous traffic cheap and unnamed.
-      person_profiles: 'identified_only',
-      // App Router pageviews are captured manually in RouteTracker.
-      capture_pageview: false,
-      capture_pageleave: true,
-      autocapture: true,
-      // Session replay masks user input by default. We keep that default so the
-      // substance of an intake (someone's legal problem) is never sent to a
-      // third party. Do not disable input masking on this site.
-      persistence: 'localStorage+cookie',
-    });
-  }, []);
-
   return (
     <PHProvider client={posthog}>
-      <Suspense fallback={null}>
-        <RouteTracker />
-      </Suspense>
+      <PostHogPageView />
+      <OutreachLandingTracker />
       {children}
+      <AnalyticsConsentBanner />
     </PHProvider>
   );
-}
-
-/**
- * Fires manual `$pageview` events on App Router navigation and performs
- * outreach-link identification.
- */
-function RouteTracker() {
-  const posthogClient = usePostHog();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-
-  // Outreach-link identity: `?lead=<token>` (or legacy `?ref=`) ties this
-  // browser — and its whole past/future clickstream — to the specific person
-  // that link was minted for.
-  useEffect(() => {
-    if (!posthogClient) {
-      return;
-    }
-    const token = searchParams.get('lead') ?? searchParams.get('ref');
-    if (!token) {
-      return;
-    }
-
-    const distinctId = `lead_${token}`;
-    posthogClient.identify(distinctId, { lead_token: token });
-    // Stick the token to every subsequent event, even after it leaves the URL.
-    posthogClient.register({ lead_token: token });
-
-    // Count the outreach landing once per session per token — this event drives
-    // the `campaign_visitor` custom tag.
-    const seenKey = `ph_outreach_seen_${token}`;
-    if (typeof window !== 'undefined' && !window.sessionStorage.getItem(seenKey)) {
-      posthogClient.capture('outreach_landing_viewed', {
-        lead_token: token,
-        landing_path: pathname,
-      });
-      window.sessionStorage.setItem(seenKey, '1');
-    }
-  }, [posthogClient, searchParams, pathname]);
-
-  // Manual pageview for App Router (capture_pageview is disabled above).
-  useEffect(() => {
-    if (!posthogClient) {
-      return;
-    }
-    let url = window.location.origin + pathname;
-    const query = searchParams.toString();
-    if (query) {
-      url += `?${query}`;
-    }
-    posthogClient.capture('$pageview', { $current_url: url });
-  }, [posthogClient, pathname, searchParams]);
-
-  return null;
 }

@@ -1,83 +1,63 @@
 #!/usr/bin/env node
 /**
- * Mint a unique outreach link for one prospect.
+ * Mint a privacy-safe outreach link.
  *
- * Each link carries a random `?lead=<token>`. When the prospect opens it, the
- * site identifies their browser as `lead_<token>` in PostHog and stitches their
- * whole visit (and return visits) to that person — so you can sort prospects by
- * engagement and see who is most interested.
- *
- * The prospect's real NAME (if you pass one) is written as a PostHog person
- * property so the person shows up named in the UI. Names live in PostHog only —
- * never committed to this repo.
- *
- * Usage:
- *   node scripts/mint-lead-link.mjs --name "Juan Dela Cruz"
- *   node scripts/mint-lead-link.mjs --name "Maria Santos" --note "referral: Atty. Cruz" --path /book
- *   node scripts/mint-lead-link.mjs                       # anonymous token only
- *
- * Env (optional):
- *   NEXT_PUBLIC_SITE_URL        base URL for the link (default https://battletested.vercel.app)
- *   NEXT_PUBLIC_POSTHOG_KEY     public project token; required only to pre-set the name
- *   POSTHOG_CAPTURE_HOST        default https://us.i.posthog.com
+ * The `ref` is an opaque campaign code. It must be mapped to a prospect only in
+ * the firm's protected system of record, never in PostHog, a URL label, git, or
+ * this script's arguments/output.
  */
 
 import crypto from 'node:crypto';
 
 function getArg(flag, fallback = undefined) {
-  const i = process.argv.indexOf(flag);
-  return i !== -1 && process.argv[i + 1] ? process.argv[i + 1] : fallback;
+  const index = process.argv.indexOf(flag);
+  return index !== -1 && process.argv[index + 1] ? process.argv[index + 1] : fallback;
 }
 
-const name = getArg('--name');
-const note = getArg('--note');
-const path = getArg('--path', '/');
-const base = (getArg('--base', process.env.NEXT_PUBLIC_SITE_URL) ?? 'https://battletested.vercel.app').replace(/\/+$/, '');
+if (process.argv.includes('--name') || process.argv.includes('--note')) {
+  console.error('Do not pass names or notes. Store any person-to-ref mapping only in the protected office system.');
+  process.exit(1);
+}
 
-const token = crypto.randomBytes(6).toString('base64url'); // ~8 url-safe chars
-const distinctId = `lead_${token}`;
+function campaignValue(flag, fallback) {
+  const raw = String(getArg(flag, fallback) ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, '-')
+    .replace(/[^a-z0-9._~-]/g, '')
+    .slice(0, 100);
 
-const normalizedPath = path.startsWith('/') ? path : `/${path}`;
-const link = `${base}${normalizedPath}?lead=${token}`;
-
-async function preSetPerson() {
-  const key = process.env.NEXT_PUBLIC_POSTHOG_KEY;
-  if (!key || !name) return false;
-
-  const host = (process.env.POSTHOG_CAPTURE_HOST ?? 'https://us.i.posthog.com').replace(/\/+$/, '');
-  const set = {
-    name,
-    lead_token: token,
-    lead_source: 'outreach',
-    lead_link_created_at: new Date().toISOString(),
-  };
-  if (note) set.lead_note = note;
-
-  const res = await fetch(`${host}/capture/`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      api_key: key,
-      event: '$identify',
-      distinct_id: distinctId,
-      properties: { $set: set },
-    }),
-  });
-  if (!res.ok) {
-    console.error(`\n! Could not pre-set name in PostHog (HTTP ${res.status}). The link still works; name will attach on first visit or can be set in the UI.`);
-    return false;
+  if (!/^[a-z0-9][a-z0-9._~-]{0,99}$/.test(raw)) {
+    console.error(`${flag} must be a non-personal campaign slug.`);
+    process.exit(1);
   }
-  return true;
+  return raw;
 }
 
-const named = await preSetPerson();
+const base = String(
+  getArg('--base', process.env.NEXT_PUBLIC_SITE_URL) ?? 'https://battletested.vercel.app',
+).replace(/\/+$/, '');
+const pathArg = String(getArg('--path', '/'));
+if (!/^\/[A-Za-z0-9/_-]*$/.test(pathArg)) {
+  console.error('--path must be a site pathname such as / or /book.');
+  process.exit(1);
+}
+
+const ref = crypto.randomBytes(12).toString('base64url');
+const params = new URLSearchParams({
+  ref,
+  utm_source: campaignValue('--source', 'direct-outreach'),
+  utm_medium: campaignValue('--medium', 'outreach'),
+  utm_campaign: campaignValue('--campaign', 'general'),
+});
+const content = getArg('--content');
+if (content) {
+  params.set('utm_content', campaignValue('--content', content));
+}
 
 console.log('');
-console.log('Prospect :', name ?? '(anonymous — no name set)');
-if (note) console.log('Note     :', note);
-console.log('Token    :', token);
-console.log('PostHog  :', distinctId, named ? '(name pre-set)' : '(name not set)');
-console.log('');
+console.log('Anonymous outreach ref:', ref);
 console.log('Send this link:');
-console.log(link);
+console.log(`${base}${pathArg}?${params.toString()}`);
 console.log('');
+console.log('Keep any person-to-ref mapping only in the protected office system.');

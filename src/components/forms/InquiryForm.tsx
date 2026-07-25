@@ -6,6 +6,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import {
+  trackInquiryStarted,
+  trackInquirySubmissionFailed,
+  trackInquirySubmitted,
+  type FailureReason,
+} from '@/lib/analytics/events';
+import { getSubmissionAttribution } from '@/lib/analytics/submission';
 
 interface SubmissionState {
   kind: 'idle' | 'submitting' | 'success' | 'error';
@@ -14,10 +21,26 @@ interface SubmissionState {
 }
 
 const initialState: SubmissionState = { kind: 'idle', message: '' };
+const FORM_ID = 'public_inquiry' as const;
+
+function reasonForStatus(status: number): FailureReason {
+  if (status === 422 || status === 400) return 'validation';
+  if (status === 429) return 'rate_limited';
+  if (status >= 500) return 'unavailable';
+  return 'rejected';
+}
 
 export function InquiryForm() {
   const [state, setState] = useState<SubmissionState>(initialState);
   const idempotencyKey = useRef<string | null>(null);
+  const started = useRef(false);
+
+  function handleStart() {
+    if (!started.current) {
+      started.current = true;
+      trackInquiryStarted(FORM_ID);
+    }
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -35,9 +58,11 @@ export function InquiryForm() {
       message: formData.get('message'),
       consent: formData.get('consent') === 'on',
       website: formData.get('website'),
+      ...getSubmissionAttribution(),
     };
 
     idempotencyKey.current ??= crypto.randomUUID();
+    let failureReason: FailureReason = 'unknown';
 
     try {
       const response = await fetch('/api/public/inquiries', {
@@ -51,15 +76,18 @@ export function InquiryForm() {
       const result = (await response.json()) as { message?: string; reference?: string };
 
       if (!response.ok) {
+        failureReason = reasonForStatus(response.status);
         throw new Error(result.message ?? 'The inquiry could not be submitted.');
       }
-
       if (!result.reference) {
+        failureReason = 'unavailable';
         throw new Error('The office reference could not be confirmed. Please contact the office.');
       }
 
       form.reset();
       idempotencyKey.current = null;
+      started.current = false;
+      trackInquirySubmitted(FORM_ID);
       setState({
         kind: 'success',
         message:
@@ -67,6 +95,10 @@ export function InquiryForm() {
         reference: result.reference,
       });
     } catch (error) {
+      if (error instanceof TypeError) {
+        failureReason = 'network';
+      }
+      trackInquirySubmissionFailed(FORM_ID, failureReason);
       setState({
         kind: 'error',
         message: error instanceof Error ? error.message : 'The inquiry could not be submitted.',
@@ -75,7 +107,14 @@ export function InquiryForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+    <form
+      onSubmit={handleSubmit}
+      onFocusCapture={handleStart}
+      onChangeCapture={handleStart}
+      className="space-y-6 ph-no-capture"
+      data-ph-no-capture=""
+      noValidate
+    >
       <div className="grid gap-6 md:grid-cols-2">
         <Field label="Full name" htmlFor="fullName">
           <Input id="fullName" name="fullName" autoComplete="name" required minLength={2} maxLength={150} />

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { AnalyticsPreferencesButton } from '@/components/analytics/AnalyticsPreferencesButton';
 import { BrandMark } from '@/components/brand/BrandMark';
 import { OfficeContactDetails } from '@/components/public/OfficeContact';
 import { FIRM_IDENTITY } from '@/lib/firm/identity';
@@ -50,6 +51,7 @@ export function PublicFooter() {
                 {link.label}
               </Link>
             ))}
+            <AnalyticsPreferencesButton className="hover:text-primary-foreground" />
           </div>
         </div>
       </div>

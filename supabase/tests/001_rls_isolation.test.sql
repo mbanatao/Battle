@@ -132,7 +132,7 @@ insert into public.matter_memberships (firm_id, matter_id, user_id, access_level
 select ok(
   not has_function_privilege(
     'anon',
-    'public.submit_public_inquiry(text,text,text,text,text,text,text,boolean,text,uuid,uuid,text)',
+    'public.submit_public_inquiry(text,text,text,text,text,text,text,boolean,text,uuid,uuid,text,text,text,text,text,text,text,text,boolean)',
     'EXECUTE'
   ),
   'anonymous callers cannot bypass the server route and execute the inquiry RPC directly'
@@ -141,7 +141,7 @@ select ok(
 select ok(
   not has_function_privilege(
     'authenticated',
-    'public.submit_public_inquiry(text,text,text,text,text,text,text,boolean,text,uuid,uuid,text)',
+    'public.submit_public_inquiry(text,text,text,text,text,text,text,boolean,text,uuid,uuid,text,text,text,text,text,text,text,text,boolean)',
     'EXECUTE'
   ),
   'authenticated callers cannot execute the service-only inquiry RPC directly'
@@ -150,7 +150,7 @@ select ok(
 select ok(
   has_function_privilege(
     'service_role',
-    'public.submit_public_inquiry(text,text,text,text,text,text,text,boolean,text,uuid,uuid,text)',
+    'public.submit_public_inquiry(text,text,text,text,text,text,text,boolean,text,uuid,uuid,text,text,text,text,text,text,text,text,boolean)',
     'EXECUTE'
   ),
   'the trusted server role can execute the inquiry RPC'
