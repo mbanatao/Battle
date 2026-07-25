@@ -1,6 +1,6 @@
 begin;
 
-select plan(29);
+select plan(31);
 
 select has_schema('analytics', 'analytics schema exists');
 select has_table('analytics', 'marketing_funnel_events', 'de-identified funnel table exists');
