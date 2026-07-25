@@ -39,10 +39,18 @@ describe('parseAttribution', () => {
       utm_source: 'messenger',
       utm_medium: 'direct',
       utm_campaign: 'outreach',
-      utm_content: 'lead_7KQ2',
+      utm_content: 'lead_7kq2',
       utm_term: 'civil',
       ref: '7KQ2',
     });
+  });
+
+  it('accepts legacy lead links but rewrites them to the safe ref key', () => {
+    expect(parseAttribution('lead=7KQ2&utm_source=Direct Outreach')).toEqual({
+      ref: '7KQ2',
+      utm_source: 'direct-outreach',
+    });
+    expect(sanitizeUrl('/book?lead=7KQ2&name=drop')).toBe('/book?ref=7KQ2');
   });
 
   it('drops an invalid (non-opaque) ref', () => {
