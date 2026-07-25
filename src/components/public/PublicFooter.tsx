@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { BanataoMakerMark } from '@/components/brand/BanataoMakerMark';
 import { BrandMark } from '@/components/brand/BrandMark';
 import { OfficeContactDetails } from '@/components/public/OfficeContact';
 import { FIRM_IDENTITY } from '@/lib/firm/identity';
@@ -54,8 +55,9 @@ export function PublicFooter() {
         </div>
       </div>
       <div className="border-t border-primary-foreground/10 py-5">
-        <div className="container text-xs text-primary-foreground/55">
-          © {new Date().getFullYear()} {FIRM_IDENTITY.officialName}. All rights reserved.
+        <div className="container flex flex-col gap-4 text-xs text-primary-foreground/55 sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} {FIRM_IDENTITY.officialName}. All rights reserved.</p>
+          <BanataoMakerMark />
         </div>
       </div>
     </footer>

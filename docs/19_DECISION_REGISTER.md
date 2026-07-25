@@ -36,6 +36,7 @@
 | DEC-030 | Atty. Batalla's primary experience is an actual decision queue and Print Center, not an analytics wall. Dan's primary experience includes attributed recommendations, permission-scoped relationships/referrals, controlled knowledge and Print My Packet. | Approved |
 | DEC-031 | The matter workspace must be redesigned around a printable Matter Cover Sheet that keeps matter identity, client, responsible lawyer, next action, deadline, confidentiality and physical-folder custody visible. | Approved |
 | DEC-032 | On 2026-07-25, the owner approved publication of the supplied portrait and the public profile **Dan Devey “Nong Dan” Tejada — Director of External Affairs & Community Partnerships**, with the biography: “A trusted community connector with deep roots in Aklan, Nong Dan leads relationship-building, external coordination, and strategic partnerships for Batalla & Associates.” This public presentation does not identify him as an attorney and does not change internal authority or access. | Approved |
+| DEC-033 | On 2026-07-26, the owner approved the Banatao Systems **Red Apple** as the shared ownership mark for every Banatao-built platform. In BatallaOS it appears as a subordinate maker's mark in the footer and application metadata. It identifies Banatao Systems as the builder but does not replace or compete with the Batalla & Associates office identity. | Approved |
 
 ## Needs firm approval before implementation or public launch
 

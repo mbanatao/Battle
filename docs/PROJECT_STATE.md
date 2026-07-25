@@ -174,6 +174,8 @@ The target experience is fully consolidated in `31_PERSONALIZED_PAPER_FIRST_MAST
 - Publish the already-approved official name, address, contact information and exact four services.
 - Lead with Call the Office and Request Consultation.
 - Add real approved team photography and a Meet the Team structure.
+- Display the approved Banatao Systems Red Apple as a subordinate ownership mark,
+  not as the office logo.
 - Replace generic legal-template logo treatment through the approved identity workflow.
 - Keep unverified titles, biographies, credentials, testimonials and case-result claims unpublished.
 
@@ -248,7 +250,7 @@ The target experience is fully consolidated in `31_PERSONALIZED_PAPER_FIRST_MAST
 
 ## Present but incomplete
 
-- **Public website:** secure forms and public shell exist; approved identity/contact/services are not yet fully published, public copy still contains project/development language, real team photography is not implemented and the generic scale mark is not final branding.
+- **Public website:** secure forms and public shell exist; approved identity/contact/services are not yet fully published, public copy still contains project/development language, real team photography is not implemented and the generic scale mark is not final office branding. The approved Banatao Systems Red Apple is a separate ownership mark and does not resolve `OPEN-024`.
 - **Contacts:** list/intake-party capture exist; full CRUD, mature duplicate review/merge, relationship management and mature conflict search remain incomplete.
 - **Matters:** list, access, chronology and notes exist; Matter Cover Sheet, complete lifecycle, team administration and consistent audited mutations remain incomplete.
 - **Tasks/deadlines:** basic lists and assignments exist; mature mutation, dependencies, reminders, source/calculation history, escalation and print output remain incomplete.
