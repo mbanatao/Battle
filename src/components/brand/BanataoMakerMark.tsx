@@ -13,21 +13,26 @@ type BanataoMakerMarkProps = {
 export function BanataoMakerMark({ className = '' }: BanataoMakerMarkProps) {
   return (
     <p
-      className={`inline-flex items-center gap-2.5 text-primary-foreground/60 ${className}`.trim()}
+      className={`inline-flex items-center gap-3 text-primary-foreground/60 ${className}`.trim()}
       data-banatao-maker-mark="true"
       data-banatao-kit-version="1.0"
       data-banatao-platform="battle"
       data-banatao-placement="footer"
     >
       <Image
-        src="/brand/banatao/red-apple-mark-64.png"
-        width={32}
-        height={32}
+        src="/brand/banatao/red-apple-mark-96.png"
+        width={45}
+        height={48}
         alt=""
-        className="h-8 w-auto shrink-0"
+        className="h-12 w-auto shrink-0"
       />
-      <span className="text-[11px] font-medium uppercase tracking-[0.16em]">
-        Built by <span className="text-primary-foreground/85">Banatao Systems</span>
+      <span className="flex flex-col gap-1 leading-none">
+        <span className="text-[9px] font-semibold uppercase tracking-[0.22em]">
+          Built by
+        </span>
+        <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary-foreground/85">
+          Banatao Systems
+        </span>
       </span>
     </p>
   );
