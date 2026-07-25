@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { DAN_TEJADA_PORTRAIT_SRC } from '@/lib/team/dan-tejada-portrait';
 import {
   TEAM_DIRECTORY,
   initialsFor,
@@ -29,10 +30,17 @@ function makeProfile(overrides: Partial<TeamMemberProfile>): TeamMemberProfile {
 }
 
 describe('team content approval pipeline', () => {
-  it('publishes NO team member by default (nothing is approved for publication)', () => {
-    expect(TEAM_DIRECTORY).toHaveLength(0);
-    expect(publicTeam()).toHaveLength(0);
-    expect(internalTeam()).toHaveLength(0);
+  it('publishes only the owner-approved public profile by default', () => {
+    expect(TEAM_DIRECTORY).toHaveLength(1);
+    expect(publicTeam()).toHaveLength(1);
+    expect(internalTeam()).toHaveLength(1);
+    expect(publicTeam()[0]).toMatchObject({
+      id: 'dan-tejada',
+      approvedFullName: 'Dan Yves “Nong Dan” Tejada',
+      approvedPublicTitle: 'Director of External Affairs & Community Partnerships',
+      approvalState: 'approved_public',
+      permissionEvidenceRef: 'DEC-032',
+    });
   });
 
   it('never publishes a draft or pending profile publicly', () => {
@@ -41,6 +49,7 @@ describe('team content approval pipeline', () => {
       approvedPublicTitle: 'Synthetic Title',
       approvalState: 'draft',
       publicVisibility: true,
+      permissionEvidenceRef: 'SYNTHETIC-APPROVAL',
     });
     const pending = makeProfile({ ...draft, approvalState: 'pending_approval' });
     const internalOnly = makeProfile({
@@ -49,18 +58,25 @@ describe('team content approval pipeline', () => {
       approvalState: 'approved_internal',
       publicVisibility: true,
       internalVisibility: true,
+      permissionEvidenceRef: 'SYNTHETIC-APPROVAL',
     });
 
     expect(isPubliclyPublishable(draft)).toBe(false);
     expect(isPubliclyPublishable(pending)).toBe(false);
     expect(isPubliclyPublishable(internalOnly)).toBe(false);
-    // approved_internal is visible internally, but never public.
     expect(isInternallyVisible(internalOnly)).toBe(true);
   });
 
-  it('requires approved_public plus name and title to publish', () => {
+  it('requires approved_public plus name, title and approval evidence to publish', () => {
     const missingTitle = makeProfile({
       approvedFullName: 'Synthetic Person',
+      approvalState: 'approved_public',
+      publicVisibility: true,
+      permissionEvidenceRef: 'SYNTHETIC-APPROVAL',
+    });
+    const missingEvidence = makeProfile({
+      approvedFullName: 'Synthetic Person',
+      approvedPublicTitle: 'Synthetic Title',
       approvalState: 'approved_public',
       publicVisibility: true,
     });
@@ -73,8 +89,9 @@ describe('team content approval pipeline', () => {
     });
 
     expect(isPubliclyPublishable(missingTitle)).toBe(false);
+    expect(isPubliclyPublishable(missingEvidence)).toBe(false);
     expect(isPubliclyPublishable(complete)).toBe(true);
-    expect(publicTeam([missingTitle, complete])).toEqual([complete]);
+    expect(publicTeam([missingTitle, missingEvidence, complete])).toEqual([complete]);
   });
 
   it('withdrawn profiles are never shown', () => {
@@ -84,9 +101,19 @@ describe('team content approval pipeline', () => {
       approvalState: 'withdrawn',
       publicVisibility: true,
       internalVisibility: true,
+      permissionEvidenceRef: 'SYNTHETIC-APPROVAL',
     });
     expect(isPubliclyPublishable(withdrawn)).toBe(false);
     expect(isInternallyVisible(withdrawn)).toBe(false);
+  });
+
+  it('assembles the approved portrait into a valid WebP data asset', () => {
+    const encoded = DAN_TEJADA_PORTRAIT_SRC.replace('data:image/webp;base64,', '');
+    const bytes = Buffer.from(encoded, 'base64');
+
+    expect(bytes).toHaveLength(15_268);
+    expect(bytes.subarray(0, 4).toString('ascii')).toBe('RIFF');
+    expect(bytes.subarray(8, 12).toString('ascii')).toBe('WEBP');
   });
 
   it('derives safe initials for the fallback avatar', () => {

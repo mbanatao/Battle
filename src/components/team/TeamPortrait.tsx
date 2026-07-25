@@ -44,6 +44,7 @@ export function TeamPortrait({
         alt={alt}
         fill
         sizes={responsiveSizes}
+        unoptimized={src.startsWith('data:')}
         style={{ objectFit: 'cover', objectPosition: `${focalPoint.x * 100}% ${focalPoint.y * 100}%` }}
       />
     </span>

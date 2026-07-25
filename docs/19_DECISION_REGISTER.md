@@ -35,6 +35,7 @@
 | DEC-029 | Secretary workflows must use review-before-save, safe drafts and recovery, controlled staff choices, duplicate protection, ordinary-language errors and a visible `I'm not sure — send this for checking` escalation path. | Approved |
 | DEC-030 | Atty. Batalla's primary experience is an actual decision queue and Print Center, not an analytics wall. Dan's primary experience includes attributed recommendations, permission-scoped relationships/referrals, controlled knowledge and Print My Packet. | Approved |
 | DEC-031 | The matter workspace must be redesigned around a printable Matter Cover Sheet that keeps matter identity, client, responsible lawyer, next action, deadline, confidentiality and physical-folder custody visible. | Approved |
+| DEC-032 | On 2026-07-25, the owner approved publication of the supplied portrait and the public profile **Dan Yves “Nong Dan” Tejada — Director of External Affairs & Community Partnerships**, with the biography: “A trusted community connector with deep roots in Aklan, Nong Dan leads relationship-building, external coordination, and strategic partnerships for Batalla & Associates.” This public presentation does not identify him as an attorney and does not change internal authority or access. | Approved |
 
 ## Needs firm approval before implementation or public launch
 
@@ -58,10 +59,15 @@
 | OPEN-017 | Whether firm admins may access matter contents by default. | Metadata only; explicit matter access. |
 | OPEN-019 | Physical-folder label format, cabinet/location codes, approved printer/scanner equipment and daily movement responsibility. | Keep configurable placeholders and use synthetic pilot records only. |
 | OPEN-020 | Named role representatives and acceptance schedule for Atty. Batalla, Dan and secretary usability sign-off. | No internal cutover until observed synthetic-data pilot and paper/digital reconciliation sign-off. |
-| OPEN-021 | Exact internal and public styling of Devey Dan V. Tejada's name and title, including whether the displayed title is Associate, Senior Associate or Trusted Senior Associate. | Internally use “Dan Tejada — Trusted Senior Associate” for prototypes; do not publish the title until the firm confirms it in writing. |
 | OPEN-022 | Final landline publication formatting, including whether to display the Metro Manila area code `(02)` and international form. | Display `8186 0356` as owner-provided until confirmed by a real phone test. |
-| OPEN-023 | Mapping of each supplied team portrait to an approved full name, public title, factual biography, alt text and written publication permission. | Keep the owner-supplied portrait as an internal implementation reference; do not publish or commit a public asset association until approved. |
 | OPEN-024 | Final approved office logo artwork and whether the supplied historical mark may be redrawn, simplified or replaced for public and print use. | Preserve the approved black/gold/ivory direction; do not claim a generic scale icon is the final office logo. |
+
+## Resolved approval items
+
+| ID | Resolution | Approved decision |
+|---|---|---|
+| OPEN-021 | Exact public styling of Dan Tejada's name and title was approved on 2026-07-25. | DEC-032 |
+| OPEN-023 | The supplied portrait was mapped to the approved name, public title, biography and alt text, with owner publication approval on 2026-07-25. | DEC-032 |
 
 ## Decision process
 
