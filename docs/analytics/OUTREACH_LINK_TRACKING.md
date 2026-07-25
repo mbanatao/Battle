@@ -1,63 +1,51 @@
-# Outreach link tracking (per-person analytics)
+# Privacy-safe outreach link tracking
 
-Goal: for outreach, give each prospect a **unique link** so that when they visit,
-PostHog knows exactly which person it is and stitches their whole visit together.
-You then sort prospects by engagement to see who is most interested.
+Outreach links use an opaque `ref` plus non-personal UTM campaign slugs. PostHog
+must never receive a prospect's name, contact details, notes, legal issue, or a
+person-to-ref mapping.
 
-Identity comes from the **link you assigned**, not from scraping the intake form.
-The substance of anyone's legal problem is never sent to PostHog.
-
-## How it works
-
-1. `scripts/mint-lead-link.mjs` generates a link with a random `?lead=<token>`.
-2. When the prospect opens it, `src/components/analytics/PostHogProvider.tsx`:
-   - calls `posthog.identify('lead_<token>', { lead_token })`,
-   - registers `lead_token` as a super property (stays on every later event, even
-     after the token leaves the URL),
-   - fires `outreach_landing_viewed` once per session (this drives the
-     `campaign_visitor` custom tag).
-3. Every pageview, click (autocapture) and session replay for that browser is now
-   attributed to that person — including their earlier anonymous browsing on the
-   same browser.
-
-## Setup (one time)
-
-1. Set `NEXT_PUBLIC_POSTHOG_KEY` (the **public** project token, `phc_…`) in the
-   deployment env. Leaving it blank disables all tracking.
-2. Deploy. Ingestion is reverse-proxied through `/ingest` (see `next.config.ts`).
-
-## Minting a link per prospect
+## Generate a link
 
 ```bash
-# Named prospect (name is stored in PostHog, not in git):
-node scripts/mint-lead-link.mjs --name "Juan Dela Cruz"
-
-# With a note and a specific landing page:
-node scripts/mint-lead-link.mjs --name "Maria Santos" --note "referral: Atty. Cruz" --path /book
-
-# Anonymous token only:
-node scripts/mint-lead-link.mjs
+node scripts/mint-lead-link.mjs \
+  --path /book \
+  --source direct-outreach \
+  --medium outreach \
+  --campaign july-consultations \
+  --content hero-a
 ```
 
-`--name` pre-sets the person's name in PostHog via the public capture endpoint, so
-they appear named immediately. Prospect names are **never** committed to this repo.
+The script prints a URL such as:
 
-## Seeing who is most interested
+```text
+https://battletested.vercel.app/book?ref=<opaque>&utm_source=direct-outreach&utm_medium=outreach&utm_campaign=july-consultations&utm_content=hero-a
+```
 
-In PostHog → Persons, or a Trends/SQL insight grouped by person, sort by event count
-/ session count / pageviews. High-engagement `lead_*` people are your hottest
-prospects. Their `custom_tags` (which you configured) further classify intent.
+`?lead=<opaque>` remains accepted for old links, but the browser rewrites it to
+`ref` before any analytics capture. Never put a name, email address, telephone
+number, client number, matter number, or descriptive note in any URL parameter.
+The script rejects the old `--name` and `--note` arguments.
 
-## Privacy / compliance (read this)
+## Identity boundary
 
-Assigning a persistent identifier to a named person and recording their behavior is
-personal-data processing. Because this is a law office serving Philippine clients:
+- PostHog is configured with `person_profiles: 'never'` and the application does
+  not call `identify`, `alias`, or person-property methods.
+- A `ref` is a campaign/outreach code, not a PostHog person.
+- Any person-to-ref mapping belongs only in an approved, access-controlled office
+  system. Do not upload that mapping to PostHog or commit it to git.
+- Supabase stores the ref on a submitted inquiry or consultation so aggregate
+  conversion can be measured without exporting the underlying record.
 
-- Disclose this tracking in `/privacy` (cookies + analytics + session replay +
-  outreach identifiers) and obtain consent as required by the PH Data Privacy Act
-  (and GDPR for any EU visitors).
-- Session replay input masking is left **on** in the provider — keep it on so intake
-  free-text (someone's legal problem) is not captured. Do not disable it.
-- Do not push intake free-text / privileged content into PostHog.
-- The public `phc_` token is safe to expose (it ships to browsers). A **personal**
-  API key (`phx_…`) is not — never put one in client code or this repo.
+## Consent behavior
+
+Before analytics consent, UTM values remain in memory only. The opaque ref may be
+kept in sessionStorage solely so a deliberate first-party form submission can be
+attributed. PostHog, Vercel Analytics, Speed Insights, replay, heatmaps, error
+tracking and performance capture remain off until the visitor accepts analytics.
+
+## Reporting
+
+Use aggregate conversion by `utm_source`, `utm_medium`, `utm_campaign`,
+`utm_content`, or opaque `ref`. Do not create a dashboard that names or ranks
+individual prospects. Small-cell results should not be shared outside authorized
+staff when they could indirectly reveal a person.
