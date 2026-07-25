@@ -20,7 +20,7 @@ export function BanataoMakerMark({ className = '' }: BanataoMakerMarkProps) {
       data-banatao-placement="footer"
     >
       <Image
-        src="/brand/banatao/red-apple-mark-32.png"
+        src="/brand/banatao/red-apple-mark-64.png"
         width={32}
         height={32}
         alt=""
