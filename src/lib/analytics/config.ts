@@ -11,7 +11,8 @@ export const POSTHOG_TOKEN =
   process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN ??
   '';
 
-export const DEFAULT_POSTHOG_HOST = 'https://us.i.posthog.com';
+/** US projects default to the first-party proxy, including malformed copied UI URLs. */
+export const DEFAULT_POSTHOG_HOST = '/ingest';
 export const DEFAULT_POSTHOG_UI_HOST = 'https://us.posthog.com';
 
 /**
