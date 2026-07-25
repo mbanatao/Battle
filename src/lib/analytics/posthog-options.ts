@@ -1,26 +1,11 @@
-/**
- * PostHog initialization options.
- *
- * Kept separate from the provider so the configuration is easy to audit. The
- * key privacy guarantees encoded here:
- *   - `opt_out_capturing_by_default` + `opt_out_persistence_by_default` —
- *     nothing is captured, recorded OR persisted until the visitor accepts
- *     analytics consent.
- *   - session recording masks every input type and all page text, blocks
- *     flagged elements (the consultation/inquiry forms), records no console
- *     logs and no request/response bodies or headers, and sanitizes captured
- *     network request URLs.
- *   - `before_send` sanitizes URLs (including replay page URLs on `$snapshot`
- *     events) and strips personal data from every event.
- *   - pageviews are captured manually (per navigation) to avoid duplicates.
- */
+/** Privacy-auditable PostHog browser configuration for public pages only. */
 
 import type { CapturedNetworkRequest, PostHogConfig } from 'posthog-js';
-import { POSTHOG_HOST } from './config';
 import { sanitizeUrl } from './attribution';
+import { POSTHOG_HOST, POSTHOG_UI_HOST } from './config';
+import { isTrackableRoute } from './routes';
 import { sanitizeEvent } from './sanitize';
 
-/** Mask every maskable input type in session replay (belt-and-braces with maskAllInputs). */
 const MASK_ALL_INPUT_TYPES = {
   color: true,
   date: true,
@@ -40,56 +25,93 @@ const MASK_ALL_INPUT_TYPES = {
   password: true,
 } as const;
 
-/** Sanitize the URL of every captured network request in session replay. */
 function maskNetworkRequest(
   request: CapturedNetworkRequest,
 ): CapturedNetworkRequest | null | undefined {
-  if (request && typeof request.name === 'string') {
-    return { ...request, name: sanitizeUrl(request.name) };
+  if (!request || typeof request.name !== 'string') {
+    return request;
   }
-  return request;
+
+  const sanitizedName = sanitizeUrl(request.name);
+  if (sanitizedName.includes('/api/public/')) {
+    return null;
+  }
+
+  return {
+    ...request,
+    name: sanitizedName,
+    requestHeaders: undefined,
+    requestBody: undefined,
+    responseHeaders: undefined,
+    responseBody: undefined,
+  };
 }
 
 export function buildPostHogOptions(): Partial<PostHogConfig> {
   return {
     api_host: POSTHOG_HOST,
-    // Nothing captured until consent is granted.
+    ui_host: POSTHOG_UI_HOST,
+    defaults: '2026-06-25',
+    person_profiles: 'never',
+    disableDeviceModel: true,
+    disable_capture_url_hashes: true,
     opt_out_capturing_by_default: true,
-    // Nothing persisted (cookies / localStorage identifiers) until consent.
     opt_out_persistence_by_default: true,
-    // Manual pageviews (see PostHogProvider) so client-side navigation does not
-    // double-count and every pageview carries a sanitized URL.
+    opt_out_capturing_persistence_type: 'localStorage',
+    persistence: 'localStorage+cookie',
+    secure_cookie: true,
+    cross_subdomain_cookie: false,
     capture_pageview: false,
     capture_pageleave: true,
     autocapture: true,
+    rageclick: {
+      content_ignorelist: true,
+      ignore_text_selection: true,
+    },
+    capture_dead_clicks: {
+      css_selector_ignorelist: ['.ph-no-capture', '[data-ph-no-capture]'],
+      capture_dead_swipes: true,
+    },
     capture_heatmaps: true,
+    capture_exceptions: true,
     capture_performance: {
       web_vitals: true,
       network_timing: true,
     },
-    // Do not record the browser console.
     enable_recording_console_log: false,
-    // Persistence mode used only once the visitor opts in.
-    persistence: 'localStorage+cookie',
+    // The provider explicitly starts replay only after consent.
+    disable_session_recording: true,
     session_recording: {
-      // Mask every input, textarea and select value...
+      sampleRate: 1,
       maskAllInputs: true,
-      // ...and every specific input type explicitly.
       maskInputOptions: MASK_ALL_INPUT_TYPES,
-      // Mask ALL page text by default (the pinned SDK has no per-element
-      // unmask allowlist, so this is the privacy-maximal choice). Public
-      // marketing copy is non-sensitive, so no useful signal is lost.
       maskTextSelector: '*',
-      // Block sensitive components (the consultation/inquiry forms) from
-      // recording entirely.
-      blockSelector: '[data-ph-no-capture]',
-      // Never record request or response bodies / headers.
+      blockSelector: '.ph-no-capture, [data-ph-no-capture]',
       recordBody: false,
       recordHeaders: false,
+      streamNetworkBody: false,
       recordCrossOriginIframes: false,
-      // Strip unknown query parameters from captured network request URLs.
+      collectFonts: false,
+      captureCanvas: { recordCanvas: false },
+      slimDOMOptions: 'all',
+      strictMinimumDuration: true,
       maskCapturedNetworkRequestFn: maskNetworkRequest,
     },
-    before_send: (event) => sanitizeEvent(event),
+    before_send: (event) => {
+      if (
+        typeof window !== 'undefined' &&
+        !isTrackableRoute(window.location.pathname)
+      ) {
+        return null;
+      }
+
+      const sanitized = sanitizeEvent(event);
+      if (sanitized?.properties) {
+        // Disable location enrichment for every browser event. The project-level
+        // IP-discard setting remains a separate defense-in-depth control.
+        sanitized.properties.$geoip_disable = true;
+      }
+      return sanitized;
+    },
   };
 }
