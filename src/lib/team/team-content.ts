@@ -1,3 +1,5 @@
+import { DAN_TEJADA_PORTRAIT_SRC } from './dan-tejada-portrait';
+
 /**
  * Team content and portrait approval system.
  *
@@ -19,7 +21,7 @@ export type ApprovalState =
   | 'withdrawn';
 
 export interface PortraitAsset {
-  /** App-relative asset path (e.g. /team/portraits/...). */
+  /** App-relative asset path or an optimized data asset. */
   src: string;
   /** Responsive `sizes` hint for the underlying image. */
   responsiveSizes: string;
@@ -51,23 +53,40 @@ export interface TeamMemberProfile {
 }
 
 /**
- * The team directory.
+ * The approved team directory.
  *
- * INTENTIONALLY CONTAINS NO `approved_public` PROFILE.
- *
- * As of 2026-07-23 no staff name, public title, biography or portrait has an
- * owner-confirmed publication approval on record. A principal portrait was
- * previously published and then reverted (see git history and
- * docs/19_DECISION_REGISTER.md). Until a written publication approval and the
- * corresponding portrait asset exist, this list stays empty of public entries
- * so the pipeline cannot publish an unapproved identity.
- *
- * To publish a team member, add an entry with:
- *   approvalState: 'approved_public', publicVisibility: true,
- *   approvedFullName, approvedPublicTitle, a real portrait asset and a
- *   permissionEvidenceRef pointing at the written approval.
+ * DEC-032 records the owner's approval of Dan Yves “Nong Dan” Tejada's public
+ * display name, title, biography and supplied portrait. The public title is a
+ * relationship and community-partnership role; it does not present him as an
+ * attorney and does not alter any BatallaOS authorization.
  */
-export const TEAM_DIRECTORY: readonly TeamMemberProfile[] = [];
+export const TEAM_DIRECTORY: readonly TeamMemberProfile[] = [
+  {
+    id: 'dan-tejada',
+    approvedFullName: 'Dan Yves “Nong Dan” Tejada',
+    familiarName: 'Nong Dan',
+    approvedPublicTitle: 'Director of External Affairs & Community Partnerships',
+    approvedInternalTitle: 'Trusted Senior Associate',
+    biography:
+      'A trusted community connector with deep roots in Aklan, Nong Dan leads relationship-building, external coordination, and strategic partnerships for Batalla & Associates.',
+    responsibilityAreas: [
+      'External Affairs',
+      'Community Partnerships',
+      'Strategic Relationships',
+    ],
+    portrait: {
+      src: DAN_TEJADA_PORTRAIT_SRC,
+      responsiveSizes: '(min-width: 1024px) 38vw, (min-width: 640px) 50vw, 100vw',
+      focalPoint: { x: 0.5, y: 0.42 },
+      alt: 'Portrait of Dan Yves “Nong Dan” Tejada wearing a dark suit and tie in a professional office setting.',
+    },
+    publicVisibility: true,
+    internalVisibility: true,
+    approvalState: 'approved_public',
+    approvalDate: '2026-07-25',
+    permissionEvidenceRef: 'DEC-032',
+  },
+];
 
 /** True only when the profile is cleared for public publication. */
 export function isPubliclyPublishable(profile: TeamMemberProfile): boolean {
@@ -75,7 +94,8 @@ export function isPubliclyPublishable(profile: TeamMemberProfile): boolean {
     profile.approvalState === 'approved_public' &&
     profile.publicVisibility &&
     Boolean(profile.approvedFullName) &&
-    Boolean(profile.approvedPublicTitle)
+    Boolean(profile.approvedPublicTitle) &&
+    Boolean(profile.permissionEvidenceRef)
   );
 }
 
