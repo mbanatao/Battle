@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const capture = vi.fn();
 
@@ -14,6 +14,8 @@ import {
   trackConsultationStarted,
   trackConsultationSubmitted,
   trackConsultationSubmissionFailed,
+  trackInquiryStarted,
+  trackInquirySubmitted,
   trackMessageClicked,
   trackOutreachLandingViewed,
   trackPhoneClicked,
@@ -31,6 +33,10 @@ function assertNoPii(properties: Record<string, unknown>) {
     }
   }
 }
+
+beforeEach(() => {
+  window.localStorage.setItem('ba.analytics.consent', 'accepted');
+});
 
 afterEach(() => {
   window.localStorage.clear();
@@ -81,6 +87,15 @@ describe('typed analytics events', () => {
     expect(failed[1].reason).toBe('network');
     assertNoPii(started[1]);
     assertNoPii(failed[1]);
+  });
+
+  it('emits inquiry funnel events without form values', () => {
+    trackInquiryStarted('public_inquiry');
+    trackInquirySubmitted('public_inquiry');
+    expect(capture.mock.calls[0]?.[0]).toBe(ANALYTICS_EVENTS.inquiryStarted);
+    expect(capture.mock.calls[1]?.[0]).toBe(ANALYTICS_EVENTS.inquirySubmitted);
+    assertNoPii(capture.mock.calls[0]?.[1] as Record<string, unknown>);
+    assertNoPii(capture.mock.calls[1]?.[1] as Record<string, unknown>);
   });
 
   it('emits the outreach landing view', () => {
