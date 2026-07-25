@@ -1,21 +1,9 @@
 /**
- * Outreach attribution: UTM + opaque `ref` parsing, URL sanitization, and
- * consent-gated first-touch / current-session persistence.
+ * Anonymous campaign attribution for public pages.
  *
- * Everything here is anonymous by construction. We only ever read, store and
- * forward the approved UTM fields and an opaque outreach reference. A person's
- * name, email or phone number is never accepted as a `ref` and never persisted.
- *
- * Persistence policy (privacy):
- *   - Analytics attribution (first-touch + session UTM/ref) is persisted ONLY
- *     after the visitor grants analytics consent. Before consent it is held in
- *     memory for the current page only.
- *   - The single documented exception is the opaque outreach `ref`, which is
- *     stored in `sessionStorage` before consent SOLELY so a consultation the
- *     visitor chooses to submit can be attributed to the outreach link that
- *     referred them. This is first-party business data written to the firm's
- *     own record on an explicit user action, is anonymous, is session-scoped,
- *     and is never sent to PostHog or any third party.
+ * UTM values and an opaque outreach reference are held in memory until consent.
+ * The only pre-consent persistence is the opaque `ref` in sessionStorage so a
+ * visitor's deliberate first-party form submission can retain its source.
  */
 
 import {
@@ -23,8 +11,10 @@ import {
   APPROVED_UTM_PARAMS,
   FIRST_TOUCH_STORAGE_KEY,
   LEAD_REF_STORAGE_KEY,
+  LEGACY_OUTREACH_REF_PARAM,
   OUTREACH_REF_PARAM,
   SESSION_ATTRIBUTION_STORAGE_KEY,
+  SESSION_LANDING_PAGE_STORAGE_KEY,
   type UtmParam,
 } from './config';
 
@@ -34,38 +24,42 @@ export interface Attribution {
   utm_campaign?: string;
   utm_content?: string;
   utm_term?: string;
-  /** Opaque outreach reference. Never a name, email or phone number. */
+  /** Opaque campaign/outreach code. Never use a name, email or telephone number. */
   ref?: string;
 }
 
-/**
- * An opaque outreach reference: a short, URL-safe token. The character class
- * (letters, digits, `_`, `-`) structurally excludes emails (`@`, `.`) and
- * formatted phone numbers (`+`, spaces, parentheses), and the length cap keeps
- * it a reference rather than free text.
- */
 const REF_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
+const UTM_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._~-]{0,99}$/;
+const SAFE_PATH_PATTERN = /^\/[A-Za-z0-9/_-]*$/;
 
-/** Validate that a candidate `ref` is a safe, opaque token. */
 export function isValidRef(value: unknown): value is string {
   return typeof value === 'string' && REF_PATTERN.test(value);
 }
 
-/** Trim and length-clamp a UTM value; returns undefined when empty. */
-function normalizeUtmValue(value: string | null): string | undefined {
+export function normalizeUtmValue(value: string | null): string | undefined {
   if (!value) {
     return undefined;
   }
 
-  const trimmed = value.trim().slice(0, 200);
-  return trimmed.length > 0 ? trimmed : undefined;
+  const normalized = value
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, '-')
+    .replace(/[^a-z0-9._~-]/g, '')
+    .slice(0, 100);
+
+  return UTM_PATTERN.test(normalized) ? normalized : undefined;
 }
 
-/**
- * Parse approved attribution parameters out of a query string or
- * URLSearchParams. Unknown parameters are ignored. Invalid `ref` values are
- * dropped rather than trusted.
- */
+export function normalizeLandingPage(value: string | null | undefined): string | undefined {
+  if (!value) {
+    return undefined;
+  }
+
+  const pathname = value.split(/[?#]/)[0]?.slice(0, 200);
+  return pathname && SAFE_PATH_PATTERN.test(pathname) ? pathname : undefined;
+}
+
 export function parseAttribution(
   input: string | URLSearchParams | null | undefined,
 ): Attribution {
@@ -73,8 +67,7 @@ export function parseAttribution(
     return {};
   }
 
-  const params =
-    typeof input === 'string' ? new URLSearchParams(input) : input;
+  const params = typeof input === 'string' ? new URLSearchParams(input) : input;
   const result: Attribution = {};
 
   for (const key of APPROVED_UTM_PARAMS) {
@@ -84,7 +77,7 @@ export function parseAttribution(
     }
   }
 
-  const ref = params.get(OUTREACH_REF_PARAM);
+  const ref = params.get(OUTREACH_REF_PARAM) ?? params.get(LEGACY_OUTREACH_REF_PARAM);
   if (isValidRef(ref)) {
     result.ref = ref;
   }
@@ -92,54 +85,35 @@ export function parseAttribution(
   return result;
 }
 
-/**
- * Remove every query parameter except the approved UTM fields and `ref`, and
- * drop the URL fragment entirely. Used both for captured `$current_url`/
- * `$referrer` values and anywhere else a URL is emitted to PostHog, so an
- * unexpected identifier appended to a link never reaches analytics.
- */
+function appendAttribution(search: URLSearchParams, attribution: Attribution): void {
+  for (const key of APPROVED_QUERY_PARAMS) {
+    const value = attribution[key as keyof Attribution];
+    if (value) {
+      search.set(key, value);
+    }
+  }
+}
+
+/** Strip fragments, unknown parameters, invalid values, and the legacy `lead` key. */
 export function sanitizeUrl(rawUrl: string): string {
-  if (typeof rawUrl !== 'string' || rawUrl.length === 0) {
+  if (!rawUrl) {
     return rawUrl;
   }
 
   try {
     const url = new URL(rawUrl);
     const approved = new URLSearchParams();
-
-    for (const key of APPROVED_QUERY_PARAMS) {
-      const value = url.searchParams.get(key);
-      if (value === null) {
-        continue;
-      }
-      if (key === OUTREACH_REF_PARAM && !isValidRef(value)) {
-        continue;
-      }
-      approved.set(key, value);
-    }
-
+    appendAttribution(approved, parseAttribution(url.searchParams));
     url.search = approved.toString();
     url.hash = '';
     return url.toString();
   } catch {
-    // Not an absolute URL (e.g. a bare pathname). Sanitize any query manually.
-    const [path, query] = rawUrl.split('?');
-    if (!query) {
-      return path.split('#')[0] ?? path;
-    }
-
-    const approved = parseAttribution(query.split('#')[0]);
-    const search = new URLSearchParams();
-    for (const key of APPROVED_QUERY_PARAMS) {
-      const value = approved[key as keyof Attribution];
-      if (value) {
-        search.set(key, value);
-      }
-    }
-
-    const serialized = search.toString();
-    const base = path.split('#')[0] ?? path;
-    return serialized ? `${base}?${serialized}` : base;
+    const [pathAndQuery] = rawUrl.split('#');
+    const [path, query] = (pathAndQuery ?? rawUrl).split('?');
+    const approved = new URLSearchParams();
+    appendAttribution(approved, parseAttribution(query));
+    const serialized = approved.toString();
+    return serialized ? `${path}?${serialized}` : path;
   }
 }
 
@@ -150,18 +124,15 @@ function isEmpty(attribution: Attribution): boolean {
 function readStored(storage: Storage, key: string): Attribution {
   try {
     const raw = storage.getItem(key);
-    if (!raw) {
-      return {};
-    }
-    const parsed = JSON.parse(raw) as unknown;
+    const parsed = raw ? (JSON.parse(raw) as unknown) : null;
     if (!parsed || typeof parsed !== 'object') {
       return {};
     }
-    // Re-run through parseAttribution semantics to reject stale/invalid values.
+
     const search = new URLSearchParams();
-    for (const [key2, value] of Object.entries(parsed as Record<string, unknown>)) {
+    for (const [storedKey, value] of Object.entries(parsed as Record<string, unknown>)) {
       if (typeof value === 'string') {
-        search.set(key2, value);
+        search.set(storedKey, value);
       }
     }
     return parseAttribution(search);
@@ -174,56 +145,44 @@ function writeStored(storage: Storage, key: string, value: Attribution): void {
   try {
     storage.setItem(key, JSON.stringify(value));
   } catch {
-    // Storage may be unavailable (private mode / disabled). Fail silently.
+    // Storage can be unavailable in private browsing. Analytics remains optional.
   }
 }
 
-/**
- * In-memory attribution for the current page load. This holds UTM/ref values
- * so post-consent code can persist and forward them, WITHOUT writing analytics
- * attribution to storage before consent.
- */
 let entryAttribution: Attribution = {};
+let entryLandingPage: string | undefined;
 
-/** Clear the in-memory entry attribution. Primarily for test isolation. */
 export function resetEntryAttribution(): void {
   entryAttribution = {};
+  entryLandingPage = undefined;
 }
 
-/**
- * Record attribution for the current page load. Safe to call before consent:
- *   - the full attribution is kept in memory only;
- *   - the opaque `ref` alone is persisted to sessionStorage for first-party
- *     consultation-lead attribution (see the module rationale above).
- *
- * No analytics UTM/ref values are written to storage here.
- */
 export function rememberEntryAttribution(
   search: string | URLSearchParams | null | undefined,
+  pathname?: string,
 ): Attribution {
   const current = parseAttribution(search);
   entryAttribution = { ...entryAttribution, ...current };
+  entryLandingPage ??= normalizeLandingPage(pathname);
 
   if (typeof window !== 'undefined' && current.ref) {
     try {
       window.sessionStorage.setItem(LEAD_REF_STORAGE_KEY, current.ref);
     } catch {
-      // Ignore storage failures.
+      // The first-party fallback is best-effort.
     }
   }
 
   return { ...entryAttribution };
 }
 
-/**
- * Persist analytics attribution. Call ONLY after analytics consent is granted.
- * First-touch values are written once (never overwritten); current-session
- * values are refreshed. Returns the merged view for super-property registration.
- */
+/** Persist first-touch/session attribution only after analytics consent. */
 export function persistAnalyticsAttribution(
   search: string | URLSearchParams | null | undefined,
+  pathname?: string,
 ): Attribution {
   const current = { ...entryAttribution, ...parseAttribution(search) };
+  entryLandingPage ??= normalizeLandingPage(pathname);
 
   if (typeof window === 'undefined') {
     return current;
@@ -233,39 +192,32 @@ export function persistAnalyticsAttribution(
   if (isEmpty(firstTouch) && !isEmpty(current)) {
     writeStored(window.localStorage, FIRST_TOUCH_STORAGE_KEY, current);
   }
-
   if (!isEmpty(current)) {
     writeStored(window.sessionStorage, SESSION_ATTRIBUTION_STORAGE_KEY, current);
+  }
+  if (entryLandingPage) {
+    try {
+      window.sessionStorage.setItem(SESSION_LANDING_PAGE_STORAGE_KEY, entryLandingPage);
+    } catch {
+      // Best-effort only.
+    }
   }
 
   return { ...firstTouch, ...current };
 }
 
-/**
- * Read the merged attribution for event enrichment. Combines persisted
- * analytics stores (present only after consent) with the in-memory entry
- * attribution. Analytics events only fire after consent, so this always
- * reflects consented data at emit time.
- */
 export function getAttribution(): Attribution {
   if (typeof window === 'undefined') {
     return { ...entryAttribution };
   }
 
-  const firstTouch = readStored(window.localStorage, FIRST_TOUCH_STORAGE_KEY);
-  const session = readStored(
-    window.sessionStorage,
-    SESSION_ATTRIBUTION_STORAGE_KEY,
-  );
-
-  return { ...firstTouch, ...entryAttribution, ...session };
+  return {
+    ...readStored(window.localStorage, FIRST_TOUCH_STORAGE_KEY),
+    ...entryAttribution,
+    ...readStored(window.sessionStorage, SESSION_ATTRIBUTION_STORAGE_KEY),
+  };
 }
 
-/**
- * The current outreach reference for first-party consultation-lead attribution.
- * Prefers the in-memory value, then the pre-consent lead ref persisted for this
- * documented business purpose.
- */
 export function getOutreachRef(): string | undefined {
   if (entryAttribution.ref) {
     return entryAttribution.ref;
@@ -274,23 +226,48 @@ export function getOutreachRef(): string | undefined {
   if (typeof window !== 'undefined') {
     try {
       const stored = window.sessionStorage.getItem(LEAD_REF_STORAGE_KEY);
-      if (isValidRef(stored)) {
-        return stored;
-      }
+      return isValidRef(stored) ? stored : undefined;
     } catch {
-      // Ignore storage failures.
+      return undefined;
     }
   }
 
   return undefined;
 }
 
-/**
- * Build the flat, prefixed attribution properties registered as PostHog super
- * properties. First-touch values are kept distinct from current-session values
- * so funnels can attribute either way. Reads persisted (consented) stores plus
- * the in-memory entry attribution.
- */
+export function getLandingPage(): string | undefined {
+  if (entryLandingPage) {
+    return entryLandingPage;
+  }
+
+  if (typeof window !== 'undefined') {
+    try {
+      return normalizeLandingPage(
+        window.sessionStorage.getItem(SESSION_LANDING_PAGE_STORAGE_KEY),
+      );
+    } catch {
+      return undefined;
+    }
+  }
+
+  return undefined;
+}
+
+/** Remove analytics persistence when consent is withdrawn; keep the business-only ref. */
+export function clearAnalyticsAttribution(): void {
+  if (typeof window === 'undefined') {
+    return;
+  }
+
+  try {
+    window.localStorage.removeItem(FIRST_TOUCH_STORAGE_KEY);
+    window.sessionStorage.removeItem(SESSION_ATTRIBUTION_STORAGE_KEY);
+    window.sessionStorage.removeItem(SESSION_LANDING_PAGE_STORAGE_KEY);
+  } catch {
+    // Best-effort only.
+  }
+}
+
 export function attributionSuperProperties(): Record<string, string> {
   if (typeof window === 'undefined') {
     return {};
@@ -301,7 +278,6 @@ export function attributionSuperProperties(): Record<string, string> {
     ...entryAttribution,
     ...readStored(window.sessionStorage, SESSION_ATTRIBUTION_STORAGE_KEY),
   };
-
   const props: Record<string, string> = {};
 
   for (const [key, value] of Object.entries(session)) {
@@ -313,6 +289,11 @@ export function attributionSuperProperties(): Record<string, string> {
     if (value) {
       props[`first_touch_${key}`] = value;
     }
+  }
+
+  const landingPage = getLandingPage();
+  if (landingPage) {
+    props.landing_page = landingPage;
   }
 
   return props;
