@@ -3,7 +3,12 @@
 import { Suspense, useEffect } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import posthog from 'posthog-js';
-import { sanitizeUrl } from '@/lib/analytics/attribution';
+import {
+  attributionSuperProperties,
+  persistAnalyticsAttribution,
+  rememberEntryAttribution,
+  sanitizeUrl,
+} from '@/lib/analytics/attribution';
 import { useAnalyticsReady } from '@/lib/analytics/useAnalyticsReady';
 import { isTrackableRoute } from '@/lib/analytics/routes';
 
@@ -31,8 +36,12 @@ function PostHogPageViewInner() {
       return;
     }
 
-    let url = `${window.location.origin}${pathname}`;
     const query = searchParams?.toString();
+    rememberEntryAttribution(searchParams, pathname);
+    persistAnalyticsAttribution(searchParams, pathname);
+    posthog.register(attributionSuperProperties());
+
+    let url = `${window.location.origin}${pathname}`;
     if (query) {
       url += `?${query}`;
     }
