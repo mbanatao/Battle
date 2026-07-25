@@ -36,7 +36,7 @@ describe('team content approval pipeline', () => {
     expect(internalTeam()).toHaveLength(1);
     expect(publicTeam()[0]).toMatchObject({
       id: 'dan-tejada',
-      approvedFullName: 'Dan Yves “Nong Dan” Tejada',
+      approvedFullName: 'Dan Devey “Nong Dan” Tejada',
       approvedPublicTitle: 'Director of External Affairs & Community Partnerships',
       approvalState: 'approved_public',
       permissionEvidenceRef: 'DEC-032',

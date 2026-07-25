@@ -42,13 +42,13 @@ test('meet the team page publishes the approved Nong Dan profile', async ({ page
   await page.goto('/meet-the-team');
 
   await expect(
-    page.getByRole('heading', { name: 'Dan Yves “Nong Dan” Tejada' }),
+    page.getByRole('heading', { name: 'Dan Devey “Nong Dan” Tejada' }),
   ).toBeVisible();
   await expect(
     page.getByText('Director of External Affairs & Community Partnerships'),
   ).toBeVisible();
   await expect(
-    page.getByAltText('Portrait of Dan Yves “Nong Dan” Tejada wearing a dark suit and tie in a professional office setting.'),
+    page.getByAltText('Portrait of Dan Devey “Nong Dan” Tejada wearing a dark suit and tie in a professional office setting.'),
   ).toBeVisible();
   await expect(
     page.getByRole('heading', { name: 'Team profiles are being prepared' }),

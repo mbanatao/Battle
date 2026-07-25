@@ -55,7 +55,7 @@ export interface TeamMemberProfile {
 /**
  * The approved team directory.
  *
- * DEC-032 records the owner's approval of Dan Yves “Nong Dan” Tejada's public
+ * DEC-032 records the owner's approval of Dan Devey “Nong Dan” Tejada's public
  * display name, title, biography and supplied portrait. The public title is a
  * relationship and community-partnership role; it does not present him as an
  * attorney and does not alter any BatallaOS authorization.
@@ -63,7 +63,7 @@ export interface TeamMemberProfile {
 export const TEAM_DIRECTORY: readonly TeamMemberProfile[] = [
   {
     id: 'dan-tejada',
-    approvedFullName: 'Dan Yves “Nong Dan” Tejada',
+    approvedFullName: 'Dan Devey “Nong Dan” Tejada',
     familiarName: 'Nong Dan',
     approvedPublicTitle: 'Director of External Affairs & Community Partnerships',
     approvedInternalTitle: 'Trusted Senior Associate',
@@ -78,7 +78,7 @@ export const TEAM_DIRECTORY: readonly TeamMemberProfile[] = [
       src: DAN_TEJADA_PORTRAIT_SRC,
       responsiveSizes: '(min-width: 1024px) 38vw, (min-width: 640px) 50vw, 100vw',
       focalPoint: { x: 0.5, y: 0.42 },
-      alt: 'Portrait of Dan Yves “Nong Dan” Tejada wearing a dark suit and tie in a professional office setting.',
+      alt: 'Portrait of Dan Devey “Nong Dan” Tejada wearing a dark suit and tie in a professional office setting.',
     },
     publicVisibility: true,
     internalVisibility: true,
