@@ -20,6 +20,7 @@ import { buildPostHogOptions } from '@/lib/analytics/posthog-options';
 import { setAnalyticsReady } from '@/lib/analytics/ready';
 import { isTrackableRoute } from '@/lib/analytics/routes';
 import { AnalyticsConsentBanner } from './AnalyticsConsentBanner';
+import { OutreachLandingTracker } from './OutreachLandingTracker';
 import { PostHogPageView } from './PostHogPageView';
 
 const PRIVACY_MODEL_KEY = 'ba.analytics.privacy_model';
@@ -127,6 +128,7 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
   return (
     <PHProvider client={posthog}>
       <PostHogPageView />
+      <OutreachLandingTracker />
       {children}
       <AnalyticsConsentBanner />
     </PHProvider>
