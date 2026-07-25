@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { AnalyticsPreferencesButton } from '@/components/analytics/AnalyticsPreferencesButton';
 import { PageHero } from '@/components/public/PageHero';
 
 export const metadata: Metadata = { title: 'Privacy Notice' };
@@ -27,6 +28,21 @@ export default function PrivacyPage() {
         <p>
           Access is restricted by role and firm membership. Documents are intended to remain in private storage
           and be delivered through time-limited authorized links rather than public URLs.
+        </p>
+        <h2>Website analytics</h2>
+        <p>
+          Public pages use optional PostHog analytics, session replay, error tracking,
+          heatmaps and performance measurements only after you accept the analytics
+          notice. The office dashboard, client portal, login pages and public-form
+          contents are excluded. Recordings mask all text and inputs; campaign values
+          are limited to non-personal codes; names, contact details, legal narratives,
+          documents and internal record identifiers are never sent to PostHog.
+        </p>
+        <p>
+          Supabase remains the office system of record. When analytics consent is
+          present, it may expose a separate de-identified conversion table to PostHog
+          for aggregate funnel reporting. You can change your choice at any time:{' '}
+          <AnalyticsPreferencesButton className="font-medium text-foreground underline underline-offset-4" />.
         </p>
         <h2>Retention and requests</h2>
         <p>
