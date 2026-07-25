@@ -35,6 +35,7 @@
 | DEC-029 | Secretary workflows must use review-before-save, safe drafts and recovery, controlled staff choices, duplicate protection, ordinary-language errors and a visible `I'm not sure — send this for checking` escalation path. | Approved |
 | DEC-030 | Atty. Batalla's primary experience is an actual decision queue and Print Center, not an analytics wall. Dan's primary experience includes attributed recommendations, permission-scoped relationships/referrals, controlled knowledge and Print My Packet. | Approved |
 | DEC-031 | The matter workspace must be redesigned around a printable Matter Cover Sheet that keeps matter identity, client, responsible lawyer, next action, deadline, confidentiality and physical-folder custody visible. | Approved |
+| DEC-032 | Public analytics uses Supabase as the business source of truth and PostHog as a consented, anonymous behavior/diagnostic layer. PostHog is limited to public routes; person identification and named-prospect tracking are prohibited; form/client/matter content is prohibited; all replay text and inputs are masked; and warehouse analysis may read only a separate de-identified, consent-filtered analytics table. | Approved |
 
 ## Needs firm approval before implementation or public launch
 
@@ -62,6 +63,7 @@
 | OPEN-022 | Final landline publication formatting, including whether to display the Metro Manila area code `(02)` and international form. | Display `8186 0356` as owner-provided until confirmed by a real phone test. |
 | OPEN-023 | Mapping of each supplied team portrait to an approved full name, public title, factual biography, alt text and written publication permission. | Keep the owner-supplied portrait as an internal implementation reference; do not publish or commit a public asset association until approved. |
 | OPEN-024 | Final approved office logo artwork and whether the supplied historical mark may be redrawn, simplified or replaced for public and print use. | Preserve the approved black/gold/ivory direction; do not claim a generic scale icon is the final office logo. |
+| OPEN-025 | Final analytics/replay retention periods, small-cell reporting rules, data-subject deletion procedure and approved privacy-notice language. | Use the minimum practical retention, restrict access, do not publish named or individual prospect reports, and keep the notice labeled for firm review. |
 
 ## Decision process
 
