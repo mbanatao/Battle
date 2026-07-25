@@ -34,6 +34,14 @@ export async function POST(request: Request) {
       p_consultation_mode: parsed.data.consultationMode,
       p_notes: parsed.data.notes,
       p_consent: parsed.data.consent,
+      p_outreach_ref: parsed.data.outreachRef,
+      p_utm_source: parsed.data.utmSource,
+      p_utm_medium: parsed.data.utmMedium,
+      p_utm_campaign: parsed.data.utmCampaign,
+      p_utm_content: parsed.data.utmContent,
+      p_utm_term: parsed.data.utmTerm,
+      p_landing_page: parsed.data.landingPage,
+      p_analytics_opt_in: parsed.data.analyticsOptIn,
     });
 
     if (error) {
