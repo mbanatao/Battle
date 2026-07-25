@@ -74,18 +74,26 @@ describe('POST /api/public/inquiries', () => {
     expect(response.headers.get('cache-control')).toBe('no-store');
     expect(response.headers.get('x-request-id')).toBe('90000000-0000-4000-8000-000000000002');
     expect(rpcMock).toHaveBeenCalledWith('submit_public_inquiry', {
+      p_analytics_opt_in: false,
       p_consent: true,
       p_consent_version: 'inquiry-consent-review-v1',
       p_email: 'client@example.test',
       p_firm_slug: 'batalla-associates',
       p_full_name: 'Synthetic Client',
       p_idempotency_key: idempotencyKey,
+      p_landing_page: null,
       p_message: 'This is a fictional inquiry used only for automated testing.',
+      p_outreach_ref: null,
       p_phone: null,
       p_preferred_contact: 'email',
       p_rate_limit_key: 'a'.repeat(64),
       p_request_id: '90000000-0000-4000-8000-000000000002',
       p_subject: 'Synthetic legal inquiry',
+      p_utm_campaign: null,
+      p_utm_content: null,
+      p_utm_medium: null,
+      p_utm_source: null,
+      p_utm_term: null,
     });
   });
 
