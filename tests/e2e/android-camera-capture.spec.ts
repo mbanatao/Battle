@@ -21,7 +21,7 @@ test.describe('Android camera capture surface', () => {
     'Requires the local Supabase authenticated fixture.',
   );
 
-  test('secretary can choose the rear camera without bypassing the secure scan form', async ({ page }) => {
+  test('secretary can switch from a chosen file to the rear camera without stale input or bypassing secure gates', async ({ page }) => {
     await signInOffice(page, SECRETARY_EMAIL);
 
     await page.goto('/dashboard/scan');
@@ -37,12 +37,23 @@ test.describe('Android camera capture surface', () => {
     const fileInput = page.getByLabel('Scanned file');
     await expect(fileInput).toHaveAttribute('accept', /application\/pdf/);
 
+    await fileInput.setInputFiles({
+      name: 'prior-scanned-file.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('Synthetic prior file selection. No client data.'),
+    });
+    await expect(fileInput).toHaveJSProperty('files', expect.anything());
+    expect(await fileInput.evaluate((input: HTMLInputElement) => input.files?.length ?? 0)).toBe(1);
+
+    await page.getByLabel('Document title').fill('');
     await cameraInput.setInputFiles({
       name: 'android-camera-document.png',
       mimeType: 'image/png',
       buffer: ONE_PIXEL_PNG,
     });
 
+    expect(await fileInput.evaluate((input: HTMLInputElement) => input.files?.length ?? 0)).toBe(0);
+    expect(await cameraInput.evaluate((input: HTMLInputElement) => input.files?.length ?? 0)).toBe(1);
     await expect(page.getByAltText('Selected scanned document preview')).toBeVisible();
     await expect(page.getByLabel('Document title')).toHaveValue(/Paper document photo/);
     await expect(page.getByRole('button', { name: 'Upload and quarantine scan' })).toBeDisabled();
