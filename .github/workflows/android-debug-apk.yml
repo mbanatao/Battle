@@ -1,0 +1,146 @@
+name: Android Debug APK
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-debug-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-debug-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Check out exact commit
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Validate Android shell security gates
+        run: node scripts/mobile/verify-capacitor-config.mjs
+
+      - name: Generate isolated Capacitor Android project
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          rm -rf .mobile-build
+          mkdir -p .mobile-build/assets
+          cp capacitor.config.json .mobile-build/capacitor.config.json
+          cp -R mobile-shell .mobile-build/mobile-shell
+          cp public/android-chrome-512x512.png .mobile-build/assets/legacy-icon.png
+          cp public/maskable-icon-512x512.png .mobile-build/assets/adaptive-icon.png
+
+          cd .mobile-build
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund --package-lock=false --save-exact \
+            @capacitor/core@8.4.0 \
+            @capacitor/cli@8.4.0 \
+            @capacitor/android@8.4.0
+
+          npx cap add android
+
+          APP_RES="android/app/src/main/res"
+          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            cp assets/legacy-icon.png "${APP_RES}/mipmap-${density}/ic_launcher.png"
+            cp assets/legacy-icon.png "${APP_RES}/mipmap-${density}/ic_launcher_round.png"
+            cp assets/legacy-icon.png "${APP_RES}/mipmap-${density}/ic_launcher_foreground.png"
+          done
+
+          mkdir -p "${APP_RES}/drawable-nodpi" "${APP_RES}/mipmap-anydpi-v26"
+          cp assets/adaptive-icon.png "${APP_RES}/drawable-nodpi/battle_launcher.png"
+
+          cat > "${APP_RES}/mipmap-anydpi-v26/ic_launcher.xml" <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_launcher_background" />
+              <foreground android:drawable="@drawable/battle_launcher" />
+          </adaptive-icon>
+          XML
+
+          cp "${APP_RES}/mipmap-anydpi-v26/ic_launcher.xml" \
+            "${APP_RES}/mipmap-anydpi-v26/ic_launcher_round.xml"
+
+          MAIN_ACTIVITY="android/app/src/main/java/ph/com/batalla/battle/MainActivity.java"
+          cat > "${MAIN_ACTIVITY}" <<'JAVA'
+          package ph.com.batalla.battle;
+
+          import android.os.Bundle;
+          import android.view.WindowManager;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  getWindow().setFlags(
+                      WindowManager.LayoutParams.FLAG_SECURE,
+                      WindowManager.LayoutParams.FLAG_SECURE
+                  );
+              }
+          }
+          JAVA
+
+          python - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          manifest = Path('android/app/src/main/AndroidManifest.xml')
+          android_ns = 'http://schemas.android.com/apk/res/android'
+          ET.register_namespace('android', android_ns)
+          tree = ET.parse(manifest)
+          application = tree.getroot().find('application')
+          if application is None:
+              raise SystemExit('Android application node is missing')
+          application.set(f'{{{android_ns}}}allowBackup', 'false')
+          application.set(f'{{{android_ns}}}usesCleartextTraffic', 'false')
+          tree.write(manifest, encoding='utf-8', xml_declaration=True)
+          PY
+
+      - name: Assemble signed debug APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd .mobile-build/android
+          chmod +x gradlew
+          ./gradlew --no-daemon :app:assembleDebug
+
+      - name: Verify and stage APK artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK=".mobile-build/android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "${APK}"
+          unzip -tqq "${APK}"
+
+          APKSIGNER="$(find "${ANDROID_HOME}/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -x "${APKSIGNER}"
+          "${APKSIGNER}" verify --verbose "${APK}"
+
+          mkdir -p android-artifact
+          OUTPUT="android-artifact/Battle-debug-${GITHUB_SHA:0:12}.apk"
+          cp "${APK}" "${OUTPUT}"
+          sha256sum "${OUTPUT}" > "${OUTPUT}.sha256"
+
+      - name: Upload private debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: battle-android-debug-${{ github.sha }}
+          path: android-artifact/
+          if-no-files-found: error
+          retention-days: 14
