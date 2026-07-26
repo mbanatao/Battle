@@ -1,0 +1,24 @@
+{
+  "kitVersion": "1.0",
+  "publicDirectory": "public",
+  "sourceDirectories": ["app", "src", "pages"],
+  "requiredAssets": [
+    "favicon.ico",
+    "favicon-16x16.png",
+    "favicon-32x32.png",
+    "favicon-48x48.png",
+    "apple-touch-icon.png",
+    "android-chrome-192x192.png",
+    "android-chrome-512x512.png",
+    "maskable-icon-512x512.png",
+    "mstile-150x150.png",
+    "browserconfig.xml",
+    "site.webmanifest",
+    "brand/banatao/red-apple-mark-32.png"
+  ],
+  "makerMarkSelectors": [
+    "data-banatao-maker-mark",
+    "Built by Banatao Systems",
+    "A Banatao Systems platform"
+  ]
+}

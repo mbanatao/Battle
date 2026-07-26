@@ -19,6 +19,12 @@ test('home page presents the verified law office, not a software project', async
   await expect(page.getByText('1371 Capt. Apolinario Street').first()).toBeVisible();
   await expect(page.getByText('lawbatalla@gmail.com').first()).toBeVisible();
 
+  // Banatao Systems ownership is present without competing with the office identity.
+  const makerMark = page.locator('[data-banatao-maker-mark="true"]');
+  await expect(makerMark).toBeVisible();
+  await expect(makerMark).toContainText('Built by Banatao Systems');
+  await expect(makerMark).toHaveAttribute('data-banatao-platform', 'battle');
+
   // No software-project / developer language leaks onto the public home page.
   const body = (await page.locator('body').innerText()).toLowerCase();
   expect(body).not.toContain('operations platform');
