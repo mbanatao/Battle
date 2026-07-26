@@ -86,6 +86,11 @@ public class MainActivity extends BridgeActivity {
             return;
         }
 
+        if (path.equals("/login") || path.equals("/portal/login")) {
+            loadTrustedPath("/");
+            return;
+        }
+
         if (path.equals("/login/mfa") || path.equals("/auth/callback")) {
             loadTrustedPath("/login");
             return;
