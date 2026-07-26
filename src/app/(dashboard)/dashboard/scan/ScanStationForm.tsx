@@ -398,7 +398,7 @@ export function ScanStationForm({
                 <input
                   ref={cameraInputRef}
                   type="file"
-                  accept="image/jpeg,image/png"
+                  accept=".jpg,.jpeg,.png,image/jpeg,image/png"
                   capture="environment"
                   onChange={(event) => void handleFileSelection(event.target.files?.[0] ?? null, 'camera')}
                   className="block w-full text-sm"
