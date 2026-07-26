@@ -1,0 +1,39 @@
+name: Vercel Deployment Verification
+
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vercel-deployment-verification-${{ github.event.deployment.id }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    if: github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out trusted verifier from default branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Self-test verifier policy
+        run: node scripts/vercel/verify-deployment.mjs --self-test
+
+      - name: Verify successful Vercel deployment
+        env:
+          DEPLOYMENT_URL: ${{ github.event.deployment_status.environment_url || github.event.deployment_status.target_url }}
+          DEPLOYMENT_SHA: ${{ github.event.deployment.sha }}
+          DEPLOYMENT_ENVIRONMENT: ${{ github.event.deployment.environment }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: node scripts/vercel/verify-deployment.mjs

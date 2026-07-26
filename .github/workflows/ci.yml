@@ -29,6 +29,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Self-test Vercel deployment verifier
+        run: node scripts/vercel/verify-deployment.mjs --self-test
       - name: Import and install locked dependencies
         run: |
           npx --yes pnpm@10.13.1 import
