@@ -1,3 +1,5 @@
+import { FIRM_IDENTITY } from '../lib/firm/identity';
+
 export default function Loading() {
   return (
     <main
@@ -8,7 +10,7 @@ export default function Loading() {
     >
       <div className="w-full max-w-md rounded-lg border border-border bg-card p-6 text-center shadow-sm">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-secondary">
-          Batalla &amp; Associates
+          {FIRM_IDENTITY.shortName}
         </p>
         <h1 className="mt-3 text-2xl font-semibold">Opening Battle securely</h1>
         <p className="mt-3 text-sm leading-6 text-muted-foreground">
