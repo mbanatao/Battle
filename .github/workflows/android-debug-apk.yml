@@ -1,0 +1,217 @@
+name: Android Debug APK
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-debug-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-debug-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      MOBILE_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+
+    steps:
+      - name: Check out exact commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Verify exact checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${MOBILE_HEAD_SHA}"
+          echo "Building exact Battle mobile head ${MOBILE_HEAD_SHA}"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Validate Android shell security gates
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/mobile/verify-capacitor-config.mjs
+
+          printf '{' > /tmp/battle-malformed-capacitor.json
+          if node scripts/mobile/verify-capacitor-config.mjs \
+            /tmp/battle-malformed-capacitor.json \
+            > /tmp/battle-malformed-validation.log 2>&1; then
+            echo "::error::Malformed Capacitor JSON unexpectedly passed validation"
+            exit 1
+          fi
+          grep -q '^Invalid JSON in /tmp/battle-malformed-capacitor.json:' \
+            /tmp/battle-malformed-validation.log
+
+      - name: Prepare isolated mobile workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf .mobile-build
+          mkdir -p .mobile-build/assets .mobile-build/mobile-shell
+          cp capacitor.config.json .mobile-build/capacitor.config.json
+          cp -R mobile-shell/. .mobile-build/mobile-shell/
+          cp public/android-chrome-512x512.png .mobile-build/assets/legacy-icon.png
+          cp public/maskable-icon-512x512.png .mobile-build/assets/adaptive-icon.png
+          cat > .mobile-build/package.json <<'JSON'
+          {
+            "name": "battle-android-build",
+            "version": "0.0.0",
+            "private": true,
+            "packageManager": "pnpm@10.13.1",
+            "dependencies": {
+              "@capacitor/android": "8.4.0",
+              "@capacitor/cli": "8.4.0",
+              "@capacitor/core": "8.4.0"
+            }
+          }
+          JSON
+          node -e "const p=require('./.mobile-build/package.json'); if (p.name !== 'battle-android-build') process.exit(1)"
+
+      - name: Install pinned Capacitor toolchain with repository pnpm
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx --yes pnpm@10.13.1 -C .mobile-build install \
+            --no-frozen-lockfile \
+            --ignore-scripts
+          npx --yes pnpm@10.13.1 -C .mobile-build exec cap --version
+
+      - name: Generate Android project
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx --yes pnpm@10.13.1 -C .mobile-build exec cap add android
+          test -f .mobile-build/android/gradlew
+          test -f .mobile-build/android/app/src/main/AndroidManifest.xml
+
+      - name: Apply approved Battle launcher assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd .mobile-build
+          APP_RES="android/app/src/main/res"
+          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            test -d "${APP_RES}/mipmap-${density}"
+            cp assets/legacy-icon.png "${APP_RES}/mipmap-${density}/ic_launcher.png"
+            cp assets/legacy-icon.png "${APP_RES}/mipmap-${density}/ic_launcher_round.png"
+            cp assets/legacy-icon.png "${APP_RES}/mipmap-${density}/ic_launcher_foreground.png"
+          done
+
+          mkdir -p "${APP_RES}/drawable-nodpi" "${APP_RES}/mipmap-anydpi-v26"
+          cp assets/adaptive-icon.png "${APP_RES}/drawable-nodpi/battle_launcher.png"
+
+          cat > "${APP_RES}/mipmap-anydpi-v26/ic_launcher.xml" <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_launcher_background" />
+              <foreground android:drawable="@drawable/battle_launcher" />
+          </adaptive-icon>
+          XML
+
+          cp "${APP_RES}/mipmap-anydpi-v26/ic_launcher.xml" \
+            "${APP_RES}/mipmap-anydpi-v26/ic_launcher_round.xml"
+
+      - name: Harden Android privacy settings
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd .mobile-build
+          MAIN_ACTIVITY="android/app/src/main/java/ph/com/batalla/battle/MainActivity.java"
+          test -f "${MAIN_ACTIVITY}"
+
+          cat > "${MAIN_ACTIVITY}" <<'JAVA'
+          package ph.com.batalla.battle;
+
+          import android.os.Bundle;
+          import android.view.WindowManager;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  getWindow().setFlags(
+                      WindowManager.LayoutParams.FLAG_SECURE,
+                      WindowManager.LayoutParams.FLAG_SECURE
+                  );
+              }
+          }
+          JAVA
+
+          python - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          manifest = Path('android/app/src/main/AndroidManifest.xml')
+          android_ns = 'http://schemas.android.com/apk/res/android'
+          ET.register_namespace('android', android_ns)
+          tree = ET.parse(manifest)
+          application = tree.getroot().find('application')
+          if application is None:
+              raise SystemExit('Android application node is missing')
+          application.set(f'{{{android_ns}}}allowBackup', 'false')
+          application.set(f'{{{android_ns}}}usesCleartextTraffic', 'false')
+          tree.write(manifest, encoding='utf-8', xml_declaration=True)
+          PY
+
+          grep -q 'FLAG_SECURE' "${MAIN_ACTIVITY}"
+          grep -q 'usesCleartextTraffic="false"' android/app/src/main/AndroidManifest.xml
+          grep -q 'allowBackup="false"' android/app/src/main/AndroidManifest.xml
+
+      - name: Assemble signed debug APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd .mobile-build/android
+          chmod +x gradlew
+          ./gradlew --no-daemon :app:assembleDebug
+
+      - name: Verify and stage APK artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK=".mobile-build/android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "${APK}"
+          unzip -tqq "${APK}"
+
+          APKSIGNER="$(command -v apksigner || true)"
+          if [[ -z "${APKSIGNER}" && -n "${ANDROID_HOME:-}" ]]; then
+            APKSIGNER="$(
+              find "${ANDROID_HOME}/build-tools" -type f -name apksigner \
+                2>/dev/null | sort -V | tail -n 1
+            )"
+          fi
+          if [[ -z "${APKSIGNER}" || ! -x "${APKSIGNER}" ]]; then
+            echo "::error::apksigner was not found in PATH or ANDROID_HOME/build-tools"
+            exit 1
+          fi
+          "${APKSIGNER}" verify --verbose "${APK}"
+
+          mkdir -p android-artifact
+          OUTPUT="android-artifact/Battle-debug-${MOBILE_HEAD_SHA:0:12}.apk"
+          cp "${APK}" "${OUTPUT}"
+          sha256sum "${OUTPUT}" > "${OUTPUT}.sha256"
+
+      - name: Upload private debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: battle-android-debug-${{ github.event.pull_request.head.sha || github.sha }}
+          path: android-artifact/
+          if-no-files-found: error
+          retention-days: 14

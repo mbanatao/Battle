@@ -1,0 +1,21 @@
+{
+  "appId": "ph.com.batalla.battle",
+  "appName": "Battle",
+  "webDir": "mobile-shell",
+  "loggingBehavior": "debug",
+  "backgroundColor": "#111214",
+  "appendUserAgent": " BattleAndroid/0.1",
+  "android": {
+    "backgroundColor": "#111214",
+    "allowMixedContent": false,
+    "zoomEnabled": false,
+    "minWebViewVersion": 60,
+    "useLegacyBridge": false
+  },
+  "server": {
+    "url": "https://battletested.vercel.app",
+    "androidScheme": "https",
+    "cleartext": false,
+    "errorPath": "offline.html"
+  }
+}
