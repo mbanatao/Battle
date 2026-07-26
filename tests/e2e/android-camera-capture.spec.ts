@@ -42,7 +42,6 @@ test.describe('Android camera capture surface', () => {
       mimeType: 'text/plain',
       buffer: Buffer.from('Synthetic prior file selection. No client data.'),
     });
-    await expect(fileInput).toHaveJSProperty('files', expect.anything());
     expect(await fileInput.evaluate((input: HTMLInputElement) => input.files?.length ?? 0)).toBe(1);
 
     await page.getByLabel('Document title').fill('');
