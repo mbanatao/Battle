@@ -127,7 +127,7 @@ jobs:
           cp "${APP_RES}/mipmap-anydpi-v26/ic_launcher.xml" \
             "${APP_RES}/mipmap-anydpi-v26/ic_launcher_round.xml"
 
-      - name: Harden Android privacy, navigation and deep links
+      - name: Harden Android privacy, navigation, deep links and keyboard behavior
         shell: bash
         run: |
           set -euo pipefail
@@ -135,6 +135,7 @@ jobs:
           MANIFEST=".mobile-build/android/app/src/main/AndroidManifest.xml"
           test -f "${MAIN_ACTIVITY}"
           test -f mobile/android/MainActivity.java
+          test -f src/components/mobile/MobileViewportController.tsx
           cp mobile/android/MainActivity.java "${MAIN_ACTIVITY}"
 
           python - <<'PY'
@@ -166,6 +167,7 @@ jobs:
               raise SystemExit('Battle MainActivity node is missing')
 
           main_activity.set(f'{android}exported', 'true')
+          main_activity.set(f'{android}windowSoftInputMode', 'adjustResize')
 
           def has_data(intent_filter, scheme, host):
               for data in intent_filter.findall('data'):
@@ -203,14 +205,20 @@ jobs:
           PY
 
           grep -q 'FLAG_SECURE' "${MAIN_ACTIVITY}"
+          grep -q 'SOFT_INPUT_ADJUST_RESIZE' "${MAIN_ACTIVITY}"
           grep -q 'TrustedNavigationClient' "${MAIN_ACTIVITY}"
           grep -q 'OnBackPressedCallback' "${MAIN_ACTIVITY}"
           grep -q 'battletested.vercel.app' "${MAIN_ACTIVITY}"
           grep -q 'usesCleartextTraffic="false"' "${MANIFEST}"
           grep -q 'allowBackup="false"' "${MANIFEST}"
+          grep -q 'windowSoftInputMode="adjustResize"' "${MANIFEST}"
           grep -q 'android:autoVerify="true"' "${MANIFEST}"
           grep -q 'android:scheme="battle"' "${MANIFEST}"
           grep -q 'android:host="open"' "${MANIFEST}"
+          grep -q 'viewport-fit=cover' mobile-shell/index.html
+          grep -q 'viewport-fit=cover' mobile-shell/offline.html
+          grep -q 'safe-area-inset-bottom' src/app/globals.css
+          grep -q 'battle-keyboard-inset' src/app/globals.css
 
       - name: Assemble signed debug APK
         shell: bash
@@ -230,10 +238,7 @@ jobs:
 
           APKSIGNER="$(command -v apksigner || true)"
           if [[ -z "${APKSIGNER}" && -n "${ANDROID_HOME:-}" ]]; then
-            APKSIGNER="$(
-              find "${ANDROID_HOME}/build-tools" -type f -name apksigner \
-                2>/dev/null | sort -V | tail -n 1
-            )"
+            APKSIGNER="$(find "${ANDROID_HOME}/build-tools" -type f -name apksigner 2>/dev/null | sort -V | tail -n 1)"
           fi
           if [[ -z "${APKSIGNER}" || ! -x "${APKSIGNER}" ]]; then
             echo "::error::apksigner was not found in PATH or ANDROID_HOME/build-tools"

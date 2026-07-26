@@ -24,6 +24,12 @@
     --input: 38 20% 82%;
     --ring: 39 52% 43%;
     --radius: 0.5rem;
+    --battle-safe-top: env(safe-area-inset-top, 0px);
+    --battle-safe-right: env(safe-area-inset-right, 0px);
+    --battle-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --battle-safe-left: env(safe-area-inset-left, 0px);
+    --battle-visual-viewport-height: 100dvh;
+    --battle-keyboard-inset: 0px;
   }
 
   .dark {
@@ -53,12 +59,35 @@
   }
 
   html {
+    min-height: 100%;
     scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--battle-safe-top) + 5rem);
+    scroll-padding-bottom: calc(
+      var(--battle-safe-bottom) + var(--battle-keyboard-inset) + 2rem
+    );
+    background: hsl(var(--background));
   }
 
   body {
     @apply bg-background text-foreground antialiased;
+    min-height: 100vh;
+    min-height: var(--battle-visual-viewport-height);
+    overflow-x: hidden;
+    padding-top: var(--battle-safe-top);
+    padding-right: var(--battle-safe-right);
+    padding-bottom: var(--battle-safe-bottom);
+    padding-left: var(--battle-safe-left);
     font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  }
+
+  input,
+  textarea,
+  select,
+  [contenteditable='true'] {
+    scroll-margin-top: calc(var(--battle-safe-top) + 6rem);
+    scroll-margin-bottom: calc(
+      var(--battle-safe-bottom) + var(--battle-keyboard-inset) + 6rem
+    );
   }
 
   h1,
@@ -84,5 +113,12 @@
 
   .legal-rule {
     @apply h-px w-full bg-gradient-to-r from-transparent via-secondary/70 to-transparent;
+  }
+
+  .battle-network-banner {
+    @apply fixed left-0 right-0 z-[100] flex items-center justify-between gap-4 border-b border-amber-300 bg-amber-100 px-4 py-3 text-amber-950 shadow-lg;
+    top: var(--battle-safe-top);
+    padding-right: calc(var(--battle-safe-right) + 1rem);
+    padding-left: calc(var(--battle-safe-left) + 1rem);
   }
 }

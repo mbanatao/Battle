@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { MobileViewportController } from '../components/mobile/MobileViewportController';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -49,13 +50,19 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
   themeColor: '#111214',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <MobileViewportController />
+        {children}
+      </body>
     </html>
   );
 }

@@ -27,6 +27,9 @@ public class MainActivity extends BridgeActivity {
             WindowManager.LayoutParams.FLAG_SECURE,
             WindowManager.LayoutParams.FLAG_SECURE
         );
+        getWindow().setSoftInputMode(
+            WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+        );
 
         Bridge battleBridge = getBridge();
         if (battleBridge != null && battleBridge.getWebView() != null) {
