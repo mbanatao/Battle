@@ -28,7 +28,7 @@ export function BanataoMakerMark({ className = '' }: BanataoMakerMarkProps) {
       />
       <span className="flex flex-col gap-1 leading-none">
         <span className="text-[9px] font-semibold uppercase tracking-[0.22em]">
-          Built by
+          Built by{' '}
         </span>
         <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary-foreground/85">
           Banatao Systems
