@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
+import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const REQUEST_TIMEOUT_MS = 20_000;
+const MAX_REDIRECTS = 5;
+const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 const ALLOWED_EXACT_HOSTS = new Set([
   'battletested.vercel.app',
   'battle-mbanatao.vercel.app',
@@ -47,6 +50,22 @@ export function assertAllowedDeploymentUrl(value) {
   return url;
 }
 
+export function resolveTrustedRedirect(currentUrlValue, location) {
+  if (!location) {
+    throw new Error('Deployment redirect did not include a Location header.');
+  }
+
+  const currentUrl = assertAllowedDeploymentUrl(currentUrlValue);
+  let redirectUrl;
+  try {
+    redirectUrl = new URL(location, currentUrl);
+  } catch {
+    throw new Error('Deployment redirect Location is invalid.');
+  }
+
+  return assertAllowedDeploymentUrl(redirectUrl);
+}
+
 export function findSensitiveAnalyticsMarkers(html) {
   const normalized = html.toLowerCase();
   return SENSITIVE_ANALYTICS_MARKERS.filter((marker) => normalized.includes(marker));
@@ -64,17 +83,38 @@ function deploymentHeaders() {
   return headers;
 }
 
+async function fetchWithTrustedRedirects(initialUrl, signal) {
+  let currentUrl = assertAllowedDeploymentUrl(initialUrl);
+
+  for (let redirectCount = 0; redirectCount <= MAX_REDIRECTS; redirectCount += 1) {
+    const response = await fetch(currentUrl, {
+      headers: deploymentHeaders(),
+      redirect: 'manual',
+      signal,
+    });
+
+    if (!REDIRECT_STATUSES.has(response.status)) {
+      return { response, finalUrl: currentUrl };
+    }
+
+    if (redirectCount === MAX_REDIRECTS) {
+      throw new Error(`Deployment exceeded ${MAX_REDIRECTS} trusted redirects.`);
+    }
+
+    currentUrl = resolveTrustedRedirect(currentUrl, response.headers.get('location'));
+  }
+
+  throw new Error('Deployment redirect verification ended unexpectedly.');
+}
+
 async function fetchHtml(baseUrl, path) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   const startedAt = Date.now();
 
   try {
-    const response = await fetch(new URL(path, baseUrl.origin), {
-      headers: deploymentHeaders(),
-      redirect: 'follow',
-      signal: controller.signal,
-    });
+    const initialUrl = assertAllowedDeploymentUrl(new URL(path, baseUrl.origin));
+    const { response, finalUrl } = await fetchWithTrustedRedirects(initialUrl, controller.signal);
 
     if ((response.status === 401 || response.status === 403) && !process.env.VERCEL_AUTOMATION_BYPASS_SECRET) {
       throw new Error(
@@ -85,7 +125,6 @@ async function fetchHtml(baseUrl, path) {
       throw new Error(`Deployment path ${path} returned HTTP ${response.status}.`);
     }
 
-    const finalUrl = assertAllowedDeploymentUrl(response.url);
     const contentType = response.headers.get('content-type') ?? '';
     if (!contentType.toLowerCase().includes('text/html')) {
       throw new Error(`Deployment path ${path} did not return HTML.`);
@@ -143,6 +182,18 @@ export function runSelfTests() {
     () => assertAllowedDeploymentUrl('https://battle-mbanatao.vercel.app.evil.example'),
     /Untrusted/,
   );
+  assert.equal(
+    resolveTrustedRedirect('https://battle-mbanatao.vercel.app/login', '/portal/login').pathname,
+    '/portal/login',
+  );
+  assert.throws(
+    () => resolveTrustedRedirect('https://battle-mbanatao.vercel.app/login', 'https://evil.example/steal'),
+    /Untrusted/,
+  );
+  assert.throws(
+    () => resolveTrustedRedirect('https://battle-mbanatao.vercel.app/login', null),
+    /Location/,
+  );
   assert.deepEqual(findSensitiveAnalyticsMarkers('<html>safe</html>'), []);
   assert.deepEqual(findSensitiveAnalyticsMarkers('<script src="/_vercel/insights/script.js"></script>'), [
     '/_vercel/insights/',
@@ -159,8 +210,8 @@ async function main() {
   await verifyDeployment(process.env.DEPLOYMENT_URL);
 }
 
-const isMainModule = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
-if (isMainModule) {
+const entrypointUrl = process.argv[1] ? pathToFileURL(resolve(process.argv[1])).href : null;
+if (entrypointUrl && import.meta.url === entrypointUrl) {
   main().catch((error) => {
     const message = error instanceof Error ? error.message : String(error);
     console.error(
