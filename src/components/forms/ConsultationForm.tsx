@@ -1,19 +1,32 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { capturePublicEvent } from '@/lib/analytics/public';
 
 interface SubmissionState {
   kind: 'idle' | 'submitting' | 'success' | 'error';
   message: string;
 }
 
+function getSafeSelection(formData: FormData, field: string, allowed: readonly string[]): string | undefined {
+  const value = formData.get(field);
+  return typeof value === 'string' && allowed.includes(value) ? value : undefined;
+}
+
 export function ConsultationForm() {
   const [state, setState] = useState<SubmissionState>({ kind: 'idle', message: '' });
+  const startedRef = useRef(false);
+
+  function handleFormFocus() {
+    if (startedRef.current) return;
+    startedRef.current = true;
+    capturePublicEvent('consultation_request_started');
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -21,6 +34,19 @@ export function ConsultationForm() {
 
     const form = event.currentTarget;
     const formData = new FormData(form);
+    const consultationMode = getSafeSelection(formData, 'consultationMode', ['office', 'video', 'phone']);
+    const requestedTimeWindow = getSafeSelection(formData, 'requestedTimeWindow', [
+      'morning',
+      'afternoon',
+      'evening',
+    ]);
+    const analyticsProperties = {
+      consultation_mode: consultationMode,
+      requested_time_window: requestedTimeWindow,
+    };
+
+    capturePublicEvent('consultation_request_submitted', analyticsProperties);
+
     const payload = {
       firmSlug: process.env.NEXT_PUBLIC_FIRM_SLUG ?? 'batalla-associates',
       fullName: formData.get('fullName'),
@@ -46,12 +72,17 @@ export function ConsultationForm() {
         throw new Error(result.message ?? 'The request could not be submitted.');
       }
 
+      capturePublicEvent('consultation_request_succeeded', analyticsProperties);
       form.reset();
       setState({
         kind: 'success',
         message: 'Your request was received. The requested slot is not confirmed until the office contacts you.',
       });
     } catch (error) {
+      capturePublicEvent('consultation_request_failed', {
+        ...analyticsProperties,
+        failure_stage: 'submission',
+      });
       setState({
         kind: 'error',
         message: error instanceof Error ? error.message : 'The request could not be submitted.',
@@ -60,7 +91,13 @@ export function ConsultationForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+    <form
+      onSubmit={handleSubmit}
+      onFocusCapture={handleFormFocus}
+      className="space-y-6"
+      noValidate
+      data-ph-no-capture
+    >
       <div className="grid gap-6 md:grid-cols-2">
         <Field label="Full name" htmlFor="fullName">
           <Input id="fullName" name="fullName" autoComplete="name" required minLength={2} maxLength={150} />
