@@ -62,6 +62,7 @@
 | OPEN-020 | Named role representatives and acceptance schedule for Atty. Batalla, Dan and secretary usability sign-off. | No internal cutover until observed synthetic-data pilot and paper/digital reconciliation sign-off. |
 | OPEN-022 | Final landline publication formatting, including whether to display the Metro Manila area code `(02)` and international form. | Display `8186 0356` as owner-provided until confirmed by a real phone test. |
 | OPEN-024 | Final approved office logo artwork and whether the supplied historical mark may be redrawn, simplified or replaced for public and print use. | Preserve the approved black/gold/ivory direction; do not claim a generic scale icon is the final office logo. |
+| OPEN-025 | Approved third-party analytics processors, public-site consent model, event/property allowlist, retention, international transfer, deletion, session replay, outreach attribution and vendor-access policy. | Keep all third-party browser analytics, replay, named-person tracking, autocapture and outreach attribution disabled. Do not load analytics on authenticated, portal or login routes. |
 
 ## Resolved approval items
 
