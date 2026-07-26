@@ -41,6 +41,8 @@ type SavedCapture = {
   fingerprint: string;
 };
 
+type CaptureSource = 'camera' | 'file';
+
 const SAVED_CAPTURE_KEY = 'battle.assisted-scan-session';
 
 async function sha256Hex(file: File): Promise<string> {
@@ -90,6 +92,7 @@ export function ScanStationForm({
   matters: ScanMatterOption[];
   folders: ScanFolderOption[];
 }) {
+  const cameraInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [matterId, setMatterId] = useState(matters[0]?.id ?? '');
   const [folderId, setFolderId] = useState('');
@@ -125,7 +128,7 @@ export function ScanStationForm({
     if (previewUrl) URL.revokeObjectURL(previewUrl);
   }, [previewUrl]);
 
-  async function handleFileSelection(file: File | null) {
+  async function handleFileSelection(file: File | null, source: CaptureSource) {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setPreviewUrl(null);
     setTextPreview(null);
@@ -135,18 +138,35 @@ export function ScanStationForm({
     setReadySessionId(null);
     setMessage('');
 
+    if (source === 'camera' && fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+    if (source === 'file' && cameraInputRef.current) {
+      cameraInputRef.current.value = '';
+    }
+
     if (!file) {
       setStep('Waiting for a paper document.');
       return;
     }
 
-    if (!title) setTitle(file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '));
+    if (!title) {
+      setTitle(
+        source === 'camera'
+          ? `Paper document photo — ${new Date().toLocaleDateString('en-PH')}`
+          : file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '),
+      );
+    }
     if (file.type === 'application/pdf' || file.type.startsWith('image/')) {
       setPreviewUrl(URL.createObjectURL(file));
     } else if (file.type === 'text/plain') {
       setTextPreview((await file.text()).slice(0, 4000));
     }
-    setStep('Preview the file and confirm the paper folder before upload.');
+    setStep(
+      source === 'camera'
+        ? 'Review the document photo and confirm the paper folder before upload.'
+        : 'Preview the file and confirm the paper folder before upload.',
+    );
   }
 
   function resetCapture() {
@@ -164,6 +184,7 @@ export function ScanStationForm({
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setPreviewUrl(null);
     setTextPreview(null);
+    if (cameraInputRef.current) cameraInputRef.current.value = '';
     if (fileInputRef.current) fileInputRef.current.value = '';
   }
 
@@ -199,7 +220,7 @@ export function ScanStationForm({
 
     if (!selectedFile || !selectedMatter) {
       setIsError(true);
-      setMessage('Choose a file and an accessible matter.');
+      setMessage('Take a document photo or choose a file and an accessible matter.');
       return;
     }
     if (selectedFile.size > MAX_DOCUMENT_SIZE_BYTES) {
@@ -371,20 +392,40 @@ export function ScanStationForm({
         <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">2 · Preview and classify</p>
         <div className="mt-4 grid gap-5 lg:grid-cols-2">
           <div className="space-y-4">
-            <label className="block space-y-2 text-sm font-medium">
-              <span>Scanned file</span>
-              <input
-                ref={fileInputRef}
-                type="file"
-                required
-                accept=".pdf,.docx,.jpg,.jpeg,.png,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png,text/plain"
-                onChange={(event) => void handleFileSelection(event.target.files?.[0] ?? null)}
-                className="block w-full text-sm"
-              />
-              <span className="block text-xs font-normal text-muted-foreground">
-                PDF, DOCX, JPG, PNG or TXT up to 25 MB.
-              </span>
-            </label>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="block space-y-2 rounded-md border border-input bg-background p-4 text-sm font-medium">
+                <span>Take document photo</span>
+                <input
+                  ref={cameraInputRef}
+                  type="file"
+                  accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                  capture="environment"
+                  onChange={(event) => void handleFileSelection(event.target.files?.[0] ?? null, 'camera')}
+                  className="block w-full text-sm"
+                />
+                <span className="block text-xs font-normal text-muted-foreground">
+                  Opens the rear camera on supported phones. Review every page before upload.
+                </span>
+              </label>
+
+              <label className="block space-y-2 rounded-md border border-input bg-background p-4 text-sm font-medium">
+                <span>Scanned file</span>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".pdf,.docx,.jpg,.jpeg,.png,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png,text/plain"
+                  onChange={(event) => void handleFileSelection(event.target.files?.[0] ?? null, 'file')}
+                  className="block w-full text-sm"
+                />
+                <span className="block text-xs font-normal text-muted-foreground">
+                  Choose PDF, DOCX, JPG, PNG or TXT up to 25 MB.
+                </span>
+              </label>
+            </div>
+
+            <p className="text-xs leading-5 text-muted-foreground">
+              Only the selected photo or file enters the existing duplicate check, signed private upload, checksum verification and quarantine workflow.
+            </p>
 
             <label className="block space-y-2 text-sm font-medium">
               <span>Document title</span>
@@ -421,7 +462,7 @@ export function ScanStationForm({
           <div className="min-h-64 border border-dashed border-border bg-muted/20 p-4">
             <p className="text-sm font-semibold">Preview</p>
             {!selectedFile ? (
-              <p className="mt-4 text-sm text-muted-foreground">Choose the scanned file to preview it here.</p>
+              <p className="mt-4 text-sm text-muted-foreground">Take a document photo or choose a scanned file to preview it here.</p>
             ) : previewUrl && selectedFile.type.startsWith('image/') ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={previewUrl} alt="Selected scanned document preview" className="mt-3 max-h-96 w-full object-contain" />
