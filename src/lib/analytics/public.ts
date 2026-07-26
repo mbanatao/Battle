@@ -84,7 +84,6 @@ export function initializePublicAnalytics(): boolean {
       blockSelector: '[data-ph-no-capture]',
       collectFonts: false,
       maskAllInputs: true,
-      recordCanvas: false,
     },
     loaded: () => {
       initialized = true;
