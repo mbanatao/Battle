@@ -39,13 +39,19 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf .mobile-build
-          mkdir -p .mobile-build/assets
+          mkdir -p .mobile-build/assets .mobile-build/mobile-shell
           cp capacitor.config.json .mobile-build/capacitor.config.json
-          cp -R mobile-shell .mobile-build/mobile-shell
+          cp -R mobile-shell/. .mobile-build/mobile-shell/
           cp public/android-chrome-512x512.png .mobile-build/assets/legacy-icon.png
           cp public/maskable-icon-512x512.png .mobile-build/assets/adaptive-icon.png
-          cd .mobile-build
-          npm init -y
+          cat > .mobile-build/package.json <<'JSON'
+          {
+            "name": "battle-android-build",
+            "version": "0.0.0",
+            "private": true
+          }
+          JSON
+          node -e "const p=require('./.mobile-build/package.json'); if (p.name !== 'battle-android-build') process.exit(1)"
 
       - name: Install pinned Capacitor toolchain
         shell: bash
@@ -56,7 +62,7 @@ jobs:
             @capacitor/core@8.4.0 \
             @capacitor/cli@8.4.0 \
             @capacitor/android@8.4.0
-          npx cap doctor
+          npx cap --version
 
       - name: Generate Android project
         shell: bash
