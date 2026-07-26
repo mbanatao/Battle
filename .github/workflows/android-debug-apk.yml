@@ -127,52 +127,90 @@ jobs:
           cp "${APP_RES}/mipmap-anydpi-v26/ic_launcher.xml" \
             "${APP_RES}/mipmap-anydpi-v26/ic_launcher_round.xml"
 
-      - name: Harden Android privacy settings
+      - name: Harden Android privacy, navigation and deep links
         shell: bash
         run: |
           set -euo pipefail
-          cd .mobile-build
-          MAIN_ACTIVITY="android/app/src/main/java/ph/com/batalla/battle/MainActivity.java"
+          MAIN_ACTIVITY=".mobile-build/android/app/src/main/java/ph/com/batalla/battle/MainActivity.java"
+          MANIFEST=".mobile-build/android/app/src/main/AndroidManifest.xml"
           test -f "${MAIN_ACTIVITY}"
-
-          cat > "${MAIN_ACTIVITY}" <<'JAVA'
-          package ph.com.batalla.battle;
-
-          import android.os.Bundle;
-          import android.view.WindowManager;
-          import com.getcapacitor.BridgeActivity;
-
-          public class MainActivity extends BridgeActivity {
-              @Override
-              public void onCreate(Bundle savedInstanceState) {
-                  super.onCreate(savedInstanceState);
-                  getWindow().setFlags(
-                      WindowManager.LayoutParams.FLAG_SECURE,
-                      WindowManager.LayoutParams.FLAG_SECURE
-                  );
-              }
-          }
-          JAVA
+          test -f mobile/android/MainActivity.java
+          cp mobile/android/MainActivity.java "${MAIN_ACTIVITY}"
 
           python - <<'PY'
           from pathlib import Path
           import xml.etree.ElementTree as ET
 
-          manifest = Path('android/app/src/main/AndroidManifest.xml')
+          manifest = Path('.mobile-build/android/app/src/main/AndroidManifest.xml')
           android_ns = 'http://schemas.android.com/apk/res/android'
+          android = f'{{{android_ns}}}'
           ET.register_namespace('android', android_ns)
+
           tree = ET.parse(manifest)
-          application = tree.getroot().find('application')
+          root = tree.getroot()
+          application = root.find('application')
           if application is None:
               raise SystemExit('Android application node is missing')
-          application.set(f'{{{android_ns}}}allowBackup', 'false')
-          application.set(f'{{{android_ns}}}usesCleartextTraffic', 'false')
+
+          application.set(f'{android}allowBackup', 'false')
+          application.set(f'{android}usesCleartextTraffic', 'false')
+
+          main_activity = None
+          for activity in application.findall('activity'):
+              name = activity.get(f'{android}name', '')
+              if name in {'.MainActivity', 'ph.com.batalla.battle.MainActivity'}:
+                  main_activity = activity
+                  break
+
+          if main_activity is None:
+              raise SystemExit('Battle MainActivity node is missing')
+
+          main_activity.set(f'{android}exported', 'true')
+
+          def has_data(intent_filter, scheme, host):
+              for data in intent_filter.findall('data'):
+                  if (
+                      data.get(f'{android}scheme') == scheme
+                      and data.get(f'{android}host') == host
+                  ):
+                      return True
+              return False
+
+          for intent_filter in list(main_activity.findall('intent-filter')):
+              if has_data(intent_filter, 'https', 'battletested.vercel.app') or has_data(
+                  intent_filter, 'battle', 'open'
+              ):
+                  main_activity.remove(intent_filter)
+
+          def add_link_filter(scheme, host, auto_verify=False):
+              intent_filter = ET.SubElement(main_activity, 'intent-filter')
+              if auto_verify:
+                  intent_filter.set(f'{android}autoVerify', 'true')
+              action = ET.SubElement(intent_filter, 'action')
+              action.set(f'{android}name', 'android.intent.action.VIEW')
+              default = ET.SubElement(intent_filter, 'category')
+              default.set(f'{android}name', 'android.intent.category.DEFAULT')
+              browsable = ET.SubElement(intent_filter, 'category')
+              browsable.set(f'{android}name', 'android.intent.category.BROWSABLE')
+              data = ET.SubElement(intent_filter, 'data')
+              data.set(f'{android}scheme', scheme)
+              data.set(f'{android}host', host)
+
+          add_link_filter('https', 'battletested.vercel.app', auto_verify=True)
+          add_link_filter('battle', 'open')
+
           tree.write(manifest, encoding='utf-8', xml_declaration=True)
           PY
 
           grep -q 'FLAG_SECURE' "${MAIN_ACTIVITY}"
-          grep -q 'usesCleartextTraffic="false"' android/app/src/main/AndroidManifest.xml
-          grep -q 'allowBackup="false"' android/app/src/main/AndroidManifest.xml
+          grep -q 'TrustedNavigationClient' "${MAIN_ACTIVITY}"
+          grep -q 'OnBackPressedCallback' "${MAIN_ACTIVITY}"
+          grep -q 'battletested.vercel.app' "${MAIN_ACTIVITY}"
+          grep -q 'usesCleartextTraffic="false"' "${MANIFEST}"
+          grep -q 'allowBackup="false"' "${MANIFEST}"
+          grep -q 'android:autoVerify="true"' "${MANIFEST}"
+          grep -q 'android:scheme="battle"' "${MANIFEST}"
+          grep -q 'android:host="open"' "${MANIFEST}"
 
       - name: Assemble signed debug APK
         shell: bash
