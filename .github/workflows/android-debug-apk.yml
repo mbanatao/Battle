@@ -34,29 +34,47 @@ jobs:
       - name: Validate Android shell security gates
         run: node scripts/mobile/verify-capacitor-config.mjs
 
-      - name: Generate isolated Capacitor Android project
+      - name: Prepare isolated mobile workspace
         shell: bash
         run: |
           set -euo pipefail
-
           rm -rf .mobile-build
           mkdir -p .mobile-build/assets
           cp capacitor.config.json .mobile-build/capacitor.config.json
           cp -R mobile-shell .mobile-build/mobile-shell
           cp public/android-chrome-512x512.png .mobile-build/assets/legacy-icon.png
           cp public/maskable-icon-512x512.png .mobile-build/assets/adaptive-icon.png
-
           cd .mobile-build
-          npm init -y >/dev/null
+          npm init -y
+
+      - name: Install pinned Capacitor toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd .mobile-build
           npm install --no-audit --no-fund --package-lock=false --save-exact \
             @capacitor/core@8.4.0 \
             @capacitor/cli@8.4.0 \
             @capacitor/android@8.4.0
+          npx cap doctor
 
+      - name: Generate Android project
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd .mobile-build
           npx cap add android
+          test -f android/gradlew
+          test -f android/app/src/main/AndroidManifest.xml
 
+      - name: Apply approved Battle launcher assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd .mobile-build
           APP_RES="android/app/src/main/res"
           for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            test -d "${APP_RES}/mipmap-${density}"
             cp assets/legacy-icon.png "${APP_RES}/mipmap-${density}/ic_launcher.png"
             cp assets/legacy-icon.png "${APP_RES}/mipmap-${density}/ic_launcher_round.png"
             cp assets/legacy-icon.png "${APP_RES}/mipmap-${density}/ic_launcher_foreground.png"
@@ -76,7 +94,14 @@ jobs:
           cp "${APP_RES}/mipmap-anydpi-v26/ic_launcher.xml" \
             "${APP_RES}/mipmap-anydpi-v26/ic_launcher_round.xml"
 
+      - name: Harden Android privacy settings
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd .mobile-build
           MAIN_ACTIVITY="android/app/src/main/java/ph/com/batalla/battle/MainActivity.java"
+          test -f "${MAIN_ACTIVITY}"
+
           cat > "${MAIN_ACTIVITY}" <<'JAVA'
           package ph.com.batalla.battle;
 
@@ -111,6 +136,10 @@ jobs:
           application.set(f'{{{android_ns}}}usesCleartextTraffic', 'false')
           tree.write(manifest, encoding='utf-8', xml_declaration=True)
           PY
+
+          grep -q 'FLAG_SECURE' "${MAIN_ACTIVITY}"
+          grep -q 'usesCleartextTraffic="false"' android/app/src/main/AndroidManifest.xml
+          grep -q 'allowBackup="false"' android/app/src/main/AndroidManifest.xml
 
       - name: Assemble signed debug APK
         shell: bash
