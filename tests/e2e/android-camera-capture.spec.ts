@@ -24,7 +24,10 @@ test.describe('Android camera capture surface', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Scan and File' })).toBeVisible();
 
     const cameraInput = page.getByLabel('Take document photo');
-    await expect(cameraInput).toHaveAttribute('accept', 'image/jpeg,image/png');
+    await expect(cameraInput).toHaveAttribute('accept', /image\/jpeg/);
+    await expect(cameraInput).toHaveAttribute('accept', /image\/png/);
+    await expect(cameraInput).toHaveAttribute('accept', /\.jpe?g/);
+    await expect(cameraInput).toHaveAttribute('accept', /\.png/);
     await expect(cameraInput).toHaveAttribute('capture', 'environment');
 
     const fileInput = page.getByLabel('Scanned file');
