@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 const PASSWORD = 'testingthelaws';
 const SECRETARY_EMAIL = 'pilot.secretary@batalla.test';
@@ -7,6 +7,14 @@ const ONE_PIXEL_PNG = Buffer.from(
   'base64',
 );
 
+async function signInOffice(page: Page, email: string): Promise<void> {
+  await page.goto('/login');
+  await page.getByLabel('Office email').fill(email);
+  await page.getByLabel('Password').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Sign in with password' }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+}
+
 test.describe('Android camera capture surface', () => {
   test.skip(
     process.env.E2E_AUTHENTICATED !== 'true',
@@ -14,11 +22,7 @@ test.describe('Android camera capture surface', () => {
   );
 
   test('secretary can choose the rear camera without bypassing the secure scan form', async ({ page }) => {
-    await page.goto('/login');
-    await page.getByLabel('Office email').fill(SECRETARY_EMAIL);
-    await page.getByLabel('Password').fill(PASSWORD);
-    await page.getByRole('button', { name: 'Sign in with password' }).click();
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await signInOffice(page, SECRETARY_EMAIL);
 
     await page.goto('/dashboard/scan');
     await expect(page.getByRole('heading', { level: 1, name: 'Scan and File' })).toBeVisible();
