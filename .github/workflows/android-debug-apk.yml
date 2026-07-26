@@ -15,10 +15,21 @@ jobs:
   build-debug-apk:
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    env:
+      MOBILE_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
 
     steps:
       - name: Check out exact commit
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Verify exact checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${MOBILE_HEAD_SHA}"
+          echo "Building exact Battle mobile head ${MOBILE_HEAD_SHA}"
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -168,14 +179,14 @@ jobs:
           "${APKSIGNER}" verify --verbose "${APK}"
 
           mkdir -p android-artifact
-          OUTPUT="android-artifact/Battle-debug-${GITHUB_SHA:0:12}.apk"
+          OUTPUT="android-artifact/Battle-debug-${MOBILE_HEAD_SHA:0:12}.apk"
           cp "${APK}" "${OUTPUT}"
           sha256sum "${OUTPUT}" > "${OUTPUT}.sha256"
 
       - name: Upload private debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: battle-android-debug-${{ github.sha }}
+          name: battle-android-debug-${{ github.event.pull_request.head.sha || github.sha }}
           path: android-artifact/
           if-no-files-found: error
           retention-days: 14
