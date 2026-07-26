@@ -17,25 +17,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
-  // PostHog capture endpoints are sensitive to trailing-slash redirects.
-  skipTrailingSlashRedirect: true,
   experimental: {
     cpus: 2,
-  },
-  // First-party reverse proxy for PostHog so ingestion shares the site origin
-  // and survives ad/tracker blockers. Only used when NEXT_PUBLIC_POSTHOG_KEY is
-  // configured (the client points at `/ingest`).
-  async rewrites() {
-    return [
-      {
-        source: '/ingest/static/:path*',
-        destination: 'https://us-assets.i.posthog.com/static/:path*',
-      },
-      {
-        source: '/ingest/:path*',
-        destination: 'https://us.i.posthog.com/:path*',
-      },
-    ];
   },
   async headers() {
     return [

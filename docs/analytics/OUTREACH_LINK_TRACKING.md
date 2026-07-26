@@ -1,63 +1,32 @@
-# Outreach link tracking (per-person analytics)
+# Outreach analytics — suspended
 
-Goal: for outreach, give each prospect a **unique link** so that when they visit,
-PostHog knows exactly which person it is and stitches their whole visit together.
-You then sort prospects by engagement to see who is most interested.
+**Status:** Disabled pending formal approval of `OPEN-006` and `OPEN-025`.
 
-Identity comes from the **link you assigned**, not from scraping the intake form.
-The substance of anyone's legal problem is never sent to PostHog.
+The previous implementation identified individual prospects from unique links,
+persisted that identity in PostHog, enabled autocapture, and mounted analytics
+in the root application layout. That architecture could capture authenticated
+office and portal route activity and was not supported by an approved privacy
+notice or third-party analytics policy.
 
-## How it works
+Containment removes:
 
-1. `scripts/mint-lead-link.mjs` generates a link with a random `?lead=<token>`.
-2. When the prospect opens it, `src/components/analytics/PostHogProvider.tsx`:
-   - calls `posthog.identify('lead_<token>', { lead_token })`,
-   - registers `lead_token` as a super property (stays on every later event, even
-     after the token leaves the URL),
-   - fires `outreach_landing_viewed` once per session (this drives the
-     `campaign_visitor` custom tag).
-3. Every pageview, click (autocapture) and session replay for that browser is now
-   attributed to that person — including their earlier anonymous browsing on the
-   same browser.
+- PostHog, Vercel Analytics, and Speed Insights from the root route tree;
+- the first-party `/ingest` proxy;
+- named prospect identification and persistent outreach tokens;
+- the outreach-link minting script.
 
-## Setup (one time)
+Do not restore browser analytics, session replay, named-person tracking,
+autocapture, heatmaps, or outreach attribution from this historical design.
 
-1. Set `NEXT_PUBLIC_POSTHOG_KEY` (the **public** project token, `phc_…`) in the
-   deployment env. Leaving it blank disables all tracking.
-2. Deploy. Ingestion is reverse-proxied through `/ingest` (see `next.config.ts`).
+Any future analytics implementation requires a separately reviewed change that:
 
-## Minting a link per prospect
-
-```bash
-# Named prospect (name is stored in PostHog, not in git):
-node scripts/mint-lead-link.mjs --name "Juan Dela Cruz"
-
-# With a note and a specific landing page:
-node scripts/mint-lead-link.mjs --name "Maria Santos" --note "referral: Atty. Cruz" --path /book
-
-# Anonymous token only:
-node scripts/mint-lead-link.mjs
-```
-
-`--name` pre-sets the person's name in PostHog via the public capture endpoint, so
-they appear named immediately. Prospect names are **never** committed to this repo.
-
-## Seeing who is most interested
-
-In PostHog → Persons, or a Trends/SQL insight grouped by person, sort by event count
-/ session count / pageviews. High-engagement `lead_*` people are your hottest
-prospects. Their `custom_tags` (which you configured) further classify intent.
-
-## Privacy / compliance (read this)
-
-Assigning a persistent identifier to a named person and recording their behavior is
-personal-data processing. Because this is a law office serving Philippine clients:
-
-- Disclose this tracking in `/privacy` (cookies + analytics + session replay +
-  outreach identifiers) and obtain consent as required by the PH Data Privacy Act
-  (and GDPR for any EU visitors).
-- Session replay input masking is left **on** in the provider — keep it on so intake
-  free-text (someone's legal problem) is not captured. Do not disable it.
-- Do not push intake free-text / privileged content into PostHog.
-- The public `phc_` token is safe to expose (it ships to browsers). A **personal**
-  API key (`phx_…`) is not — never put one in client code or this repo.
+1. is mounted only in the public route group;
+2. defaults to no capture or persistence before explicit consent;
+3. never receives legal intake content, authenticated routes, portal routes,
+   names, contact details, raw record IDs, or privileged information;
+4. explicitly disables session recording unless separately approved;
+5. strips query strings and disables GeoIP enrichment;
+6. documents processors, purpose, retention, transfer, withdrawal, and deletion;
+7. includes automated negative tests proving sensitive routes make no analytics
+   requests;
+8. receives firm and privacy/legal approval under `OPEN-006` and `OPEN-025`.
