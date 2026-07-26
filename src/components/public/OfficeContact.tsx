@@ -15,7 +15,7 @@ import {
 export function CallOfficeButton({ className }: { className?: string }) {
   return (
     <Button asChild size="lg" className={cn('h-12 rounded-none px-7', className)}>
-      <a href={CALL_OFFICE_TEL_HREF}>
+      <a href={CALL_OFFICE_TEL_HREF} data-ph-cta="call_office" data-ph-placement="primary_button">
         <Phone className="mr-2 h-4 w-4" aria-hidden="true" />
         Call the Office
       </a>
@@ -38,7 +38,9 @@ export function RequestConsultationButton({
       variant={variant}
       className={cn('h-12 rounded-none px-7', variant === 'outline' && 'border-secondary/60', className)}
     >
-      <Link href="/book">Request Consultation</Link>
+      <Link href="/book" data-ph-cta="request_consultation" data-ph-placement="primary_button">
+        Request Consultation
+      </Link>
     </Button>
   );
 }
@@ -77,7 +79,14 @@ export function OfficeContactDetails({
                 {line}
               </span>
             ))}
-            <a href={DIRECTIONS_HREF} target="_blank" rel="noreferrer" className={cn('mt-1 inline-block', linkClass)}>
+            <a
+              href={DIRECTIONS_HREF}
+              target="_blank"
+              rel="noreferrer"
+              className={cn('mt-1 inline-block', linkClass)}
+              data-ph-cta="get_directions"
+              data-ph-placement="contact_details"
+            >
               Get directions
             </a>
           </dd>
@@ -89,7 +98,12 @@ export function OfficeContactDetails({
         <div>
           <dt className={cn('text-xs font-semibold uppercase tracking-[0.18em]', labelClass)}>Landline</dt>
           <dd className={cn('mt-1 leading-6', valueClass)}>
-            <a href={LANDLINE_TEL_HREF} className={linkClass}>
+            <a
+              href={LANDLINE_TEL_HREF}
+              className={linkClass}
+              data-ph-cta="call_landline"
+              data-ph-placement="contact_details"
+            >
               {FIRM_IDENTITY.landline.display}
             </a>
           </dd>
@@ -101,7 +115,12 @@ export function OfficeContactDetails({
         <div>
           <dt className={cn('text-xs font-semibold uppercase tracking-[0.18em]', labelClass)}>Mobile</dt>
           <dd className={cn('mt-1 leading-6', valueClass)}>
-            <a href={CALL_OFFICE_TEL_HREF} className={linkClass}>
+            <a
+              href={CALL_OFFICE_TEL_HREF}
+              className={linkClass}
+              data-ph-cta="call_mobile"
+              data-ph-placement="contact_details"
+            >
               {FIRM_IDENTITY.mobile.display}
             </a>
           </dd>
@@ -113,7 +132,12 @@ export function OfficeContactDetails({
         <div>
           <dt className={cn('text-xs font-semibold uppercase tracking-[0.18em]', labelClass)}>Email</dt>
           <dd className={cn('mt-1 leading-6', valueClass)}>
-            <a href={EMAIL_MAILTO_HREF} className={linkClass}>
+            <a
+              href={EMAIL_MAILTO_HREF}
+              className={linkClass}
+              data-ph-cta="email_office"
+              data-ph-placement="contact_details"
+            >
               {FIRM_IDENTITY.email}
             </a>
           </dd>
