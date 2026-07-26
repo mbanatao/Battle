@@ -41,6 +41,9 @@ export function assertAllowedDeploymentUrl(value) {
   if (url.username || url.password) {
     throw new Error('Battle deployment URLs must not contain credentials.');
   }
+  if (url.port) {
+    throw new Error(`Battle deployment URLs must use the standard HTTPS port: ${url.port}`);
+  }
 
   const host = url.hostname.toLowerCase();
   if (!ALLOWED_EXACT_HOSTS.has(host) && !VERCEL_DEPLOYMENT_HOST.test(host)) {
@@ -177,7 +180,12 @@ export function runSelfTests() {
     assertAllowedDeploymentUrl('https://battle-git-feat-mobile-mbanatao.vercel.app/login').hostname,
     'battle-git-feat-mobile-mbanatao.vercel.app',
   );
+  assert.equal(assertAllowedDeploymentUrl('https://battletested.vercel.app:443').port, '');
   assert.throws(() => assertAllowedDeploymentUrl('http://battletested.vercel.app'), /HTTPS/);
+  assert.throws(
+    () => assertAllowedDeploymentUrl('https://battletested.vercel.app:8443'),
+    /standard HTTPS port/,
+  );
   assert.throws(
     () => assertAllowedDeploymentUrl('https://battle-mbanatao.vercel.app.evil.example'),
     /Untrusted/,
