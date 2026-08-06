@@ -267,6 +267,60 @@ starting with the Calls desk.
 - Selectors on other secretary owner fields; duplicate-contact detection
   (next vertical); observed usability; production verification.
 
+## Slice B6 — Secretary duplicate-contact protection (Intake parties) (landed)
+
+### Delivered
+
+- **Controlled, firm-scoped duplicate search** —
+  `supabase/migrations/202607240001_contact_duplicate_search.sql` adds
+  `search_contact_duplicates(p_firm_id, p_name, p_phone, p_email)`, a
+  SECURITY DEFINER, `stable` function with `set search_path = pg_catalog,
+  public`. It requires a permanent (non-anonymous) authenticated identity and
+  `has_firm_role` in the office set
+  (`firm_admin`/`managing_partner`/`partner`/`associate`/`paralegal`/`legal_secretary`),
+  only ever returns the given firm's contacts, normalizes name/phone/email the
+  same way the client does, and ranks matches (same phone → same email → same
+  name → similar name). Execute is revoked from `public`/`anon`/`service_role`
+  and granted to `authenticated` only.
+- **Shared normalization helpers** — `src/lib/secretary/contact-duplicate.ts`
+  (`normalizeName`/`normalizePhone`/`normalizeEmail`, `hasSearchableContact`
+  guard mirroring the RPC, `contactHint` for a non-sensitive one-line summary),
+  unit-tested.
+- **Server actions** — `src/app/actions/intake-actions.ts` gains
+  `findContactDuplicates` (membership-scoped RPC call, ordinary-language failure)
+  and `addIntakeParty` now reuses a verified in-firm `existingContactId` when the
+  secretary chooses one, else creates a new contact (with optional phone/email).
+  (Also fixed a latent `contact.id` reference that would have thrown when reusing
+  an existing contact.)
+- **Review-before-duplicate UI** —
+  `src/app/(dashboard)/dashboard/intakes/[id]/AddPartyForm.tsx` adds
+  phone/email fields and a check step: on save it searches for look-alikes and,
+  if any are found, shows "Is this someone the office already knows?" with
+  **Use this person** (reuses the record) or **None of these — add as a new
+  person** (deliberate new record). `alert()` is replaced by inline
+  ordinary-language errors, and a failed check never silently creates a
+  duplicate.
+
+### Verified locally
+
+- ESLint, strict TypeScript, unit tests (`contact-duplicate` + full suite),
+  production build — green.
+
+### Runs in CI (no local Postgres / authenticated fixture)
+
+- `supabase/tests/database/contact_duplicate_search.test.sql` — phone/email/
+  exact/similar matching, empty-query guard, cross-firm isolation, and
+  anon/non-member/out-of-office-set denial plus the anon/service_role execute
+  revocation.
+- `tests/e2e/secretary-duplicate-contact.spec.ts` — self-contained duplicate
+  warning + deliberate reuse journey (E2E-gated).
+
+### Not claimed
+
+- Duplicate protection on other capture surfaces (calls, scan, new client);
+  fuzzy/transliteration matching beyond substring; observed usability;
+  production verification.
+
 ## Releases B (remainder), C, D — not yet implemented
 
 Tracked in `docs/CAPABILITY_REGISTER.md`. Highlights still to build:

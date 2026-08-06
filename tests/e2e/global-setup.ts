@@ -6,6 +6,7 @@ const FIRM_ID = '00000000-0000-0000-0000-00000000b001';
 const MATTER_ID = '20000000-0000-0000-0000-000000000002';
 const INQUIRY_ID = '20000000-0000-0000-0000-000000000003';
 const INTAKE_ID = '20000000-0000-0000-0000-000000000004';
+const PENDING_INTAKE_ID = '20000000-0000-0000-0000-000000000011';
 const CONSULTATION_REQUEST_ID = '20000000-0000-0000-0000-000000000005';
 const DAN_TASK_ID = '20000000-0000-0000-0000-000000000006';
 const URGENT_TASK_ID = '20000000-0000-0000-0000-000000000007';
@@ -163,6 +164,17 @@ function seedDatabase({
       '${INTAKE_ID}', '${FIRM_ID}', '${INQUIRY_ID}', 'INT-PILOT-LOCAL-001',
       'Synthetic intake waiting for Dan review and lawyer decision.',
       'standard', 'Philippines', 'conflict_review', '${danId}', '${secretaryId}'
+    ) on conflict (id) do nothing;
+
+    -- A pending manual intake (no linked inquiry) so the secretary can still add
+    -- parties; used by the duplicate-contact-protection journey.
+    insert into public.intakes (
+      id, firm_id, inquiry_id, intake_reference, summary, urgency,
+      jurisdiction, status, owner_id, created_by
+    ) values (
+      '${PENDING_INTAKE_ID}', '${FIRM_ID}', null, 'INT-PILOT-LOCAL-002',
+      'Synthetic pending intake for party capture.',
+      'standard', 'Philippines', 'pending', '${secretaryId}', '${secretaryId}'
     ) on conflict (id) do nothing;
 
     insert into public.tasks (

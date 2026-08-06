@@ -60,14 +60,59 @@ export async function convertInquiryToIntake(inquiryId: string) {
 
 const AddPartySchema = z.object({
   intakeId: z.string().uuid(),
-  contactName: z.string().min(2),
-  role: z.string().min(2),
+  contactName: z.string().trim().min(2),
+  role: z.string().trim().min(2),
   isAdverse: z.boolean(),
+  phone: z.string().trim().max(40).optional(),
+  email: z.string().trim().max(254).optional(),
+  // When set, the secretary deliberately reused an existing firm contact rather
+  // than creating a duplicate.
+  existingContactId: z.string().uuid().optional(),
 });
+
+const FindDuplicatesSchema = z.object({
+  name: z.string().trim().min(1),
+  phone: z.string().trim().max(40).optional(),
+  email: z.string().trim().max(254).optional(),
+});
+
+export async function findContactDuplicates(data: z.infer<typeof FindDuplicatesSchema>) {
+  try {
+    const { name, phone, email } = FindDuplicatesSchema.parse(data);
+    const supabase = await createClient();
+
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return { ok: false as const, message: 'Not authenticated', candidates: [] };
+
+    const { data: membership } = await supabase
+      .from('firm_memberships')
+      .select('firm_id')
+      .eq('user_id', user.id)
+      .eq('status', 'active')
+      .single();
+
+    if (!membership) return { ok: false as const, message: 'No firm membership', candidates: [] };
+
+    const { data: candidates, error } = await supabase.rpc('search_contact_duplicates', {
+      p_firm_id: membership.firm_id,
+      p_name: name,
+      p_phone: phone ?? null,
+      p_email: email ?? null,
+    });
+
+    if (error) {
+      return { ok: false as const, message: 'The duplicate check could not run.', candidates: [] };
+    }
+
+    return { ok: true as const, candidates: (candidates ?? []) as unknown[] };
+  } catch (error: unknown) {
+    return { ok: false as const, message: errorMessage(error, 'The duplicate check could not run.'), candidates: [] };
+  }
+}
 
 export async function addIntakeParty(data: z.infer<typeof AddPartySchema>) {
   try {
-    const { intakeId, contactName, role, isAdverse } = AddPartySchema.parse(data);
+    const { intakeId, contactName, role, isAdverse, phone, email, existingContactId } = AddPartySchema.parse(data);
     const supabase = await createClient();
 
     const { data: { user } } = await supabase.auth.getUser();
@@ -82,19 +127,37 @@ export async function addIntakeParty(data: z.infer<typeof AddPartySchema>) {
 
     if (!membership) return { ok: false, message: 'No firm membership' };
 
-    const { data: contact, error: contactError } = await supabase
-      .from('contacts')
-      .insert({
-        firm_id: membership.firm_id,
-        contact_type: 'person',
-        display_name: contactName,
-        created_by: user.id,
-      })
-      .select('id')
-      .single();
+    let contactId = existingContactId ?? null;
 
-    if (contactError || !contact) {
-      throw contactError ?? new Error('Failed to create contact');
+    if (contactId) {
+      // Reuse must stay within the firm; RLS also enforces this.
+      const { data: existing } = await supabase
+        .from('contacts')
+        .select('id')
+        .eq('id', contactId)
+        .eq('firm_id', membership.firm_id)
+        .maybeSingle();
+      if (!existing) {
+        return { ok: false, message: 'That existing contact could not be found in your office.' };
+      }
+    } else {
+      const { data: contact, error: contactError } = await supabase
+        .from('contacts')
+        .insert({
+          firm_id: membership.firm_id,
+          contact_type: 'person',
+          display_name: contactName,
+          email: email || null,
+          phone: phone || null,
+          created_by: user.id,
+        })
+        .select('id')
+        .single();
+
+      if (contactError || !contact) {
+        throw contactError ?? new Error('Failed to create contact');
+      }
+      contactId = contact.id;
     }
 
     const { error: partyError } = await supabase
@@ -102,7 +165,7 @@ export async function addIntakeParty(data: z.infer<typeof AddPartySchema>) {
       .insert({
         firm_id: membership.firm_id,
         intake_id: intakeId,
-        contact_id: contact.id,
+        contact_id: contactId,
         proposed_role: role,
         is_adverse: isAdverse,
         created_by: user.id,
