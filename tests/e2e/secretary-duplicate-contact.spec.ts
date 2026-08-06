@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const PASSWORD = 'testingthelaw';
+const PASSWORD = 'testingthelaws';
 // Pending manual intake seeded by global-setup; the Add Party form renders only
 // while an intake is still pending.
 const PENDING_INTAKE_ID = '20000000-0000-0000-0000-000000000011';
@@ -22,6 +22,11 @@ test.describe('secretary duplicate-contact protection', () => {
   test('a possible-duplicate person is surfaced before a second record is created', async ({ page }) => {
     await signInOffice(page, 'pilot.secretary@batalla.test');
     await page.goto(`/dashboard/intakes/${PENDING_INTAKE_ID}`);
+
+    // The intake detail page must load (not redirect) and show the Add Party form,
+    // which renders only while the intake is still pending.
+    await expect(page).toHaveURL(new RegExp(PENDING_INTAKE_ID));
+    await expect(page.getByRole('heading', { name: 'Add Party' })).toBeVisible();
 
     // Distinctive synthetic person so the run is self-contained and repeatable.
     const personName = `Synthetic Duplicate ${Date.now()}`;
