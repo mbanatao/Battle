@@ -10,7 +10,7 @@ const ALLOWED_EXACT_HOSTS = new Set([
   'battle-mbanatao.vercel.app',
   'battle-git-main-mbanatao.vercel.app',
 ]);
-const VERCEL_DEPLOYMENT_HOST = /^battle-[a-z0-9-]+-mbanatao\.vercel\.app$/;
+const VERCEL_DEPLOYMENT_HOST = /^battle-[a-z0-9-]+-mbanatao(?:-dc676069)?\.vercel\.app$/;
 const SENSITIVE_PATHS = new Set(['/login', '/portal/login']);
 const REQUIRED_PATHS = ['/', '/login', '/portal/login'];
 const SENSITIVE_ANALYTICS_MARKERS = [
@@ -180,6 +180,10 @@ export function runSelfTests() {
     assertAllowedDeploymentUrl('https://battle-git-feat-mobile-mbanatao.vercel.app/login').hostname,
     'battle-git-feat-mobile-mbanatao.vercel.app',
   );
+  assert.equal(
+    assertAllowedDeploymentUrl('https://battle-q329sndva-mbanatao-dc676069.vercel.app/login').hostname,
+    'battle-q329sndva-mbanatao-dc676069.vercel.app',
+  );
   assert.equal(assertAllowedDeploymentUrl('https://battletested.vercel.app:443').port, '');
   assert.throws(() => assertAllowedDeploymentUrl('http://battletested.vercel.app'), /HTTPS/);
   assert.throws(
@@ -188,6 +192,10 @@ export function runSelfTests() {
   );
   assert.throws(
     () => assertAllowedDeploymentUrl('https://battle-mbanatao.vercel.app.evil.example'),
+    /Untrusted/,
+  );
+  assert.throws(
+    () => assertAllowedDeploymentUrl('https://battle-q329sndva-mbanatao-evil.vercel.app'),
     /Untrusted/,
   );
   assert.equal(
