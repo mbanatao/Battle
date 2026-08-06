@@ -1,0 +1,86 @@
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    width: auto;
+    min-height: 0;
+    background: #fff !important;
+    color: #111214;
+  }
+
+  .prototype-stage {
+    display: block;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .phone {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: #fff;
+  }
+
+  .status-bar,
+  .app-header,
+  .bottom-nav,
+  .sticky-actions,
+  .sheet-backdrop,
+  .toast,
+  .packet-help,
+  .print-actions,
+  .card-actions,
+  button {
+    display: none !important;
+  }
+
+  .screen {
+    display: block;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    padding: 0;
+    background: #fff;
+  }
+
+  .screen-stack,
+  .section-stack,
+  .workspace-grid {
+    display: block;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+  }
+
+  .paper,
+  .print-list,
+  .decision-card,
+  .recommendation-card,
+  .card,
+  .packet-callout,
+  .list-row {
+    break-inside: avoid;
+    box-shadow: none;
+  }
+
+  .paper {
+    min-height: 0;
+    padding: 0;
+    background: #fff;
+    color: #111214;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
