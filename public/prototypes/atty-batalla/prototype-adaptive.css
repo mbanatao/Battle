@@ -1,0 +1,189 @@
+/* Adaptive presentation layer for the approved Battle interface.
+   Phone: edge-to-edge app. Tablet: navigation rail workspace.
+   Desktop: wide legal-operations workspace using the same interaction model. */
+
+@media (max-width: 767px) {
+  html,
+  body,
+  .prototype-stage {
+    width: 100%;
+    min-height: 100%;
+    background: var(--app);
+  }
+
+  .prototype-stage {
+    min-height: 100dvh;
+    padding: 0;
+    place-items: stretch;
+  }
+
+  .phone {
+    width: 100%;
+    height: 100dvh;
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .screen {
+    padding-right: max(18px, var(--safe-right));
+    padding-left: max(18px, var(--safe-left));
+  }
+
+  .sticky-actions {
+    padding-right: max(18px, var(--safe-right));
+    padding-left: max(18px, var(--safe-left));
+  }
+}
+
+@media (min-width: 768px) {
+  body {
+    background:
+      radial-gradient(circle at 18% 12%, rgba(184, 148, 79, 0.14), transparent 34%),
+      linear-gradient(135deg, #e9e4d9 0%, #d8d1c4 100%);
+  }
+
+  .prototype-stage {
+    min-height: 100dvh;
+    padding: 28px;
+  }
+
+  .phone {
+    width: min(100%, 980px);
+    height: min(900px, calc(100dvh - 56px));
+    min-height: 640px;
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    grid-template-rows: auto 64px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "status status"
+      "nav header"
+      "nav screen"
+      "nav actions";
+    border-width: 8px;
+    border-radius: 28px;
+  }
+
+  .status-bar { grid-area: status; }
+  .app-header { grid-area: header; height: 64px; padding-inline: 22px; }
+  .screen { grid-area: screen; padding: 26px 28px 32px; }
+  .sticky-actions { grid-area: actions; padding: 14px 28px 18px; }
+
+  .bottom-nav {
+    grid-area: nav;
+    min-height: 0;
+    padding: 14px 8px;
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(5, minmax(72px, 1fr));
+    border-top: 0;
+    border-right: 1px solid var(--line);
+  }
+
+  .nav-item {
+    min-height: 68px;
+    gap: 8px;
+    border-left: 2px solid transparent;
+  }
+
+  .nav-item i { width: 22px; height: 22px; }
+  .nav-item.active { border-left-color: var(--gold); background: rgba(184, 148, 79, 0.08); }
+  .nav-item.active::before { display: none; }
+
+  .screen-stack {
+    width: min(100%, 820px);
+    margin-inline: auto;
+    gap: 22px;
+  }
+
+  .screen-heading { font-size: 32px; }
+  .decision-card,
+  .recommendation-card,
+  .card,
+  .packet-callout,
+  .list-row { border-radius: 2px; }
+
+  .sticky-actions {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .sticky-actions .primary { width: auto; min-width: 240px; }
+  .sticky-note { flex: 1; text-align: left; }
+}
+
+@media (min-width: 1200px) {
+  .prototype-stage { padding: 36px; }
+
+  .phone {
+    width: min(100%, 1240px);
+    height: min(920px, calc(100dvh - 72px));
+    grid-template-columns: 228px minmax(0, 1fr);
+    border-radius: 24px;
+  }
+
+  .bottom-nav {
+    padding: 24px 14px;
+    grid-template-rows: repeat(5, 64px);
+    align-content: start;
+    gap: 8px;
+  }
+
+  .nav-item {
+    min-height: 64px;
+    padding: 0 18px;
+    flex-direction: row;
+    justify-content: flex-start;
+    font-size: 14px;
+    text-align: left;
+  }
+
+  .nav-item i { width: 21px; height: 21px; }
+  .app-header { padding-inline: 30px; }
+  .screen { padding: 32px 38px 40px; }
+
+  .screen-stack {
+    width: min(100%, 980px);
+    gap: 24px;
+  }
+
+  .section-stack[data-workspace-grid],
+  .workspace-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .decision-head { padding: 18px 18px 0; }
+  .decision-question { margin: 14px 18px 0; }
+  .decision-meta { padding-inline: 18px; }
+  .recommendation-state { padding-inline: 18px; }
+  .card-actions { padding: 16px 18px 18px; }
+
+  .sheet {
+    width: min(620px, calc(100% - 48px));
+    margin-inline: auto;
+  }
+}
+
+@media (max-height: 719px) {
+  .prototype-stage { padding-block: 0; }
+  .phone { min-height: 0; height: 100dvh; border-radius: 0; border-block: 0; }
+  .status-bar { height: calc(26px + var(--safe-top)); }
+  .app-header { height: 54px; }
+  .bottom-nav { min-height: calc(64px + var(--safe-bottom)); }
+  .screen { padding-block: 14px; }
+}
+
+@media (orientation: landscape) and (max-width: 900px) {
+  .phone {
+    width: 100%;
+    height: 100dvh;
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .prototype-stage { padding: 0; }
+}
