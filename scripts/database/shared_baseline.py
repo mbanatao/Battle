@@ -42,6 +42,8 @@ create schema batalla_private;
 revoke all on schema batalla, batalla_private from public, anon, authenticated;
 grant usage on schema batalla to anon, authenticated, service_role;
 """ + sql
+    # The shared installation omits the project-wide signup trigger and its function.
+    sql = sql.replace("revoke all on function batalla.handle_new_auth_user() from public, anon, authenticated;", "")
     return sql
 
 
