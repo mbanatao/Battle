@@ -2,14 +2,14 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { getAdminClientMock, rpcMock, securityContextMock } = vi.hoisted(() => ({
-  getAdminClientMock: vi.fn(),
+const { getInquiryClientMock, rpcMock, securityContextMock } = vi.hoisted(() => ({
+  getInquiryClientMock: vi.fn(),
   rpcMock: vi.fn(),
   securityContextMock: vi.fn(),
 }));
 
 vi.mock('@/lib/supabase/admin', () => ({
-  getSupabaseAdminClient: getAdminClientMock,
+  getInquiryClient: getInquiryClientMock,
 }));
 
 vi.mock('@/lib/security/public-submission', () => ({
@@ -49,16 +49,16 @@ function inquiryRequest(payload: unknown = validPayload, headers?: HeadersInit) 
 describe('POST /api/public/inquiries', () => {
   beforeEach(() => {
     rpcMock.mockReset();
-    getAdminClientMock.mockReset();
+    getInquiryClientMock.mockReset();
     securityContextMock.mockReset();
-    getAdminClientMock.mockReturnValue({ rpc: rpcMock });
+    getInquiryClientMock.mockReturnValue({ rpc: rpcMock });
     securityContextMock.mockReturnValue({
       rateLimitKey: 'a'.repeat(64),
       requestId: '90000000-0000-4000-8000-000000000002',
     });
   });
 
-  it('validates input and calls the service-only public inquiry RPC', async () => {
+  it('validates input and calls the server-authorized public inquiry RPC', async () => {
     rpcMock.mockResolvedValue({
       data: { public_reference: publicReference, replayed: false, status: 'accepted' },
       error: null,
@@ -105,7 +105,7 @@ describe('POST /api/public/inquiries', () => {
     const response = await POST(inquiryRequest({ ...validPayload, consent: false }));
 
     expect(response.status).toBe(422);
-    expect(getAdminClientMock).not.toHaveBeenCalled();
+    expect(getInquiryClientMock).not.toHaveBeenCalled();
     expect(securityContextMock).not.toHaveBeenCalled();
   });
 
@@ -119,7 +119,7 @@ describe('POST /api/public/inquiries', () => {
     const response = await POST(request);
 
     expect(response.status).toBe(400);
-    expect(getAdminClientMock).not.toHaveBeenCalled();
+    expect(getInquiryClientMock).not.toHaveBeenCalled();
   });
 
   it('does not reveal database errors to the public caller', async () => {
@@ -156,7 +156,7 @@ describe('POST /api/public/inquiries', () => {
 
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({ message: 'Inquiry received.' });
-    expect(getAdminClientMock).not.toHaveBeenCalled();
+    expect(getInquiryClientMock).not.toHaveBeenCalled();
     expect(securityContextMock).not.toHaveBeenCalled();
   });
 });

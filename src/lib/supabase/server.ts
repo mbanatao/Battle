@@ -1,6 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
-import { getSupabasePublicConfig } from './config';
+import { getSupabasePublicConfig, officeSchema } from './config';
 
 export async function createClient() {
   const config = getSupabasePublicConfig();
@@ -14,6 +14,7 @@ export async function createClient() {
   const cookieStore = await cookies();
 
   return createServerClient(config.url, config.key, {
+    db: { schema: officeSchema },
     cookies: {
       getAll() {
         return cookieStore.getAll();

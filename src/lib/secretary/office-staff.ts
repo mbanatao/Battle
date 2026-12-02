@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { createClient } from '@/lib/supabase/server';
 
 // Controlled office-staff choices for secretary selectors (e.g. who returns a
 // call). Names come from the accepted office invitation, exactly like the
@@ -45,7 +45,7 @@ export function buildStaffOptions(
 }
 
 export async function getOfficeStaff(
-  supabase: SupabaseClient,
+  supabase: Awaited<ReturnType<typeof createClient>>,
   firmId: string,
   self?: { id: string; name: string | null },
 ): Promise<StaffOption[]> {

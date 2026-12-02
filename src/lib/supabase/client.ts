@@ -1,7 +1,7 @@
 'use client';
 
 import { createBrowserClient } from '@supabase/ssr';
-import { getSupabasePublicConfig } from './config';
+import { getSupabasePublicConfig, officeSchema } from './config';
 
 export function createClient() {
   const config = getSupabasePublicConfig();
@@ -12,5 +12,5 @@ export function createClient() {
     );
   }
 
-  return createBrowserClient(config.url, config.key);
+  return createBrowserClient(config.url, config.key, { db: { schema: officeSchema } });
 }

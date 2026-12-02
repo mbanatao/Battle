@@ -88,7 +88,7 @@ export default async function TeamSettingsPage() {
             <div className="border-b border-border p-5">
               <h2 className="text-xl font-semibold">Active team</h2>
               <p className="mt-2 text-sm text-muted-foreground">
-                Disabling a membership immediately removes active office and matter authorization. The server also bans further Auth sign-in.
+                Disabling a membership immediately removes active office and matter authorization. Other applications on a shared identity service keep their own access settings.
               </p>
             </div>
             <div className="divide-y divide-border">

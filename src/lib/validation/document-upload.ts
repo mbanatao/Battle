@@ -1,6 +1,8 @@
 import { z } from 'zod';
 
-export const DOCUMENT_BUCKET = 'matter-documents';
+export const DOCUMENT_BUCKET = process.env.NEXT_PUBLIC_BATALLA_SHARED_DATABASE === 'true'
+  ? 'batalla-matter-documents'
+  : 'matter-documents';
 export const MAX_DOCUMENT_SIZE_BYTES = 25 * 1024 * 1024;
 
 export const ALLOWED_DOCUMENT_TYPES = {

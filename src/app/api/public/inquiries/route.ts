@@ -4,7 +4,7 @@ import {
   createPublicSubmissionSecurityContext,
   PUBLIC_INQUIRY_CONSENT_VERSION,
 } from '@/lib/security/public-submission';
-import { getSupabaseAdminClient } from '@/lib/supabase/admin';
+import { getInquiryClient } from '@/lib/supabase/admin';
 import { inquirySchema } from '@/lib/validation/public-forms';
 
 export const dynamic = 'force-dynamic';
@@ -43,7 +43,7 @@ export async function POST(request: Request) {
 
   try {
     const securityContext = createPublicSubmissionSecurityContext(request);
-    const supabase = getSupabaseAdminClient();
+    const supabase = getInquiryClient();
     const { data, error } = await supabase.rpc('submit_public_inquiry', {
       p_consent: parsed.data.consent,
       p_consent_version: PUBLIC_INQUIRY_CONSENT_VERSION,

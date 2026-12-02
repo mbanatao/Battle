@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { createClient } from '@/lib/supabase/server';
 import type { MembershipRole } from '@/types/domain';
 
 export type ReviewerOption = { id: string; name: string };
@@ -31,7 +31,7 @@ export function canResolveLegalRole(role: MembershipRole): boolean {
 // accepted office invitation as the name source (the self-only profiles policy
 // does not expose colleagues' names).
 export async function getFirmReviewers(
-  supabase: SupabaseClient,
+  supabase: Awaited<ReturnType<typeof createClient>>,
   firmId: string,
 ): Promise<ReviewerOption[]> {
   const [{ data: memberships }, { data: invitations }] = await Promise.all([

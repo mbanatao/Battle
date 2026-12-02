@@ -1,6 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
-import { getSupabasePublicConfig } from './config';
+import { getSupabasePublicConfig, officeSchema } from './config';
 
 export async function updateSession(request: NextRequest) {
   const config = getSupabasePublicConfig();
@@ -12,6 +12,7 @@ export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(config.url, config.key, {
+    db: { schema: officeSchema },
     cookies: {
       getAll() {
         return request.cookies.getAll();

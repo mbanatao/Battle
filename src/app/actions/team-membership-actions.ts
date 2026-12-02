@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { requireFirmContext } from '@/lib/auth/current-firm';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
+import { officeSchema } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/server';
 
 const MembershipStatusActionSchema = z.object({
@@ -33,10 +34,9 @@ export async function changeTeamMembershipStatus(rawData: {
     }
 
     const supabase = await createClient();
-    const admin = getSupabaseAdminClient();
     const nextStatus = data.action === 'disable' ? 'disabled' : 'active';
 
-    if (data.action === 'restore') {
+    if (data.action === 'restore' && officeSchema === 'public') {
       const target = await supabase
         .from('firm_memberships')
         .select('user_id')
@@ -48,7 +48,7 @@ export async function changeTeamMembershipStatus(rawData: {
         return { ok: false as const, message: 'The office membership could not be found.' };
       }
 
-      const unban = await admin.auth.admin.updateUserById(target.data.user_id, {
+      const unban = await getSupabaseAdminClient().auth.admin.updateUserById(target.data.user_id, {
         ban_duration: 'none',
       });
 
@@ -77,8 +77,8 @@ export async function changeTeamMembershipStatus(rawData: {
 
     let warning: string | null = null;
 
-    if (data.action === 'disable') {
-      const ban = await admin.auth.admin.updateUserById(changed.target_user_id, {
+    if (data.action === 'disable' && officeSchema === 'public') {
+      const ban = await getSupabaseAdminClient().auth.admin.updateUserById(changed.target_user_id, {
         ban_duration: '876000h',
       });
 
@@ -95,7 +95,7 @@ export async function changeTeamMembershipStatus(rawData: {
       status: changed.current_status,
       message: data.action === 'disable'
         ? 'Office membership disabled. Active app access is revoked immediately.'
-        : 'Office membership and Auth sign-in restored.',
+        : 'Office membership restored.',
     };
   } catch (error: unknown) {
     return {
